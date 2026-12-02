@@ -8,7 +8,7 @@
  * A gated artifact that cannot be prepared fails the run instead of silently skipping its tests.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { TestProject } from "vitest/node";
@@ -58,15 +58,13 @@ export default function setup(project: TestProject) {
   let mcpbFile = "";
   let mcpbDir = "";
   if (g.mcpb) {
-    const find = () => (existsSync(join(root, "build")) ? readdirSync(join(root, "build")).filter((f) => f.endsWith(".mcpb")) : []);
-    let found = find();
-    if (found.length === 0) {
-      if (process.env.CI) throw new Error("XFLOW_MCPB_E2E=1 but no build/*.mcpb: run `pnpm build:mcpb` first");
+    // The bundle for the current package.json version (build/ may still hold older ones).
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { name: string; version: string };
+    mcpbFile = join(root, "build", `${pkg.name}-${pkg.version}.mcpb`);
+    if (!existsSync(mcpbFile)) {
+      if (process.env.CI) throw new Error(`XFLOW_MCPB_E2E=1 but ${mcpbFile} is missing: run \`pnpm build:mcpb\` first`);
       sh("node", ["scripts/build-mcpb.mjs"]);
-      found = find();
     }
-    if (found.length !== 1) throw new Error(`expected exactly one build/*.mcpb, found: ${found.join(", ") || "none"}`);
-    mcpbFile = join(root, "build", found[0]);
     mcpbDir = mkdtempSync(join(tmpdir(), "xflow-e2e-mcpb-"));
     cleanup.push(mcpbDir);
     const mcpb = join(root, "node_modules", ".bin", isWin ? "mcpb.cmd" : "mcpb");

@@ -212,7 +212,9 @@ describe.each(allTargets())("user flows · $name", (target) => {
     // REAL booking. It should either support dryRun or reject the unknown argument.
     it.fails("std_fill with dryRun: true does not book anything", async () => {
       const before = world.sap.state.entries.length;
-      await s.call("std_fill", { dates: ["2026-09-29"], item: { attendanceType: "0077" }, hours: 8, dryRun: true });
+      const r = await s.call("std_fill", { dates: ["2026-09-29"], item: { attendanceType: "0077" }, hours: 8, dryRun: true });
+      // Fixed either way: a dry run (no booking) or a rejected unknown argument. Only "it booked" fails.
+      if (r.isError) return expect(r.text).toMatch(/dryRun/);
       expect(world.sap.state.entries).toHaveLength(before);
     });
   });
