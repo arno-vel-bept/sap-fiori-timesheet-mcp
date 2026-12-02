@@ -16,7 +16,8 @@ import { networkErrorCode, withIncompleteChainRecovery } from "../src/sap/tls-ch
  */
 const fx = (f: string) => readFileSync(new URL(`./fixtures/tls/${f}`, import.meta.url));
 const ROOT = fx("root.pem").toString();
-const INTER_PEM = fx("inter.pem").toString();
+// Compared by fingerprint: git may check the PEM out with CRLF line endings (Windows).
+const INTER_FP = new X509Certificate(fx("inter.pem")).fingerprint256;
 const INTER_DER = new Uint8Array(fx("inter.der"));
 const AIA_URL = "http://ca.test.invalid/inter.crt";
 
@@ -79,7 +80,7 @@ describe.skipIf(!canSetCAs)("withIncompleteChainRecovery", () => {
     expect(res.status).toBe(200);
     expect(fetchIssuer).toHaveBeenCalledWith(AIA_URL);
     expect(hits).toContain("/recovered");
-    expect(tls.getCACertificates("default").map((c) => c.trim())).toContain(INTER_PEM.trim());
+    expect(tls.getCACertificates("default").map((c) => new X509Certificate(c).fingerprint256)).toContain(INTER_FP);
     expect(log.mock.calls.flat().join("\n")).toMatch(/Test Intermediate CA/);
   });
 
