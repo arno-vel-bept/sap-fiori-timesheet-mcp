@@ -1,8 +1,11 @@
 /**
  * End-to-end tests against the REAL xflow system, using the stored login session.
  *
- *   XFLOW_E2E=1 pnpm test:e2e                  read-only checks
- *   XFLOW_E2E=1 XFLOW_E2E_WRITE=1 pnpm test:e2e   also creates, updates and deletes test entries
+ *   pnpm test:e2e:real                       read-only checks
+ *   XFLOW_E2E_WRITE=1 pnpm test:e2e:real     also creates, updates and deletes test entries
+ *
+ * (vitest.e2e-real.config.ts sets XFLOW_E2E=1; this suite is excluded from `pnpm test` and
+ * from the CI-safe `pnpm test:e2e`.)
  *
  * Write tests only touch the current open month, book "Administration" (0077)
  * for 1 hour on a working day that still has missing hours, never release
