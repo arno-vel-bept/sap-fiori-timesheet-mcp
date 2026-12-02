@@ -1,0 +1,72 @@
+---
+title: Set up in Claude Code
+description: Register the timesheet MCP server with Claude Code in one command, then sign in.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../components/ClientHeader.astro";
+
+<ClientHeader client="claude-code" time="About 2 minutes" needs="Node.js 20 or newer" />
+
+## 1. Add the server
+
+Run this once in any terminal. `--scope user` makes the tools available in every project, not just the current folder.
+
+```bash
+claude mcp add --scope user xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
+```
+
+`npx` fetches the latest published version each time Claude Code starts, so there is nothing to install or update by hand.
+
+<details>
+<summary>Prefer to edit the configuration file?</summary>
+
+Add this to `~/.claude.json`:
+
+```json
+{
+  "mcpServers": {
+    "xflow-timesheet": {
+      "command": "npx",
+      "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+    }
+  }
+}
+```
+
+</details>
+
+## 2. Check that it is there
+
+<Steps>
+
+1. Start a new Claude Code session (or restart the current one).
+2. Type `/mcp`. `xflow-timesheet` should be listed as connected.
+
+</Steps>
+
+You can also run `claude mcp list` from a terminal.
+
+## 3. Sign in
+
+Ask Claude:
+
+> Sign me in to my timesheet.
+
+A browser window opens on your company's sign-in page. Type your password there and approve the two-factor prompt. The window closes on its own once SAP has loaded. From then on, the session renews silently.
+
+<Aside type="note" title="The first sign-in is slower">
+The first time, the tool downloads a small browser (about 150 MB) that it uses to sign you in. If the call times out, wait a minute and ask again.
+</Aside>
+
+## Next
+
+- [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day. It uses Claude Desktop, but the prompts are the same in Claude Code.
+- [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
+- Using another SAP system than BearingPoint's? Register the server with your launchpad URL instead:
+
+  ```bash
+  claude mcp add --scope user xflow-timesheet -e "XFLOW_LAUNCHPAD_URL=https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" -- npx -y sap-fiori-timesheet-mcp@latest
+  ```
+
+  See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).

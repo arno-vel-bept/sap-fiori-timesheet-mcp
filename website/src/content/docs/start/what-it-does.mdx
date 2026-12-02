@@ -1,0 +1,52 @@
+---
+title: What it is
+description: What sap-fiori-timesheet-mcp does, who it is for, and the two ways to use it.
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+import ClientGrid from "../../../components/ClientGrid.astro";
+
+**SAP Fiori Timesheet** is a small program that runs on your computer and fills in your SAP timesheet for you. You tell your AI assistant what you worked on, in plain language, and it reads and books the entries. You can also run the same commands yourself from a terminal.
+
+It was built for BearingPoint's SAP portal ("xflow") and works with any SAP Fiori system that runs the same two timesheet apps:
+
+- the **Standard timesheet**: one entry per day and jobcode, and
+- the **Multiproject timesheet**: a month grid with one column per project.
+
+## What you can do
+
+<CardGrid>
+  <Card title="See where you stand" icon="magnifier">
+    Which working days are filled, which still miss hours, and how many hours are open in the month.
+  </Card>
+  <Card title="Book days in one go" icon="pencil">
+    Book a day or a range on a jobcode or an absence type, fill the rest of the month with one code, or book your staffing plan.
+  </Card>
+  <Card title="Split time across projects" icon="list-format">
+    Book several projects per day, see the share each one holds, or rebalance two weeks to a 60/40 split.
+  </Card>
+  <Card title="Preview first" icon="approve-check-circle">
+    Bulk writes have a dry run that shows exactly what would change. Nothing is sent to SAP until you confirm.
+  </Card>
+</CardGrid>
+
+## What it does on your behalf, and what it never does
+
+- It signs you in through your company's normal single sign-on, in a browser window where **you** type your password and answer the two-factor prompt. The tool never sees the password. See [How sign-in works](/sap-fiori-timesheet-mcp/explanation/how-authentication-works/).
+- It keeps the resulting SAP session on your machine and renews it silently for as long as your identity provider remembers the browser.
+- It talks only to your SAP system and your company's sign-in page. Nothing is sent anywhere else.
+- It writes nothing unless you, or your assistant at your request, ask for a booking.
+
+## Two ways to use it
+
+**With an AI assistant** (the MCP server). You ask, for example *"Which days this month are still empty?"* or *"Book Tuesday and Wednesday on the NovaLabs order."*, and the assistant calls the tool for you.
+
+**From a terminal** (the CLI). You type `xflow-timesheet std days` or `xflow-timesheet std set 2026-09-15 -a 0010`. Good for scripts, and for people who like a shell.
+
+Both share the same engine, so everything works the same way in both.
+
+## Pick your setup
+
+<ClientGrid />
+
+Then follow [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/) to book your first day.

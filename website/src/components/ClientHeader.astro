@@ -1,0 +1,63 @@
+---
+// Strip shown at the top of a client's setup page: its logo, and what the setup needs.
+import { clientById, type ClientId } from "./clients";
+import { Icon } from "@astrojs/starlight/components";
+import ClientIcon from "./ClientIcon.astro";
+
+interface Props {
+  client: ClientId;
+  time: string;
+  needs: string;
+}
+const { client, time, needs } = Astro.props;
+const c = clientById(client);
+---
+
+<div class="client-header not-content">
+  <span class="client-header__logo"><ClientIcon client={client} size="2rem" /></span>
+  <div>
+    <div class="client-header__name">{c.name}</div>
+    <div class="client-header__meta">
+      <span><Icon name="clock" size="1em" /> {time}</span>
+      <span><Icon name="puzzle" size="1em" /> Needs {needs}</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .client-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.875rem;
+    background: var(--card-bg);
+  }
+  .client-header__logo {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.75rem;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+  }
+  .client-header__name {
+    font-weight: 700;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+  }
+  .client-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .client-header__meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+</style>

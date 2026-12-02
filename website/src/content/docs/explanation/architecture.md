@@ -1,11 +1,7 @@
 ---
 title: Architecture
 description: How the code is organised, how the CLI and the MCP server share one engine, how the bundle is built, and how it is tested.
-sidebar:
-  order: 5
 ---
-
-<span class="doc-kind">Explanation</span>
 
 ## One engine, two front ends
 

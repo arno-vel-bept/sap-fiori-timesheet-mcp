@@ -1,11 +1,7 @@
 ---
 title: Releases and versioning
 description: How versions are numbered, what each commit type does to the version, and how a release reaches GitHub, the .mcpb bundle and npm.
-sidebar:
-  order: 7
 ---
-
-<span class="doc-kind">Reference</span>
 
 Every release ships three things from one workflow run: a GitHub release tagged `v<version>`, the Claude Desktop bundle `sap-fiori-timesheet-mcp-<version>.mcpb` attached to it, and the `sap-fiori-timesheet-mcp` package on npm. They always carry the same version. Release notes for each version are in [`CHANGELOG.md`](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/blob/main/CHANGELOG.md). The contributor-facing version of this page is [`CONTRIBUTING.md`](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/blob/main/CONTRIBUTING.md).
 

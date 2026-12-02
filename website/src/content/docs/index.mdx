@@ -1,50 +1,94 @@
 ---
 title: SAP Fiori Timesheet
-description: Fill in and check your SAP Fiori timesheet from an AI assistant or from the terminal, with your own single sign-on.
+description: Fill in and check your SAP Fiori timesheet by asking your AI assistant, or from the terminal, with your own single sign-on.
 template: splash
 hero:
-  title: Your SAP timesheet, without the clicking
-  tagline: A local tool that lets Claude (or any MCP client) and your terminal read and fill the SAP Fiori Standard and Multiproject timesheets. It signs in with your own company single sign-on and never sees your password.
+  title: Fill in your SAP timesheet by just asking
+  tagline: Ask Claude, Cursor, VS Code or OpenCode which days are still empty, then have it book them for you. It runs on your own machine, signs in through your company's normal login page, and never sees your password.
+  image:
+    html: |
+      <div class="chat-mock" role="img" aria-label="Example conversation: the assistant finds three open days and fills them after a dry run">
+        <div class="chat-mock__bar"><span></span><span></span><span></span></div>
+        <div class="msg user">Which days this month still miss hours?</div>
+        <div class="msg bot"><span class="tool">std_open_days</span>Three days are still open: Mon 15, Tue 16 (4 h left) and Wed 17. That's 20 hours.</div>
+        <div class="msg user">Fill them with administration. Show me first.</div>
+        <div class="msg bot"><span class="tool">std_fill_open · dry run</span>I'd book 8 h + 4 h + 8 h on Administration (0077). Nothing is written yet. Go ahead?</div>
+        <div class="msg user">Yes, go.</div>
+        <div class="msg bot ok">✓ Booked. September is complete.</div>
+      </div>
   actions:
-    - text: Install for Claude Desktop
-      link: /sap-fiori-timesheet-mcp/install/claude-desktop/
+    - text: Get started
+      link: /sap-fiori-timesheet-mcp/#choose-your-assistant
       icon: right-arrow
-    - text: Fill your first timesheet
-      link: /sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/
-      variant: minimal
-    - text: GitHub
+    - text: View on GitHub
       link: https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp
-      icon: external
+      icon: github
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { Icon } from "@astrojs/starlight/components";
+import ClientGrid from "../../components/ClientGrid.astro";
 
-## What you can do with it
+## Choose your assistant
 
-<CardGrid stagger>
-  <Card title="See what is missing" icon="approve-check">
-    Which working days already have hours, which still miss some, and how many hours are open in the month.
-  </Card>
-  <Card title="Book days in one go" icon="pencil">
-    Set a day or a whole range to a jobcode or an absence type, fill the entire open period with one code, or apply your staffing plan.
-  </Card>
-  <Card title="Split time across projects" icon="list-format">
-    Declare several projects per day, see the share each project holds, or rebalance two weeks to a 60/40 split.
-  </Card>
-  <Card title="Keep your password to yourself" icon="seti:lock">
-    You sign in on your company's real login page, in a browser window the tool opens. Only the resulting SAP session is kept, on your machine.
-  </Card>
-</CardGrid>
+<p class="section-lead">Setup takes a couple of minutes. Pick the tool you already use. Every option gives you the same features.</p>
 
-## Find your way
+<ClientGrid />
 
-The documentation follows the [Diátaxis](https://diataxis.fr/) layout: pick the section that matches what you are trying to do.
+## How it works
 
-<CardGrid>
-  <LinkCard title="Start here" href="/sap-fiori-timesheet-mcp/start/what-it-does/" description="What the tool is, and two short tutorials that take you from installation to your first booked day." />
-  <LinkCard title="Install" href="/sap-fiori-timesheet-mcp/install/claude-desktop/" description="One-click install for Claude Desktop, plus other MCP clients and the command-line tool." />
-  <LinkCard title="How-to guides" href="/sap-fiori-timesheet-mcp/how-to/see-missing-days/" description="Task-oriented recipes for the daily flows: missing days, booking, staffing, multi-project splits." />
-  <LinkCard title="Reference" href="/sap-fiori-timesheet-mcp/reference/cli/" description="Every CLI command, every MCP tool, every setting and code, precisely described." />
-  <LinkCard title="Explanation" href="/sap-fiori-timesheet-mcp/explanation/how-authentication-works/" description="How sign-in works, what is stored where, what the security implications are, and what is supported today." />
-</CardGrid>
+<ol class="steps-row">
+  <li>
+    <strong>Add it to your assistant</strong>
+    <p>One file for Claude Desktop, or one command or config snippet for the others.</p>
+  </li>
+  <li>
+    <strong>Sign in once</strong>
+    <p>A browser window opens on your company's sign-in page. You type your password and approve the two-factor prompt there.</p>
+  </li>
+  <li>
+    <strong>Ask</strong>
+    <p>Ask in plain language. The assistant reads your timesheet, shows you a preview, and books only when you say so.</p>
+  </li>
+</ol>
+
+## Things you can ask
+
+<p class="section-lead">A few everyday requests. Click one to see how it works and what you can change.</p>
+
+<ul class="prompt-grid">
+  <li><a href="/sap-fiori-timesheet-mcp/how-to/see-missing-days/"><span class="where">See what's missing</span><span class="q">Which days this month are still empty?</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/how-to/book-days/"><span class="where">Book days</span><span class="q">Set the 15th to a full day of holiday.</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/how-to/fill-open-period/"><span class="where">Finish the month</span><span class="q">Fill everything still open with administration.</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/how-to/apply-staffing/"><span class="where">Staffing plan</span><span class="q">Book my staffing plan for this month.</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/how-to/check-jobcodes/"><span class="where">Check jobcodes</span><span class="q">Did I book anything on order 900140 in August?</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/how-to/balance-proportions/"><span class="where">Multiple projects</span><span class="q">Split the first two weeks 60/40 between NovaLabs and admin.</span></a></li>
+</ul>
+
+## Safe by design
+
+<div class="trust-row">
+  <div>
+    <Icon name="padlock" size="1.5rem" />
+    <strong>Your password stays with you</strong>
+    <p>You sign in on your company's real login page. The tool keeps only the resulting SAP session, on your machine.</p>
+  </div>
+  <div>
+    <Icon name="approve-check-circle" size="1.5rem" />
+    <strong>Preview before anything is written</strong>
+    <p>Bulk writes have a dry run. Ask for it first, read the plan, then confirm.</p>
+  </div>
+  <div>
+    <Icon name="laptop" size="1.5rem" />
+    <strong>Runs locally</strong>
+    <p>It talks only to your SAP system and your company's sign-in page. No cloud service, no telemetry.</p>
+  </div>
+</div>
+
+<div class="closing-note">
+
+**New here?** [Book your first day in about 15 minutes →](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/)
+
+Not on BearingPoint's portal? It works with [any SAP Fiori system](/sap-fiori-timesheet-mcp/install/other-sap-systems/) that runs the same timesheet apps.
+
+</div>

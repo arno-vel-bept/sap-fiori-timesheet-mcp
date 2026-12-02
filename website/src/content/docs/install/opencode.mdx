@@ -1,0 +1,73 @@
+---
+title: Set up in OpenCode
+description: Register the timesheet MCP server with OpenCode in one command, then sign in.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../components/ClientHeader.astro";
+
+<ClientHeader client="opencode" time="About 2 minutes" needs="Node.js 20 or newer" />
+
+## 1. Add the server
+
+Run this once in a terminal. `--global` makes the tools available in every project:
+
+```bash
+opencode mcp add --global xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
+```
+
+`npx` fetches the latest published version each time OpenCode starts the server, so there is nothing to install or update by hand. To register it for a single project instead, drop `--global` (OpenCode reads a project configuration only inside a git repository).
+
+<details>
+<summary>Prefer to edit the configuration file?</summary>
+
+OpenCode has its own format: an `mcp` map whose entries are `"type": "local"`, with the whole command line in one array. Add this to `~/.config/opencode/opencode.json` (the same path on macOS, Linux and Windows):
+
+```json title="~/.config/opencode/opencode.json"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "xflow-timesheet": {
+      "type": "local",
+      "command": ["npx", "-y", "sap-fiori-timesheet-mcp@latest"],
+      "enabled": true
+    }
+  }
+}
+```
+
+With the [CLI installed](/sap-fiori-timesheet-mcp/install/cli/), `xflow-timesheet install-mcp --client opencode --npx` writes it for you.
+
+</details>
+
+## 2. Check that it is there
+
+```bash
+opencode mcp list
+```
+
+`xflow-timesheet` should be listed. Restart OpenCode if it was already running.
+
+## 3. Sign in
+
+In OpenCode, ask:
+
+> Sign me in to my timesheet.
+
+A browser window opens on your company's sign-in page. Type your password there and approve the two-factor prompt. The window closes on its own once SAP has loaded. From then on, the session renews silently.
+
+<Aside type="note" title="The first sign-in is slower">
+The first time, the tool downloads a small browser (about 150 MB) that it uses to sign you in. If the call times out, wait a minute and ask again.
+</Aside>
+
+## Next
+
+- [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day. The prompts work the same in OpenCode.
+- [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
+- Using another SAP system than BearingPoint's? Register the server with your launchpad URL instead:
+
+  ```bash
+  opencode mcp add --global --env "XFLOW_LAUNCHPAD_URL=https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
+  ```
+
+  In the JSON file, the same goes in an `"environment"` object (OpenCode uses `environment`, not `env`). See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).

@@ -1,11 +1,7 @@
 ---
 title: Use it with another SAP system
 description: Point the tool at your own SAP Fiori launchpad instead of BearingPoint's portal, and what must hold for it to work.
-sidebar:
-  order: 4
 ---
-
-<span class="doc-kind">How-to guide</span>
 
 The tool defaults to BearingPoint's "xflow" portal, but every part of it that is specific to that system is a setting. To use it against another SAP Fiori deployment:
 

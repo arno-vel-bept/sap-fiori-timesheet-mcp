@@ -1,20 +1,16 @@
 ---
-title: Install for Claude Desktop
+title: Set up in Claude Desktop
 description: One-click installation of the .mcpb extension in Claude Desktop, and the settings it asks for.
-sidebar:
-  order: 1
-  badge:
-    text: Easiest
-    variant: success
 ---
 
 import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../components/ClientHeader.astro";
 
-<span class="doc-kind">How-to guide</span>
+<ClientHeader client="claude-desktop" time="About 2 minutes" needs="only Claude Desktop, no terminal" />
 
-Claude Desktop installs the tool from a single file, a `.mcpb` bundle ("MCP Bundle"). No terminal, no configuration file to edit. The bundle contains the whole server; the only thing fetched later is the headless browser used for signing in, once, at the first login.
+Claude Desktop installs the tool from a single file, a `.mcpb` extension bundle. There is no terminal and no configuration file to edit.
 
-## Install
+## 1. Install
 
 <Steps>
 
@@ -33,9 +29,9 @@ Claude Desktop installs the tool from a single file, a `.mcpb` bundle ("MCP Bund
 
 </Steps>
 
-Unsigned bundles install fine; Claude Desktop shows an "unverified" note because the bundle is not code-signed.
+Claude Desktop shows an "unverified" note because the bundle is not code-signed. That is expected; it installs fine.
 
-## Settings
+### The settings form
 
 | Field | Required | What to put there |
 | --- | --- | --- |
@@ -45,13 +41,22 @@ Unsigned bundles install fine; Claude Desktop shows an "unverified" note because
 | **SAP client** | no | For example `006`, only if your system needs a specific client. |
 | **Logon language** | no | Two-letter code, default `EN`. |
 
-## Sign in for the first time
+## 2. Sign in
 
-In a chat, ask Claude to sign you in. It calls the `sso_login` tool, which opens a browser window with your company's sign-in page. You type your password and answer the two-factor prompt there; the tool only keeps the SAP session that results. [Sign in, renew and sign out](/sap-fiori-timesheet-mcp/how-to/sign-in/) has the details and the variants.
+In a new chat, ask:
+
+> Sign me in to my timesheet.
+
+A browser window opens on your company's sign-in page. Type your password there and approve the two-factor prompt. The window closes on its own once SAP has loaded, and Claude confirms you are signed in. The tool keeps only the resulting SAP session; [Sign in and out](/sap-fiori-timesheet-mcp/how-to/sign-in/) has the details.
 
 <Aside type="caution" title="First login and the browser download">
 The first login downloads Chromium (about 150 MB) into Playwright's cache folder. That can take longer than Claude Desktop allows a single tool call, in which case the call fails with a timeout while the download keeps going. Ask Claude to sign you in again a minute or two later; the second attempt uses the downloaded browser.
 </Aside>
+
+## Next
+
+- [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day.
+- [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
 
 ## Update
 

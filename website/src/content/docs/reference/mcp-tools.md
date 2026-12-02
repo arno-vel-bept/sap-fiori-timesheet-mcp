@@ -1,11 +1,7 @@
 ---
 title: MCP tools
 description: Every tool the MCP server exposes, with its parameters and what it returns.
-sidebar:
-  order: 2
 ---
-
-<span class="doc-kind">Reference</span>
 
 The server is named `xflow-timesheet` and speaks MCP over stdio. It is started by `npx sap-fiori-timesheet-mcp`, by the `xflow-timesheet-mcp` binary, or by the Claude Desktop extension. Every tool returns JSON as text content; failures are returned with `isError: true` and a message.
 

@@ -1,11 +1,7 @@
 ---
 title: Files and exit codes
 description: What the tool writes to disk, where, with which permissions, and what each exit code means.
-sidebar:
-  order: 5
 ---
-
-<span class="doc-kind">Reference</span>
 
 ## Files on disk
 
