@@ -19,7 +19,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 const json = (p) => JSON.parse(read(p));
 
-const versionTs = read("src/version.ts").match(/^export const VERSION = "([^"]+)";/m);
+// release-please bumps src/version.ts through the line carrying this annotation; without it the
+// release PR would leave the file behind, so a missing annotation is an error too.
+const versionTsLine = read("src/version.ts")
+  .split("\n")
+  .find((line) => line.includes("x-release-please-version"));
+if (!versionTsLine) {
+  console.error(
+    "check-versions: src/version.ts has no line annotated `x-release-please-version`; release-please could not bump it.",
+  );
+  process.exit(1);
+}
+const versionTs = versionTsLine.match(/"(\d+\.\d+\.\d+[^"]*)"/);
 
 const versions = {
   "package.json": json("package.json").version,
