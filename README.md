@@ -42,7 +42,17 @@ Add an `"env"` override with your own launchpad URL:
 
 or generate the whole block with `xflow-timesheet install-mcp --client <client> --npx` once you
 have the CLI on your PATH (see [Install](#install-for-anyone-on-the-team) below), or just
-write the JSON above by hand — npx needs nothing pre-installed. The CLI works the
+write the JSON above by hand — npx needs nothing pre-installed.
+
+opencode does not read `mcpServers`; register the server with its own CLI instead
+(or `xflow-timesheet install-mcp --client opencode --npx`):
+
+```bash
+opencode mcp add --global xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
+opencode mcp list
+```
+
+The CLI works the
 same way: `npx -y -p sap-fiori-timesheet-mcp xflow-timesheet login`.
 
 Prefer a local install (no npx overhead on every launch, and easier to patch)?
@@ -87,13 +97,14 @@ Then, once:
 
 ```bash
 xflow-timesheet sso              # sign in once in a real browser window (password + 2FA never touch the tool)
-xflow-timesheet install-mcp --client claude-code     # or: claude-desktop | cursor | vscode
+xflow-timesheet install-mcp --client claude-code     # or: claude-desktop | cursor | vscode | opencode
 xflow-timesheet doctor           # checks Node, session, browser profile and the MCP registrations
 ```
 
 `install-mcp` edits the client's own config file (a `.bak` copy is kept), for
 example `~/Library/Application Support/Claude/claude_desktop_config.json`,
-`~/.cursor/mcp.json`, `~/.claude.json` or VS Code's user `mcp.json`. Restart
+`~/.cursor/mcp.json`, `~/.claude.json`, VS Code's user `mcp.json` or
+`~/.config/opencode/opencode.json`. Restart
 the client afterwards. Use `--print` to get the JSON snippet instead, or
 `--config-path <file>` for a project-level config. On Windows/Linux the
 standard locations of each client are used.
@@ -293,8 +304,10 @@ from a repo checkout); with `--npx` it writes an npx-based entry instead
 }
 ```
 
-VS Code uses `"servers"` with `"type": "stdio"`. Claude Code users can also run
-`claude mcp add --scope user xflow-timesheet -- xflow-timesheet-mcp`.
+VS Code uses `"servers"` with `"type": "stdio"`; opencode uses an `"mcp"` map of
+`{ "type": "local", "command": [...], "enabled": true }` entries. Claude Code users can also run
+`claude mcp add --scope user xflow-timesheet -- xflow-timesheet-mcp`, opencode users
+`opencode mcp add --global xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest`.
 
 Tools: `session_status`, `login_start` / `login_submit_otp` / `login_wait`,
 `logout`, `std_info`, `std_days`, `std_open_days`, `std_calendar`, `std_entries`,

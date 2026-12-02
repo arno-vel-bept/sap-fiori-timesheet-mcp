@@ -10,6 +10,7 @@ import {
   mcpServerEntry,
   mergeMcpConfig,
   npxServerEntry,
+  registeredServers,
   writeMcpConfig,
 } from "../src/install/mcp-config.js";
 
@@ -31,7 +32,19 @@ describe("MCP install helpers", () => {
     expect(clientConfigPath("vscode", { home, platform: "darwin" })).toBe(
       join(home, "Library/Application Support/Code/User/mcp.json"),
     );
-    expect(CLIENTS).toEqual(["claude-code", "claude-desktop", "cursor", "vscode"]);
+    expect(CLIENTS).toEqual(["claude-code", "claude-desktop", "cursor", "vscode", "opencode"]);
+  });
+
+  it("puts the opencode config under the XDG config dir on every platform", () => {
+    expect(clientConfigPath("opencode", { home: "/Users/me", platform: "darwin", xdgConfigHome: "" })).toBe(
+      join("/Users/me", ".config/opencode/opencode.json"),
+    );
+    expect(clientConfigPath("opencode", { home: "C:\\Users\\me", platform: "win32", xdgConfigHome: "" })).toMatch(
+      /\.config[\\/]opencode[\\/]opencode\.json$/,
+    );
+    expect(clientConfigPath("opencode", { home: "/home/me", platform: "linux", xdgConfigHome: "/xdg" })).toBe(
+      join("/xdg", "opencode/opencode.json"),
+    );
   });
 
   it("builds a server entry that runs the installed binary (or node + dist for a checkout)", () => {
@@ -78,6 +91,42 @@ describe("MCP install helpers", () => {
     expect(mergeMcpConfig(undefined, "xflow-timesheet", entry, "claude-code")).toEqual({
       mcpServers: { "xflow-timesheet": entry },
     });
+  });
+
+  it("merges into opencode's mcp map as a local server with a command array and environment", () => {
+    const entry = { command: "npx", args: ["-y", "sap-fiori-timesheet-mcp@latest"], env: { A: "1" } };
+    const merged = mergeMcpConfig(
+      { $schema: "https://opencode.ai/config.json", theme: "x", mcp: { foo: { type: "remote", url: "u" } } },
+      "xflow-timesheet",
+      entry,
+      "opencode",
+    );
+    expect(merged).toEqual({
+      $schema: "https://opencode.ai/config.json",
+      theme: "x",
+      mcp: {
+        foo: { type: "remote", url: "u" },
+        "xflow-timesheet": {
+          type: "local",
+          command: ["npx", "-y", "sap-fiori-timesheet-mcp@latest"],
+          enabled: true,
+          environment: { A: "1" },
+        },
+      },
+    });
+    expect(mergeMcpConfig(merged, "xflow-timesheet", entry, "opencode")).toEqual(merged);
+    expect(mergeMcpConfig({}, "xflow-timesheet", { command: "/bin/x", args: [] }, "opencode")).toEqual({
+      $schema: "https://opencode.ai/config.json",
+      mcp: { "xflow-timesheet": { type: "local", command: ["/bin/x"], enabled: true } },
+    });
+  });
+
+  it("reads the registered servers back from each client's config shape", () => {
+    expect(registeredServers({ mcpServers: { a: {} } }, "cursor")).toEqual({ a: {} });
+    expect(registeredServers({ servers: { b: {} } }, "vscode")).toEqual({ b: {} });
+    expect(registeredServers({ mcp: { c: {} } }, "opencode")).toEqual({ c: {} });
+    expect(registeredServers({}, "opencode")).toEqual({});
+    expect(registeredServers(null, "claude-code")).toEqual({});
   });
 
   it("writes the config file, creating it or preserving existing content", () => {
@@ -147,6 +196,28 @@ describe("xflow-timesheet install-mcp", () => {
     expect(r.out).toMatch(/restart/i);
   });
 
+  it("--client opencode prints an opencode.json mcp block", async () => {
+    const r = await cli(["install-mcp", "--client", "opencode", "--npx", "--print"]);
+    expect(r.code, r.err).toBe(0);
+    expect(JSON.parse(r.out).mcp["xflow-timesheet"]).toEqual({
+      type: "local",
+      command: ["npx", "-y", "sap-fiori-timesheet-mcp@latest"],
+      enabled: true,
+    });
+  });
+
+  it("--client opencode writes the entry and points at opencode mcp list", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "xflow-install-"));
+    const file = join(dir, "opencode.json");
+    writeFileSync(file, JSON.stringify({ model: "m" }));
+    const r = await cli(["install-mcp", "--client", "opencode", "--config-path", file]);
+    expect(r.code, r.err).toBe(0);
+    const j = JSON.parse(readFileSync(file, "utf8"));
+    expect(j.model).toBe("m");
+    expect(j.mcp["xflow-timesheet"].type).toBe("local");
+    expect(r.out).toContain("opencode mcp list");
+  });
+
   it("rejects an unknown client", async () => {
     const r = await cli(["install-mcp", "--client", "emacs", "--print"]);
     expect(r.code).not.toBe(0);
@@ -163,5 +234,17 @@ describe("xflow-timesheet doctor", () => {
     expect(r.out).toMatch(/Session.*(no session|missing)/i);
     expect(r.out).toMatch(/Browser/);
     expect(r.out).toMatch(/MCP/);
+  });
+
+  it("sees an opencode registration in ~/.config/opencode/opencode.json", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
+    const file = join(dir, ".config", "opencode", "opencode.json");
+    writeMcpConfig(file, "xflow-timesheet", { command: "x", args: [] }, "opencode");
+    const r = await cli(["doctor"], {
+      XFLOW_SESSION_FILE: join(dir, "none.json"),
+      HOME: dir,
+      XDG_CONFIG_HOME: join(dir, ".config"),
+    });
+    expect(r.out).toMatch(/MCP opencode\s+registered in/);
   });
 });

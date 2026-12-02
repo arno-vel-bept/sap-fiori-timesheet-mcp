@@ -14,7 +14,7 @@ You can use it in two ways, and both share the same engine:
 
 | | Who it is for | What it looks like |
 | --- | --- | --- |
-| **MCP server** | Anyone using an AI assistant such as Claude Desktop, Claude Code, Cursor or VS Code | You ask in plain language: *"Which days this month are still empty?"*, *"Book Tuesday and Wednesday on the NovaLabs order."* The assistant calls the tool. |
+| **MCP server** | Anyone using an AI assistant such as Claude Desktop, Claude Code, Cursor, VS Code or opencode | You ask in plain language: *"Which days this month are still empty?"*, *"Book Tuesday and Wednesday on the NovaLabs order."* The assistant calls the tool. |
 | **Command line (CLI)** | People who like a terminal, or want to script things | `xflow-timesheet std days`, `xflow-timesheet std set 2026-09-15 -a 0010` |
 
 ## What it can do

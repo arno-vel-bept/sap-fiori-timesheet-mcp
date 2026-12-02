@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-export const CLIENTS = ["claude-code", "claude-desktop", "cursor", "vscode"] as const;
+export const CLIENTS = ["claude-code", "claude-desktop", "cursor", "vscode", "opencode"] as const;
 export type McpClient = (typeof CLIENTS)[number];
 
 export interface ServerEntry {
@@ -14,15 +14,16 @@ export interface ServerEntry {
 /** Where each client keeps its user-level MCP configuration. */
 export function clientConfigPath(
   client: McpClient,
-  ctx: { home?: string; platform?: NodeJS.Platform; appData?: string } = {},
+  ctx: { home?: string; platform?: NodeJS.Platform; appData?: string; xdgConfigHome?: string } = {},
 ): string {
   const home = ctx.home ?? homedir();
   const platform = ctx.platform ?? process.platform;
   const appData = ctx.appData ?? process.env.APPDATA ?? join(home, "AppData", "Roaming");
+  const xdgConfig = (ctx.xdgConfigHome ?? process.env.XDG_CONFIG_HOME) || join(home, ".config");
   const userDir = (app: string) => {
     if (platform === "darwin") return join(home, "Library", "Application Support", app);
     if (platform === "win32") return join(appData, app);
-    return join(process.env.XDG_CONFIG_HOME ?? join(home, ".config"), app);
+    return join(xdgConfig, app);
   };
   switch (client) {
     case "claude-code":
@@ -33,6 +34,9 @@ export function clientConfigPath(
       return join(home, ".cursor", "mcp.json");
     case "vscode":
       return join(userDir("Code"), "User", "mcp.json");
+    case "opencode":
+      // opencode uses the XDG config dir on every platform, macOS and Windows included.
+      return join(xdgConfig, "opencode", "opencode.json");
   }
 }
 
@@ -67,7 +71,41 @@ export function npxServerEntry(opts: {
   return entry;
 }
 
-/** Adds/replaces the server in the client's config object; VS Code uses `servers` + type, the others `mcpServers`. */
+const OPENCODE_SCHEMA = "https://opencode.ai/config.json";
+
+/** The key under which each client keeps its server map. */
+function serversKey(client: McpClient): string {
+  if (client === "vscode") return "servers";
+  if (client === "opencode") return "mcp";
+  return "mcpServers";
+}
+
+/** The servers registered in a client's config object (empty when there are none). */
+export function registeredServers(config: unknown, client: McpClient): Record<string, unknown> {
+  if (!config || typeof config !== "object") return {};
+  const servers = (config as Record<string, unknown>)[serversKey(client)];
+  return servers && typeof servers === "object" ? (servers as Record<string, unknown>) : {};
+}
+
+/** The entry in the client's own shape: VS Code adds a type, opencode wants a command array and `environment`. */
+function clientEntry(entry: ServerEntry, client: McpClient): Record<string, unknown> {
+  if (client === "vscode") return { type: "stdio", ...entry };
+  if (client === "opencode") {
+    return {
+      type: "local",
+      command: [entry.command, ...entry.args],
+      enabled: true,
+      ...(entry.env ? { environment: entry.env } : {}),
+    };
+  }
+  return { ...entry };
+}
+
+/**
+ * Adds/replaces the server in the client's config object without touching other keys:
+ * `mcpServers` (Claude, Cursor), `servers` (VS Code) or `mcp` (opencode, which also gets its
+ * `$schema` when the file has none).
+ */
 export function mergeMcpConfig(
   existing: unknown,
   name: string,
@@ -76,10 +114,11 @@ export function mergeMcpConfig(
 ): Record<string, unknown> {
   const base: Record<string, unknown> =
     existing && typeof existing === "object" ? { ...(existing as Record<string, unknown>) } : {};
-  const key = client === "vscode" ? "servers" : "mcpServers";
-  const servers = { ...((base[key] as Record<string, unknown> | undefined) ?? {}) };
-  servers[name] = client === "vscode" ? { type: "stdio", ...entry } : entry;
-  base[key] = servers;
+  if (client === "opencode" && !("$schema" in base)) {
+    return mergeMcpConfig({ $schema: OPENCODE_SCHEMA, ...base }, name, entry, client);
+  }
+  const key = serversKey(client);
+  base[key] = { ...registeredServers(base, client), [name]: clientEntry(entry, client) };
   return base;
 }
 
@@ -118,5 +157,7 @@ export function afterInstallHint(client: McpClient): string {
       return "Restart Cursor (or reload the window); enable the server under Settings → MCP.";
     case "vscode":
       return "Reload the VS Code window; the server shows up in the Copilot Chat tools list.";
+    case "opencode":
+      return 'Start a new opencode session; check with "opencode mcp list".';
   }
 }
