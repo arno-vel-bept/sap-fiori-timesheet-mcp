@@ -1,0 +1,92 @@
+---
+title: Votre première feuille de temps
+description: Un tutoriel de 15 minutes qui vous mène d'une installation toute neuve à votre première journée imputée, simplement en discutant avec votre assistant IA.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import ClientGrid from "../../../../components/ClientGrid.astro";
+
+En une quinzaine de minutes, vous allez vous connecter avec votre compte d'entreprise, découvrir quels jours du mois sont encore vides et en imputer un, simplement en discutant. Au passage, vous prendrez la seule habitude qui compte : **regarder, prévisualiser, puis enregistrer**.
+
+Il vous faut un compte d'entreprise sur le portail SAP et votre téléphone pour la double authentification. Pas besoin de terminal.
+
+<Aside type="tip" title="Vous n'êtes pas sur le portail de BearingPoint ?">
+Les exemples utilisent le portail de BearingPoint et ses codes (par exemple `0077` pour l'administration). Sur un autre système SAP Fiori, les étapes sont les mêmes ; seuls l'URL du launchpad et les codes changent. Voir [Autre système SAP](/sap-fiori-timesheet-mcp/fr/install/other-sap-systems/).
+</Aside>
+
+## 1. Configurer votre assistant
+
+Si ce n'est pas déjà fait, ajoutez l'outil à l'assistant que vous utilisez. Chaque page prend environ deux minutes. Revenez ici quand votre assistant affiche les outils de feuille de temps.
+
+<ClientGrid compact exclude={["terminal"]} />
+
+Vous préférez le terminal ? Suivez plutôt [Votre première feuille de temps (terminal)](/sap-fiori-timesheet-mcp/fr/start/first-timesheet-cli/).
+
+## 2. Se connecter
+
+Ouvrez une nouvelle conversation et tapez :
+
+> Est-ce que je suis connecté à ma feuille de temps ?
+
+L'assistant vérifie et vous répond que vous n'êtes pas encore connecté. Demandez alors :
+
+> Connecte-moi.
+
+La première fois, deux choses se produisent :
+
+- L'outil télécharge un petit navigateur sans interface (environ 150 Mo). Cela peut prendre une minute ou deux. Si l'assistant signale que l'appel a expiré, patientez un instant et redemandez ; le téléchargement se poursuit en arrière-plan.
+- Une **fenêtre de navigateur s'ouvre sur votre écran**, avec la page de connexion habituelle de votre entreprise. Saisissez-y votre adresse e-mail et votre mot de passe, répondez à la demande de double authentification sur votre téléphone et, si on vous le demande, répondez *Oui* à « Rester connecté ? ».
+
+Une fois le launchpad SAP chargé, la fenêtre se ferme d'elle-même et l'assistant vous indique que vous êtes connecté. Redemandez *« Est-ce que je suis connecté ? »* : il affiche maintenant votre nom et votre matricule.
+
+<Aside type="note">
+Le mot de passe a été saisi dans la vraie page de connexion de votre entreprise, pas dans l'assistant ni dans l'outil. Ce que l'outil conserve, c'est la session SAP qui en résulte, uniquement sur votre machine. La prochaine fois que la session expirera, elle sera renouvelée sans que vous ayez à intervenir. Vous ne reverrez la fenêtre que lorsque votre fournisseur d'identité aura oublié le navigateur, en général au bout de quelques semaines. Voir [Fonctionnement de la connexion](/sap-fiori-timesheet-mcp/fr/explanation/how-authentication-works/).
+</Aside>
+
+## 3. Regarder quels jours manquent
+
+Demandez :
+
+> Quels jours ouvrés de ce mois manquent encore d'heures ?
+
+L'assistant liste chaque jour ouvré avec ses heures théoriques, les heures déjà imputées, ce qui manque et les entrées déjà présentes. Choisissez un jour signalé comme incomplet pour l'étape suivante.
+
+## 4. Prévisualiser avec une simulation
+
+Demandez, avec le jour que vous avez choisi :
+
+> Impute 8 heures d'administration (type de présence 0077) le 2026-09-15, mais fais d'abord une simulation.
+
+L'assistant vous montre exactement ce qui se passerait : quelles entrées seraient supprimées ce jour-là (aucune, si le jour était vide) et quelle entrée serait créée. Rien n'a encore été enregistré.
+
+Lisez le plan. C'est l'habitude à garder : demander d'abord une simulation ne coûte rien.
+
+## 5. Enregistrer
+
+Quand le plan vous convient, dites :
+
+> C'est bon, vas-y.
+
+L'assistant lance la même imputation pour de bon. SAP crée l'entrée et renvoie son compteur (un identifiant à douze chiffres) et son statut. Sur le profil BearingPoint, les entrées sont approuvées dès l'enregistrement.
+
+## 6. Vérifier
+
+Demandez encore une fois :
+
+> Remontre-moi les jours de ce mois.
+
+Le jour que vous avez imputé apparaît maintenant comme rempli, avec 8 heures d'administration.
+
+## Ce que vous avez appris
+
+- La connexion se fait une fois, dans une vraie fenêtre de navigateur ; ensuite, l'outil renouvelle la session tout seul.
+- Demander quels jours manquent vous dit où vous en êtes.
+- Demandez une simulation, lisez-la, puis confirmez.
+
+## Pour aller plus loin
+
+- Remplissez d'un coup tout ce qui reste ouvert : [Remplir toute la période ouverte](/sap-fiori-timesheet-mcp/fr/how-to/fill-open-period/).
+- Imputez votre plan de staffing au lieu de taper des codes : [Appliquer le plan de staffing](/sap-fiori-timesheet-mcp/fr/how-to/apply-staffing/).
+- Trouvez les bons codes pour un projet : [Jobcodes et codes](/sap-fiori-timesheet-mcp/fr/reference/jobcodes/).
+- Vous ne savez pas quoi demander ? La [page d'accueil](/sap-fiori-timesheet-mcp/fr/#ce-que-vous-pouvez-demander) liste des demandes du quotidien.
+- Annulez une imputation : demandez *« Supprime l'entrée que je viens d'imputer le 15. »* Voir [Saisir, modifier, supprimer](/sap-fiori-timesheet-mcp/fr/how-to/book-days/#supprimer-des-entrées).

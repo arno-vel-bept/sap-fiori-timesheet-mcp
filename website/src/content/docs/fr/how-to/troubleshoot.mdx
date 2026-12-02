@@ -1,0 +1,62 @@
+---
+title: Dépannage
+description: Que faire quand la connexion, le navigateur, la session ou SAP ne se comportent pas comme prévu.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Commencez par le diagnostic. Il vérifie Node, la session enregistrée, si votre identité est mémorisée, le navigateur, le lanceur MCP et l'enregistrement dans chaque client :
+
+```bash
+xflow-timesheet doctor
+```
+
+## La première connexion expire (Claude Desktop)
+
+La première connexion télécharge Chromium (environ 150 Mo), ce qui peut dépasser le temps que Claude Desktop accorde à un appel d'outil. Le téléchargement, lui, se poursuit. Redemandez la connexion une minute ou deux plus tard. En CLI, le téléchargement affiche simplement sa progression.
+
+## « The identity provider needs a fresh sign-in » (code de sortie 3)
+
+La session SAP a expiré et le fournisseur d'identité ne se souvient plus du navigateur : rien ne peut donc être renouvelé en silence. Lancez `xflow-timesheet sso` ou demandez à l'assistant de vous connecter ; une fenêtre s'ouvre une fois, puis les renouvellements redeviennent silencieux.
+
+## « The browser profile … is already in use »
+
+Un seul processus à la fois peut ouvrir le profil. Attendez que l'autre commande CLI ou l'autre hôte MCP ait terminé, ou donnez à cette instance son propre profil avec `XFLOW_PROFILE_DIR` (il lui faudra sa propre première connexion). Voir [Lancer plusieurs instances en même temps](/sap-fiori-timesheet-mcp/fr/how-to/sign-in/#lancer-plusieurs-instances-en-même-temps).
+
+## Le renouvellement silencieux finit toujours par une fenêtre de connexion
+
+Certains fournisseurs d'identité ralentissent les Chromium qui ont l'air automatisés. Définissez `XFLOW_BROWSER_CHANNEL=chrome` pour utiliser plutôt votre Google Chrome installé. Vérifiez aussi que vous avez bien répondu *Oui* à « Rester connecté ? » ; sinon, le fournisseur d'identité oublie le navigateur plus tôt.
+
+## `Waiting on unrecognized page "…"`
+
+Le `login` par identifiants est tombé sur une page que le pilote ne connaît pas (un nouvel écran de consentement, un avis de l'entreprise, un autre fournisseur d'identité). Relancez-le avec `--headed` pour voir ce qui se passe, ou avec `--debug-dir ./sso-debug` pour obtenir une capture d'écran et le HTML de cette page, puis ouvrez une issue en les joignant. Un Ctrl-C enregistre aussi le diagnostic avant de quitter. Le flux interactif `sso` n'est pas concerné, puisque c'est vous qui cliquez. Ce que le pilote reconnaît aujourd'hui est listé dans [Ce qui est pris en charge aujourd'hui](/sap-fiori-timesheet-mcp/fr/explanation/supported-today/).
+
+## « SAP rejected … » (code de sortie 4)
+
+SAP a refusé une partie d'une écriture. Les résultats jour par jour s'affichent malgré tout : vous voyez donc quels jours sont passés. Causes fréquentes :
+
+- la période est clôturée (`PER_CLOSED`) ;
+- une commande client facturable a été indiquée sans poste alors qu'elle en a plusieurs : précisez-en un avec `--sales-order-item` (`std sales-order-items <order>` les liste) ;
+- un type de présence qui n'existe pas pour votre profil.
+
+## Une recherche ne renvoie rien
+
+`std attendance-types`, `std chargeable-orders` et `std non-chargeable-orders` cherchent dans le **texte de la description, en respectant la casse** (`Globex` trouve un résultat, `globex` non). Une requête qui ressemble à un code (des chiffres, sans espace) est résolue par code, même quand le code ne figure pas sur la première page.
+
+## Le client MCP n'affiche pas les outils
+
+- Redémarrez le client après avoir enregistré le serveur ; certains ne lisent leur configuration qu'au démarrage.
+- `xflow-timesheet doctor` indique, pour chaque client, si l'entrée existe dans le fichier attendu.
+- Avec une entrée `npx`, la machine a besoin de Node.js 20 ou version ultérieure dans le PATH qu'utilise le client.
+
+## Repartir de zéro
+
+```bash
+xflow-timesheet logout --forget-identity
+```
+
+supprime la session SAP et le profil de navigateur. Le prochain `sso` affiche de nouveau la fenêtre de connexion. Le cache de navigateur de Playwright n'est pas touché ; supprimez-le à la main si vous y tenez vraiment (il est retéléchargé à la connexion suivante).
+
+<Aside type="note">
+Les codes de sortie et l'emplacement des fichiers sont listés dans [Fichiers et codes de sortie](/sap-fiori-timesheet-mcp/fr/reference/files-and-exit-codes/).
+</Aside>

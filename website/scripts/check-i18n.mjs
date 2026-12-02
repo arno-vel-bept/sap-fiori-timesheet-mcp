@@ -39,7 +39,10 @@ for (const locale of LOCALES) {
     text.split("\n").forEach((line, i) => {
       const where = `${locale}/${f}:${i + 1}`;
       for (let at = line.indexOf(BASE); at !== -1; at = line.indexOf(BASE, at + 1)) {
-        if (!line.startsWith(`${locale}/`, at + BASE.length)) {
+        // Site links only: skip external URLs that merely contain the repository name
+        // (github.com/<owner>/sap-fiori-timesheet-mcp/…, <owner>.github.io/sap-fiori-timesheet-mcp/…).
+        const external = at > 0 && /[\w.-]/.test(line[at - 1]);
+        if (!external && !line.startsWith(`${locale}/`, at + BASE.length)) {
           errors.push(`${where}: link to another language: ${line.slice(at, at + 70)}`);
         }
       }

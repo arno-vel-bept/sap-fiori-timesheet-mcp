@@ -1,0 +1,45 @@
+---
+title: Vérifier si un mois contient un jobcode
+description: Découvrez quels jobcodes contient une période, combien de jours et d'heures chacun représente, et si certains codes y figurent.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Pratique avant d'envoyer un rapport ou une facture : sur quels jobcodes avez-vous imputé, combien sur chacun, et un code donné y figure-t-il seulement ?
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Sur quels jobcodes j'ai imputé ce mois-ci, et combien sur chacun ?
+
+    Vous obtenez une ligne par jobcode avec le nombre de jours, les heures, les dates et sa part des heures imputées.
+
+    > Est-ce que j'ai imputé quelque chose sur l'ordre 900140 ou en congés (0010) en août ?
+
+    Si aucun de ces codes n'y figure, l'assistant vous le dit.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_jobcodes {from?, to?}` renvoie une ligne par élément d'imputation distinct avec le nombre de jours, les heures, les dates et la part des heures imputées sur la période.
+
+    `std_jobcodes {from: "2026-08-01", to: "2026-08-31", codes: ["900140", "0010"]}`. Un résultat vide signifie qu'aucun de ces codes n'est présent.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std jobcodes                       # tout ce qui est imputé ce mois-ci, avec les décomptes
+    xflow-timesheet std jobcodes 0010 900140           # uniquement ces codes (vide = absents)
+    xflow-timesheet std jobcodes 3141993 --from 2026-08-01 --to 2026-08-31
+    ```
+    ```
+    jobcode                                                 days  hours  share   dates
+    AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)  5    40     23.81%  2026-08-03,2026-08-04,…
+    Holiday (full day) (0010)                               16   128    76.19%  2026-08-10,…
+    ```
+  </TabItem>
+</Tabs>
+
+Un code peut correspondre à un ordre non facturable, à une commande client facturable, à un poste de commande client ou à un type de présence. Les zéros non significatifs ne comptent pas (`900140` correspond au `000000900140` enregistré).
+
+Pour la feuille de temps multiprojet, c'est `mp stats` / `mp_stats` qui répond à la même question ; voir [Part de chaque projet](/sap-fiori-timesheet-mcp/fr/how-to/project-proportions/).

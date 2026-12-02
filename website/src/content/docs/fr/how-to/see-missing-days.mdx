@@ -1,0 +1,58 @@
+---
+title: Voir quels jours sont remplis ou manquants
+description: Listez chaque jour ouvré d'une période avec ses heures imputées et manquantes, ou seulement les jours où il reste quelque chose à saisir.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+En général, la première question à poser : où en suis-je ce mois-ci ?
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Quels jours de ce mois sont remplis, et lesquels manquent ?
+
+    Vous obtenez chaque jour ouvré avec ses heures théoriques, les heures déjà imputées, ce qui manque encore et les entrées déjà présentes.
+
+    > Qu'est-ce qui reste ouvert sur la première quinzaine de septembre ?
+
+    Seuls les jours ouvrés auxquels il manque encore des heures sont listés.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_days {from?, to?}` renvoie chaque jour ouvré de la période avec `filled`, `targetHours`, `bookedHours`, `missingHours` et les `entries` déjà imputées. Par défaut, les deux dates couvrent le mois en cours.
+
+    `std_open_days {from: "2026-09-01", to: "2026-09-15"}` ne renvoie que les jours ouvrés des périodes ouvertes auxquels il manque encore des heures.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std days                                   # ce mois-ci
+    xflow-timesheet std days --from 2026-09-01 --to 2026-09-15
+    xflow-timesheet std open-days                              # uniquement les jours auxquels il manque des heures
+    xflow-timesheet std days --json                            # mêmes données que l'outil MCP
+    ```
+    ```
+    date        state    target  booked  missing  entries
+    2026-09-01  filled   8       8       0        8h AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)
+    2026-09-02  MISSING  8       4       4        4h Administration (0077)
+    2026-09-03  MISSING  8       0       8
+    …
+    1 filled, 21 missing (172h)
+    ```
+  </TabItem>
+</Tabs>
+
+Un jour est considéré comme rempli quand ses heures imputées atteignent les heures théoriques que SAP lui fixe. Les week-ends et les jours fériés ne sont pas des jours ouvrés et n'apparaissent pas.
+
+## Vues complémentaires
+
+| Besoin | CLI | Outil MCP |
+| --- | --- | --- |
+| Heures théoriques et statut de la période (ouverte ou clôturée) pour chaque jour du calendrier | `std calendar` | `std_calendar` |
+| Chaque entrée avec son compteur, sa date, ses heures, son statut et son élément d'imputation | `std entries` | `std_entries` |
+| Votre numéro de personnel, votre profil et si les entrées sont libérées directement | `std info` | `std_info` |
+| Les mois de la feuille de temps multiprojet avec leur statut et leurs totaux | `mp months` | `mp_months` |
+
+Les périodes clôturées (`PER_CLOSED`, en général le mois précédent une fois la paie passée) sont en lecture seule ; toute écriture y est refusée avec un message explicite.

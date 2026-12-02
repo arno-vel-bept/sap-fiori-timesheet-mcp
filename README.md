@@ -12,7 +12,9 @@ same _Standard timesheet_ and _Multiproject timesheet_ apps).
 ## Documentation
 
 The full documentation (tutorials, how-to guides, reference and explanations) lives at
-**https://arno-vel-bept.github.io/sap-fiori-timesheet-mcp/** and is built from
+**https://arno-vel-bept.github.io/sap-fiori-timesheet-mcp/**, in English, French
+([`/fr/`](https://arno-vel-bept.github.io/sap-fiori-timesheet-mcp/fr/)) and German
+([`/de/`](https://arno-vel-bept.github.io/sap-fiori-timesheet-mcp/de/)), and is built from
 [`website/`](website/) with Astro Starlight (`pnpm --dir website dev` to preview locally).
 Start with [Install for Claude Desktop](https://arno-vel-bept.github.io/sap-fiori-timesheet-mcp/install/claude-desktop/)
 if you just want to use it.

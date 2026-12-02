@@ -1,0 +1,73 @@
+---
+title: In OpenCode einrichten
+description: Registrieren Sie den Timesheet-MCP-Server mit einem einzigen Befehl in OpenCode und melden Sie sich an.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../../components/ClientHeader.astro";
+
+<ClientHeader client="opencode" time="Etwa 2 Minuten" needs="Node.js 20 oder neuer" />
+
+## 1. Server hinzufügen
+
+Führen Sie diesen Befehl einmalig in einem Terminal aus. Mit `--global` stehen die Tools in allen Projekten zur Verfügung:
+
+```bash
+opencode mcp add --global xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
+```
+
+`npx` lädt bei jedem Start des Servers durch OpenCode die neueste veröffentlichte Version. Sie müssen also nichts von Hand installieren oder aktualisieren. Um den Server stattdessen nur für ein einzelnes Projekt zu registrieren, lassen Sie `--global` weg (OpenCode liest eine Projektkonfiguration nur innerhalb eines Git-Repositorys).
+
+<details>
+<summary>Lieber die Konfigurationsdatei bearbeiten?</summary>
+
+OpenCode hat ein eigenes Format: eine `mcp`-Map, deren Einträge `"type": "local"` sind, mit der gesamten Befehlszeile in einem einzigen Array. Fügen Sie Folgendes in `~/.config/opencode/opencode.json` ein (derselbe Pfad unter macOS, Linux und Windows):
+
+```json title="~/.config/opencode/opencode.json"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "xflow-timesheet": {
+      "type": "local",
+      "command": ["npx", "-y", "sap-fiori-timesheet-mcp@latest"],
+      "enabled": true
+    }
+  }
+}
+```
+
+Wenn [die CLI installiert](/sap-fiori-timesheet-mcp/de/install/cli/) ist, schreibt `xflow-timesheet install-mcp --client opencode --npx` die Datei für Sie.
+
+</details>
+
+## 2. Prüfen, ob der Server da ist
+
+```bash
+opencode mcp list
+```
+
+`xflow-timesheet` sollte aufgeführt sein. Starten Sie OpenCode neu, falls es bereits lief.
+
+## 3. Anmelden
+
+Bitten Sie in OpenCode:
+
+> Melde mich bei meinem Arbeitszeitblatt an.
+
+Ein Browserfenster öffnet sich mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihr Passwort ein und bestätigen Sie den zweiten Faktor. Sobald SAP geladen ist, schließt sich das Fenster von selbst. Danach wird die Sitzung im Hintergrund automatisch verlängert.
+
+<Aside type="note" title="Die erste Anmeldung dauert länger">
+Beim ersten Mal lädt das Tool einen kleinen Browser herunter (etwa 150 MB), mit dem es Sie anmeldet. Falls der Aufruf in ein Timeout läuft, warten Sie eine Minute und fragen Sie erneut.
+</Aside>
+
+## Wie geht es weiter?
+
+- [Ihr erstes Arbeitszeitblatt](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/#3-nachsehen-welche-tage-fehlen): Sie sind bereits angemeldet, steigen Sie also bei Schritt 3 in die Anleitung ein und buchen Sie Ihren ersten Tag. Die Prompts funktionieren in OpenCode genauso.
+- [Sehen, was fehlt](/sap-fiori-timesheet-mcp/de/how-to/see-missing-days/) und die anderen alltäglichen Aufgaben.
+- Sie nutzen ein anderes SAP-System als das von BearingPoint? Dann registrieren Sie den Server stattdessen mit der URL Ihres Launchpads:
+
+  ```bash
+  opencode mcp add --global --env "XFLOW_LAUNCHPAD_URL=https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
+  ```
+
+  In der JSON-Datei gehört dasselbe in ein `"environment"`-Objekt (OpenCode verwendet `environment`, nicht `env`). Siehe [Anderes SAP-System](/sap-fiori-timesheet-mcp/de/install/other-sap-systems/).

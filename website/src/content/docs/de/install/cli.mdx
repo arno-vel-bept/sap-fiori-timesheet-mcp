@@ -1,0 +1,67 @@
+---
+title: Terminal-Befehl einrichten
+description: Den Befehl xflow-timesheet in Ihren PATH bringen – über npx, aus einem Klon oder aus einem Tarball.
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+import ClientHeader from "../../../../components/ClientHeader.astro";
+
+<ClientHeader client="terminal" time="Etwa 5 Minuten" needs="Node.js 20 oder neuer" />
+
+Der Befehl `xflow-timesheet` kann alles, was die Assistenten können, aus einer Shell oder einem Skript heraus. Prüfen Sie Ihre Node-Version mit `node --version`. Der Browser für die Anmeldung wird bei Ihrer ersten Anmeldung automatisch heruntergeladen.
+
+<Tabs>
+  <TabItem label="npx (ohne Installation)">
+    Führen Sie jeden Befehl über das veröffentlichte Paket aus:
+    ```bash
+    npx -y -p sap-fiori-timesheet-mcp xflow-timesheet sso
+    npx -y -p sap-fiori-timesheet-mcp xflow-timesheet std days
+    ```
+    Gut zum Ausprobieren; der Start dauert etwas länger, und das lange Präfix bleibt Ihnen erhalten.
+  </TabItem>
+  <TabItem label="Klonen und verlinken (empfohlen)">
+    ```bash
+    git clone https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp.git
+    cd sap-fiori-timesheet-mcp
+    npm install && npm run build     # oder: pnpm install && pnpm build
+    npm link                         # bringt xflow-timesheet und xflow-timesheet-mcp in Ihren PATH
+    ```
+    Zwei Befehle, leicht zu aktualisieren mit `git pull && npm run build` und leicht anzupassen.
+  </TabItem>
+  <TabItem label="Tarball">
+    Geben Sie jemandem eine einzige Datei:
+    ```bash
+    npm run build && npm pack        # auf Ihrem Rechner → sap-fiori-timesheet-mcp-<version>.tgz
+    npm install -g sap-fiori-timesheet-mcp-<version>.tgz   # auf dem Zielrechner
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="caution" title="Warum nicht npm install -g git+https://…">
+Die globale Installation einer Git-Abhängigkeit mit npm hat ein bekanntes Problem (npm/cli#2919 und verwandte Meldungen): Das installierte Paket endet als verwaister symbolischer Link in ein temporäres Verzeichnis, das npm direkt danach löscht. Klonen und `npm link` ist der zuverlässige Weg und braucht ebenfalls nur zwei Befehle.
+</Aside>
+
+## Danach, einmalig
+
+```bash
+xflow-timesheet sso              # einmal in einem echten Browserfenster anmelden
+xflow-timesheet doctor           # prüft Node, Sitzung, Browserprofil und MCP-Registrierungen
+```
+
+Optional registrieren Sie aus derselben Installation den MCP-Server für Ihren Editor:
+
+```bash
+xflow-timesheet install-mcp --client claude-code     # oder: claude-desktop | cursor | vscode | opencode
+```
+
+Was dabei wohin geschrieben wird, steht unter [Andere MCP-Clients](/sap-fiori-timesheet-mcp/de/install/other-mcp-clients/).
+
+## Was auf Ihrem Rechner angelegt wird
+
+| Pfad | Inhalt |
+| --- | --- |
+| `~/.config/xflow-timesheet/session.json` | Die Cookies der SAP-Sitzung (Dateimodus 0600). |
+| `~/.config/xflow-timesheet/profile/` | Ein eigenes Browserprofil, das sich an Ihre Anmeldung beim Identitätsanbieter erinnert (Modus 0700). |
+| Browser-Cache von Playwright (z. B. `~/Library/Caches/ms-playwright` unter macOS) | Der Chromium-Build für die Anmeldung, gemeinsam genutzt von allen Installationen auf dem Rechner. |
+
+Beide Speicherorte lassen sich über Umgebungsvariablen verschieben; siehe die [Konfigurationsreferenz](/sap-fiori-timesheet-mcp/de/reference/configuration/). Warum es diese beiden Dateien gibt und was sie für die Sicherheit bedeuten, erklärt [So funktioniert die Anmeldung](/sap-fiori-timesheet-mcp/de/explanation/how-authentication-works/).

@@ -1,0 +1,58 @@
+---
+title: Sehen, welche Tage ausgefüllt sind oder fehlen
+description: Alle Arbeitstage eines Zeitraums mit gebuchten und fehlenden Stunden auflisten oder nur die Tage, an denen noch etwas fehlt.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Die erste Frage lautet meist: Wo stehe ich diesen Monat?
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Welche Tage in diesem Monat sind ausgefüllt und welche fehlen noch?
+
+    Sie erhalten jeden Arbeitstag mit seinen Sollstunden, den bereits gebuchten Stunden, dem, was noch fehlt, und den vorhandenen Einträgen.
+
+    > Was ist in der ersten Septemberhälfte noch offen?
+
+    Aufgelistet werden nur die Arbeitstage, an denen noch Stunden fehlen.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `std_days {from?, to?}` liefert jeden Arbeitstag des Zeitraums mit `filled`, `targetHours`, `bookedHours`, `missingHours` und den bereits gebuchten `entries`. Ohne Angabe gilt für beide Daten der aktuelle Monat.
+
+    `std_open_days {from: "2026-09-01", to: "2026-09-15"}` liefert nur die Arbeitstage in offenen Perioden, an denen noch Stunden fehlen.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std days                                   # dieser Monat
+    xflow-timesheet std days --from 2026-09-01 --to 2026-09-15
+    xflow-timesheet std open-days                              # nur die Tage, an denen noch Stunden fehlen
+    xflow-timesheet std days --json                            # dieselben Daten wie das MCP-Tool
+    ```
+    ```
+    date        state    target  booked  missing  entries
+    2026-09-01  filled   8       8       0        8h AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)
+    2026-09-02  MISSING  8       4       4        4h Administration (0077)
+    2026-09-03  MISSING  8       0       8
+    …
+    1 filled, 21 missing (172h)
+    ```
+  </TabItem>
+</Tabs>
+
+Ein Tag gilt als ausgefüllt, wenn seine gebuchten Stunden die Sollstunden erreichen, die SAP für ihn vorgibt. Wochenenden und Feiertage sind keine Arbeitstage und erscheinen nicht.
+
+## Verwandte Ansichten
+
+| Bedarf | CLI | MCP-Tool |
+| --- | --- | --- |
+| Sollstunden und Periodenstatus (offen oder abgeschlossen) pro Kalendertag | `std calendar` | `std_calendar` |
+| Jeder Eintrag mit Zähler, Datum, Stunden, Status und Kontierungsobjekt | `std entries` | `std_entries` |
+| Ihre Personalnummer, Ihr Profil und ob Einträge direkt freigegeben werden | `std info` | `std_info` |
+| Multiprojekt-Monate mit Status und Summen | `mp months` | `mp_months` |
+
+Abgeschlossene Perioden (`PER_CLOSED`, typischerweise der Vormonat, sobald die Lohnabrechnung gelaufen ist) sind schreibgeschützt. Schreibzugriffe darauf werden mit einer klaren Meldung abgelehnt.

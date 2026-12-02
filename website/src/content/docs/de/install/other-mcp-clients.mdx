@@ -1,0 +1,83 @@
+---
+title: Andere MCP-Clients
+description: Registrieren Sie den Timesheet-MCP-Server bei jedem Client, der einen lokalen Server starten kann, oder lassen Sie die CLI die Konfiguration für Sie schreiben.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import ClientGrid from "../../../../components/ClientGrid.astro";
+
+Sie nutzen einen dieser Clients? Auf seiner eigenen Seite stehen die genauen Schritte:
+
+<ClientGrid compact exclude={["terminal"]} />
+
+Jeder andere MCP-Client, der einen lokalen Server über stdio starten kann, funktioniert ebenfalls. Diese Seite beschreibt die allgemeine Einrichtung.
+
+## Einen Servereintrag einfügen
+
+Die meisten Clients lesen eine JSON-Datei mit einer `mcpServers`-Map. Fügen Sie diesen Eintrag hinzu:
+
+```json
+{
+  "mcpServers": {
+    "xflow-timesheet": {
+      "command": "npx",
+      "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+    }
+  }
+}
+```
+
+Der Eintrag startet das veröffentlichte npm-Paket über `npx`. Der Client lädt also bei jedem Start die neueste Version, und vorab muss nichts installiert werden. Auf dem Rechner muss Node.js 20 oder neuer vorhanden sein. Starten Sie den Client anschließend neu.
+
+Sie arbeiten mit einem anderen SAP-System? Ergänzen Sie den Eintrag um einen `env`-Block:
+
+```json
+"env": { "XFLOW_LAUNCHPAD_URL": "https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" }
+```
+
+Alle Variablen sind in der [Referenz der Einstellungen](/sap-fiori-timesheet-mcp/de/reference/configuration/) aufgeführt.
+
+## Die CLI die Konfiguration schreiben lassen
+
+Wenn Sie [die CLI installiert haben](/sap-fiori-timesheet-mcp/de/install/cli/), registriert ein einziger Befehl den Server und legt eine `.bak`-Kopie der bearbeiteten Datei an:
+
+```bash
+xflow-timesheet install-mcp --client claude-code     # oder: claude-desktop | cursor | vscode | opencode
+```
+
+Nützliche Optionen:
+
+| Option | Wirkung |
+| --- | --- |
+| `--npx` | Schreibt einen `npx`-basierten Eintrag (wie oben), statt auf das lokal installierte Programm zu verweisen. |
+| `--print` | Gibt das JSON-Schnipsel aus, statt es zu schreiben. |
+| `--config-path <file>` | Schreibt in diese Datei statt an den Standardort des Clients, z. B. in eine projektbezogene `.mcp.json`. |
+| `--session-file-env` | Legt `XFLOW_SESSION_FILE` im Eintrag auf den aktuellen Sitzungspfad fest. |
+
+Ohne `--npx` verweist der Eintrag auf das Programm `xflow-timesheet-mcp` in Ihrem PATH (oder auf `node <checkout>/bin/xflow-timesheet-mcp.js`, wenn der Befehl aus einem Checkout des Repositorys läuft). So entfallen die Startkosten von `npx`, und Sie können das Tool lokal anpassen.
+
+Das Ergebnis können Sie jederzeit prüfen:
+
+```bash
+xflow-timesheet doctor
+```
+
+Der Befehl meldet Node, die gespeicherte Sitzung, das Browserprofil und für jeden unterstützten Client, ob der Server registriert ist.
+
+## Wo die Clients ihre Konfiguration ablegen
+
+| Client | Datei |
+| --- | --- |
+| Claude Code | `~/.claude.json` |
+| Claude Desktop | macOS `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows `%APPDATA%\Claude\claude_desktop_config.json`; Linux `~/.config/Claude/claude_desktop_config.json` |
+| Cursor | `~/.cursor/mcp.json` |
+| VS Code | macOS `~/Library/Application Support/Code/User/mcp.json`; Windows `%APPDATA%\Code\User\mcp.json`; Linux `~/.config/Code/User/mcp.json` |
+| OpenCode | `~/.config/opencode/opencode.json` auf allen Plattformen (`$XDG_CONFIG_HOME/opencode/opencode.json`, wenn gesetzt) |
+
+<Aside type="note">
+Das Programm des Servers wird unter zwei Namen veröffentlicht: `sap-fiori-timesheet-mcp` (damit `npx sap-fiori-timesheet-mcp` den Server direkt startet) und `xflow-timesheet-mcp` (derselbe Starter, für lokale Installationen). Die CLI heißt `xflow-timesheet`.
+</Aside>
+
+## Anmelden
+
+Bitten Sie den Assistenten, Sie anzumelden. Er ruft `sso_login` auf, das auf Ihrem Rechner ein Browserfenster öffnet, in dem Sie sich anmelden. Einzelheiten und Varianten finden Sie unter [An- und abmelden](/sap-fiori-timesheet-mcp/de/how-to/sign-in/).

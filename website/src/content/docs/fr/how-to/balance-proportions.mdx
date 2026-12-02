@@ -1,0 +1,57 @@
+---
+title: Rééquilibrer une période selon des proportions cibles
+description: Réécrivez les jours ouvrés d'une période pour que chaque projet atteigne la part voulue, en journées entières ou en répartissant chaque journée.
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+
+`mp balance` réécrit les jours ouvrés d'une période pour que les projets indiqués représentent les parts demandées des heures **théoriques** de la période. Chaque jour finit exactement à ses heures théoriques ; les heures de tout autre projet sur ces jours sont effacées. La somme des parts doit faire 100.
+
+Deux dispositions possibles :
+
+- **whole-days** (par défaut) : des journées entières consécutives par projet, X d'abord, puis Y ; seule la journée où un quota s'achève est partagée.
+- **every-day** : chaque journée est partagée selon les parts (4,8 h / 3,2 h pour 60/40, arrondis au quart d'heure pour que les totaux restent exacts).
+
+<Aside type="tip">Faites toujours d'abord un aperçu. La simulation affiche la répartition de chaque jour et les totaux qui en résultent.</Aside>
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Sur les deux premières semaines de septembre, je veux 60 % NovaLabs et 40 % administration. Montre-moi le plan.
+
+    L'assistant affiche la répartition de chaque jour et les totaux qui en résultent. Confirmez, et il réécrit la période. Demandez *« chaque jour réparti 60/40 »* pour partager chaque journée au lieu de travailler en journées entières.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `mp_balance {year: 2026, month: 9, range: {from: "2026-09-01", to: "2026-09-12"}, slots: [{project: {order: "900140", attendanceType: "0081"}, share: 60}, {project: {attendanceType: "0077"}, share: 40}], dryRun: true}` renvoie le plan jour par jour.
+
+    Ajoutez `mode: "every-day"` pour partager chaque journée à la place. Sans `dryRun`, l'outil écrit et renvoie le `mp_stats` qui en résulte.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    # 10 jours ouvrés × 8h = 80h → 48h + 32h, en journées entières
+    xflow-timesheet mp balance 2026-09 --range 2026-09-01..2026-09-12 \
+      --slot order=900140,attendance=0081:60% \
+      --slot attendance=0077:40% --dry-run
+    ```
+    ```
+    Dry run — nothing written. Balance 2026-09-01..2026-09-12 (80h target), mode whole-days:
+
+    date        target  order 900140 · type 0081  type 0077  total
+    2026-09-01  8       8                          0          8
+    …
+    2026-09-09  8       0                          8          8
+    …
+    project                    hours  share
+    order 900140 · type 0081   48     60%
+    type 0077                  32     40%
+    ```
+    ```bash
+    # mêmes parts, chaque journée répartie 60/40
+    xflow-timesheet mp balance 2026-09 --range 2026-09-01..2026-09-12 \
+      --slot order=900140,attendance=0081:60% --slot attendance=0077:40% --mode every-day
+    ```
+  </TabItem>
+</Tabs>

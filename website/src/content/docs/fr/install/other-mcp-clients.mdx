@@ -1,0 +1,83 @@
+---
+title: Autres clients MCP
+description: Enregistrez le serveur MCP de feuille de temps dans tout client capable de démarrer un serveur local, ou laissez la CLI écrire la configuration pour vous.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import ClientGrid from "../../../../components/ClientGrid.astro";
+
+Vous utilisez l'un de ces outils ? Sa page détaille les étapes exactes :
+
+<ClientGrid compact exclude={["terminal"]} />
+
+Tout autre client MCP capable de démarrer un serveur local via stdio fonctionne aussi. Cette page décrit la configuration générique.
+
+## Coller une entrée de serveur
+
+La plupart des clients lisent un fichier JSON contenant un objet `mcpServers`. Ajoutez cette entrée :
+
+```json
+{
+  "mcpServers": {
+    "xflow-timesheet": {
+      "command": "npx",
+      "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+    }
+  }
+}
+```
+
+L'entrée exécute le paquet npm publié via `npx` : le client récupère donc la dernière version à chaque démarrage, et rien n'a besoin d'être installé au préalable. Node.js 20 ou version ultérieure doit être présent sur la machine. Redémarrez ensuite le client.
+
+Vous travaillez avec un autre système SAP ? Ajoutez un bloc `env` à l'entrée :
+
+```json
+"env": { "XFLOW_LAUNCHPAD_URL": "https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" }
+```
+
+Toutes les variables sont listées dans la [référence des paramètres](/sap-fiori-timesheet-mcp/fr/reference/configuration/).
+
+## Laisser la CLI écrire la configuration
+
+Si vous avez [installé la CLI](/sap-fiori-timesheet-mcp/fr/install/cli/), une seule commande enregistre le serveur et conserve une copie `.bak` du fichier qu'elle modifie :
+
+```bash
+xflow-timesheet install-mcp --client claude-code     # ou : claude-desktop | cursor | vscode | opencode
+```
+
+Options utiles :
+
+| Option | Effet |
+| --- | --- |
+| `--npx` | Écrit une entrée basée sur `npx` (comme ci-dessus) au lieu de pointer vers le binaire installé localement. |
+| `--print` | Affiche l'extrait JSON au lieu de l'écrire. |
+| `--config-path <file>` | Écrit dans ce fichier plutôt qu'à l'emplacement par défaut du client, par exemple dans un `.mcp.json` au niveau du projet. |
+| `--session-file-env` | Fixe `XFLOW_SESSION_FILE` dans l'entrée sur le chemin de session actuel. |
+
+Sans `--npx`, l'entrée pointe vers le binaire `xflow-timesheet-mcp` de votre PATH (ou vers `node <checkout>/bin/xflow-timesheet-mcp.js` quand la commande est lancée depuis une copie du dépôt). Cela évite le temps de démarrage de `npx` et vous permet de modifier l'outil localement.
+
+Vérifiez le résultat à tout moment :
+
+```bash
+xflow-timesheet doctor
+```
+
+La commande fait le point sur Node, la session stockée, le profil de navigateur et, pour chaque client pris en charge, indique si le serveur est enregistré.
+
+## Où les clients stockent leur configuration
+
+| Client | Fichier |
+| --- | --- |
+| Claude Code | `~/.claude.json` |
+| Claude Desktop | macOS `~/Library/Application Support/Claude/claude_desktop_config.json` ; Windows `%APPDATA%\Claude\claude_desktop_config.json` ; Linux `~/.config/Claude/claude_desktop_config.json` |
+| Cursor | `~/.cursor/mcp.json` |
+| VS Code | macOS `~/Library/Application Support/Code/User/mcp.json` ; Windows `%APPDATA%\Code\User\mcp.json` ; Linux `~/.config/Code/User/mcp.json` |
+| OpenCode | `~/.config/opencode/opencode.json` sur toutes les plateformes (`$XDG_CONFIG_HOME/opencode/opencode.json` si cette variable est définie) |
+
+<Aside type="note">
+Le binaire du serveur est publié sous deux noms : `sap-fiori-timesheet-mcp` (pour que `npx sap-fiori-timesheet-mcp` démarre directement le serveur) et `xflow-timesheet-mcp` (le même lanceur, pour les installations locales). La CLI s'appelle `xflow-timesheet`.
+</Aside>
+
+## Se connecter
+
+Demandez à l'assistant de vous connecter. Il appelle `sso_login`, qui ouvre une fenêtre de navigateur sur votre machine pour que vous vous y connectiez. Les détails et les variantes se trouvent dans [Connexion et déconnexion](/sap-fiori-timesheet-mcp/fr/how-to/sign-in/).

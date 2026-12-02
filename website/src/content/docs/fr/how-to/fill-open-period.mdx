@@ -1,0 +1,46 @@
+---
+title: Remplir toute la période ouverte avec un seul code
+description: Saisissez un même élément sur chaque jour ouvert d'une période, chaque jour recevant exactement ses heures manquantes.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+L'« action rapide » de fin de mois : mettre un seul code sur tout ce qui reste ouvert. Chaque jour reçoit ses propres heures manquantes : un jour qui a déjà 4 heures imputées en reçoit 4 de plus, et un jour complet ne reçoit rien.
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Remplis tous les jours ouverts de ce mois avec de l'administration (0077). Fais d'abord une simulation.
+
+    L'assistant liste les jours et les heures qu'il saisirait. Confirmez, et il les saisit.
+
+    Quelques variantes possibles :
+
+    > Remplis le reste du mois avec l'ordre NovaLabs, texte court « NovaLabs ».
+
+    > À partir du 15, ajoute au maximum 2 heures par jour avec mon favori « Admin Day ».
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_fill_open {item: {attendanceType: "0077"}, dryRun: true}`, puis le même appel sans `dryRun`.
+
+    Un jobcode : `std_fill_open {item: {order: "900140", attendanceType: "0081"}, shortText: "NovaLabs"}`
+
+    Un favori, plafonné à 2 heures par jour, sur une sous-période : `std_fill_open {from: "2026-09-15", to: "2026-09-30", favorite: "Admin Day", maxHours: 2}`
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    # aperçu, puis remplissage de tout ce qui reste ouvert ce mois-ci avec le code d'administration 0077
+    xflow-timesheet std fill-open --attendance-type 0077 --dry-run
+    xflow-timesheet std fill-open --attendance-type 0077
+    # un jobcode
+    xflow-timesheet std fill-open --order 900140 --attendance-type 0081 --short-text "NovaLabs"
+    # au maximum 2h par jour, depuis un favori, sur une sous-période
+    xflow-timesheet std fill-open --from 2026-09-15 --to 2026-09-30 --favorite "Admin Day" --max-hours 2
+    ```
+  </TabItem>
+</Tabs>
+
+Par défaut, la période couvre le mois en cours. Pour une commande client facturable qui n'a qu'un seul poste, ce poste est renseigné automatiquement ; s'il y en a plusieurs, vous devez en indiquer un. Voir [Jobcodes et codes](/sap-fiori-timesheet-mcp/fr/reference/jobcodes/) pour la façon d'écrire les éléments d'imputation.

@@ -1,0 +1,100 @@
+---
+title: Ihr erstes Arbeitszeitblatt im Terminal
+description: Ein Tutorial, das das Kommandozeilen-Tool installiert, Sie anmeldet und einen Tag bucht – alles aus einer Shell heraus.
+---
+
+import { Aside, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+
+In diesem Tutorial führen Sie das Tool in einem Terminal aus: Sie melden sich an, lassen sich die Tage des Monats auflisten, sehen sich eine Buchung in der Vorschau an, schreiben sie und prüfen das Ergebnis. Sie brauchen Node.js 20 oder neuer (`node --version` verrät es Ihnen) und ein Firmenkonto für das SAP-Portal.
+
+Wir verwenden `npx`, das das veröffentlichte Paket herunterlädt und ausführt, ohne dauerhaft etwas zu installieren. Jeder Befehl unten beginnt deshalb mit `npx -y -p sap-fiori-timesheet-mcp`. Wenn Sie lieber einen einfachen `xflow-timesheet`-Befehl in Ihrem PATH hätten, lesen Sie zuerst [Terminal-Befehl einrichten](/sap-fiori-timesheet-mcp/de/install/cli/) und lassen dieses Präfix weg.
+
+## 1. Anmelden
+
+<Steps>
+
+1. Führen Sie aus:
+
+   ```bash
+   npx -y -p sap-fiori-timesheet-mcp xflow-timesheet sso
+   ```
+
+2. Beim ersten Aufruf wird ein Headless-Browser heruntergeladen (etwa 150 MB). Danach öffnet sich ein Browserfenster mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihre E-Mail-Adresse und Ihr Passwort ein, bestätigen Sie den zweiten Faktor und antworten Sie, falls gefragt, mit *Ja* auf „Angemeldet bleiben?“.
+
+3. Sobald das SAP-Launchpad geladen ist, schließt sich das Fenster, und der Befehl gibt etwa Folgendes aus:
+
+   ```
+   Signed in (interactive: signed in in the browser window). 3 cookie(s) saved to ~/.config/xflow-timesheet/session.json; identity kept in ~/.config/xflow-timesheet/profile
+   ```
+
+</Steps>
+
+Prüfen Sie, ob die Sitzung funktioniert:
+
+```bash
+npx -y -p sap-fiori-timesheet-mcp xflow-timesheet whoami
+```
+
+Der Befehl gibt Ihren SAP-Benutzer, Ihren Namen, den Mandanten und den Host aus, mit dem er gesprochen hat.
+
+## 2. Nachsehen
+
+```bash
+npx -y -p sap-fiori-timesheet-mcp xflow-timesheet std days
+```
+
+Jeder Arbeitstag des laufenden Monats erscheint als `filled` oder `MISSING`, mit Soll-, gebuchten und fehlenden Stunden sowie den bereits vorhandenen Einträgen:
+
+```
+date        state    target  booked  missing  entries
+2026-09-01  filled   8       8       0        8h AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)
+2026-09-02  MISSING  8       4       4        4h Administration (0077)
+2026-09-03  MISSING  8       0       8
+…
+1 filled, 21 missing (172h)
+```
+
+Wählen Sie einen Tag, der als `MISSING` markiert ist.
+
+## 3. Vorschau
+
+`std set` sorgt dafür, dass ein Tag genau ein Kontierungsobjekt enthält. Mit `--dry-run` gibt der Befehl nur den Plan aus:
+
+```bash
+npx -y -p sap-fiori-timesheet-mcp xflow-timesheet std set 2026-09-15 --attendance-type 0077 --hours 8 --dry-run
+```
+
+Die Ausgabe zeigt, was an diesem Tag entfernt und was angelegt würde. Geschrieben wird nichts.
+
+## 4. Schreiben
+
+Führen Sie denselben Befehl ohne `--dry-run` aus:
+
+```bash
+npx -y -p sap-fiori-timesheet-mcp xflow-timesheet std set 2026-09-15 --attendance-type 0077 --hours 8
+```
+
+Das Ergebnis wird pro Tag ausgegeben, mit dem Zähler und dem Status des neuen Eintrags. Exit-Code `0` bedeutet, dass alles angenommen wurde.
+
+## 5. Prüfen
+
+```bash
+npx -y -p sap-fiori-timesheet-mcp xflow-timesheet std days
+```
+
+Der Tag erscheint jetzt als `filled`.
+
+<Aside type="tip">
+Hängen Sie an jeden lesenden oder schreibenden Befehl `--json` an, um dieselbe Struktur zu erhalten, die die MCP-Tools zurückgeben – direkt bereit für Skripte.
+</Aside>
+
+## Was Sie gelernt haben
+
+- `sso` meldet Sie einmal an; spätere Befehle verlängern die Sitzung im Hintergrund.
+- `std days` ist die Übersicht; `std set` schreibt; `--dry-run` zeigt eine Vorschau.
+
+## Wie geht es weiter?
+
+- `xflow-timesheet` in Ihren PATH aufnehmen und den MCP-Server für Ihren Editor registrieren: [Terminal-Befehl einrichten](/sap-fiori-timesheet-mcp/de/install/cli/) und [Andere MCP-Clients](/sap-fiori-timesheet-mcp/de/install/other-mcp-clients/).
+- Alle Befehle, Optionen und Standardwerte: [CLI-Referenz](/sap-fiori-timesheet-mcp/de/reference/cli/).
+- Führen Sie `npx -y -p sap-fiori-timesheet-mcp xflow-timesheet doctor` aus, wann immer Ihnen etwas merkwürdig vorkommt; der Befehl prüft Node, die Sitzung, den Browser und die MCP-Registrierungen.
