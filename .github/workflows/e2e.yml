@@ -1,0 +1,92 @@
+name: E2E
+
+# Black-box end-to-end tests against the shipped artifacts (the npm tarball and the .mcpb),
+# talking MCP over stdio to the SAP / identity-provider fakes in test/fixtures.
+# The real-xflow suite (pnpm test:e2e:real) needs a human sign-in and never runs here.
+# See website/src/content/docs/reference/testing.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # Same cacheable, OS-independent browser location as ci.yml.
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
+
+jobs:
+  linux:
+    name: e2e (ubuntu-latest, all suites)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      # The silent-SSO-renewal suite drives a real headless Chromium.
+      - name: Install Chromium (with system deps)
+        run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm build
+
+      - run: pnpm build:mcpb
+
+      # Every CI-safe gate on: packed npm, .mcpb, user flows, silent SSO renewal.
+      - name: pnpm test:e2e
+        run: pnpm test:e2e
+        env:
+          XFLOW_INSTALL_E2E: "1"
+          XFLOW_MCPB_E2E: "1"
+          XFLOW_BROWSER_E2E: "1"
+
+  packed:
+    name: e2e (${{ matrix.os }}, packed npm)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      # The .mcpb is platform-independent and covered on Linux; no browser needed here.
+      - name: pnpm test:e2e (packed npm + user flows)
+        run: pnpm test:e2e
+        env:
+          XFLOW_INSTALL_E2E: "1"
+          XFLOW_MCPB_E2E: "0"
+          XFLOW_BROWSER_E2E: "0"
