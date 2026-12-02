@@ -5,14 +5,14 @@ description: Réécrivez les jours ouvrés d'une période pour que chaque projet
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
-`mp balance` réécrit les jours ouvrés d'une période pour que les projets indiqués représentent les parts demandées des heures **théoriques** de la période. Chaque jour finit exactement à ses heures théoriques ; les heures de tout autre projet sur ces jours sont effacées. La somme des parts doit faire 100.
+`mp balance` réécrit les jours ouvrés d'une période pour que les projets indiqués représentent les parts demandées des heures **théoriques** de la période. Chaque jour atteint exactement ses heures théoriques ; les heures de tout autre projet sur ces jours sont effacées. La somme des parts doit faire 100.
 
-Deux dispositions possibles :
+Deux modes de répartition :
 
 - **whole-days** (par défaut) : des journées entières consécutives par projet, X d'abord, puis Y ; seule la journée où un quota s'achève est partagée.
-- **every-day** : chaque journée est partagée selon les parts (4,8 h / 3,2 h pour 60/40, arrondis au quart d'heure pour que les totaux restent exacts).
+- **every-day** : chaque journée est partagée selon les parts (4,8 h / 3,2 h pour 60/40, arrondies au quart d'heure pour que les totaux restent exacts).
 
-<Aside type="tip">Faites toujours d'abord un aperçu. La simulation affiche la répartition de chaque jour et les totaux qui en résultent.</Aside>
+<Aside type="tip">Demandez toujours un aperçu d'abord. La simulation affiche la répartition de chaque jour et les totaux qui en résultent.</Aside>
 
 <Tabs syncKey="interface">
   <TabItem label="Demander à votre assistant" icon="comment">

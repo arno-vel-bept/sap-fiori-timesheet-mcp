@@ -5,7 +5,7 @@ description: Que faire quand la connexion, le navigateur, la session ou SAP ne s
 
 import { Aside } from "@astrojs/starlight/components";
 
-Commencez par le diagnostic. Il vérifie Node, la session enregistrée, si votre identité est mémorisée, le navigateur, le lanceur MCP et l'enregistrement dans chaque client :
+Commencez par la commande `doctor`. Elle vérifie Node, la session enregistrée, si votre identité est mémorisée, le navigateur, le lanceur MCP et l'enregistrement dans chaque client :
 
 ```bash
 xflow-timesheet doctor
@@ -25,7 +25,7 @@ Un seul processus à la fois peut ouvrir le profil. Attendez que l'autre command
 
 ## Le renouvellement silencieux finit toujours par une fenêtre de connexion
 
-Certains fournisseurs d'identité ralentissent les Chromium qui ont l'air automatisés. Définissez `XFLOW_BROWSER_CHANNEL=chrome` pour utiliser plutôt votre Google Chrome installé. Vérifiez aussi que vous avez bien répondu *Oui* à « Rester connecté ? » ; sinon, le fournisseur d'identité oublie le navigateur plus tôt.
+Certains fournisseurs d'identité limitent les Chromium qui trahissent l'automatisation. Définissez `XFLOW_BROWSER_CHANNEL=chrome` pour utiliser plutôt votre Google Chrome installé. Vérifiez aussi que vous avez bien répondu *Oui* à « Rester connecté ? » (*Stay signed in?*) ; sinon, le fournisseur d'identité oublie le navigateur plus tôt.
 
 ## `Waiting on unrecognized page "…"`
 

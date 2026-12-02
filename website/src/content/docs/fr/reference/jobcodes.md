@@ -29,20 +29,20 @@ Les codes ci-dessus sont ceux du système BearingPoint. Les autres systèmes ont
 | --- | --- |
 | Options de la CLI | `-a, --attendance-type <code>`, `-o, --order <code>`, `-s, --sales-order <code>`, `-i, --sales-order-item <code>`, `-t, --short-text <text>` ; ou `-f, --favorite <name-or-id>` |
 | `item` / `project` MCP | `{"attendanceType": "0081", "order": "900140"}`, `{"salesOrder": "3141993", "salesOrderItem": "000401", "attendanceType": "0800"}`, `{"attendanceType": "0010"}` ; ou `"favorite": "Holiday"` |
-| Créneau de `mp plan` / `mp balance` (CLI) | `key=value[,key=value]:amount` avec les clés `attendance` (ou `att`), `order`, `salesOrder[/item]` ; la quantité est un nombre d'heures (`:2`) pour `plan` et un pourcentage (`:60%`) pour `balance` |
+| Ligne de répartition de `mp plan` / `mp balance` (CLI) | `key=value[,key=value]:amount` avec les clés `attendance` (ou `att`), `order`, `salesOrder[/item]` ; la quantité est un nombre d'heures (`:2`) pour `plan` et un pourcentage (`:60%`) pour `balance` |
 
 ## Trouver les codes
 
 | Besoin | CLI | Outil MCP |
 | --- | --- | --- |
 | Types de présence / d'absence | `std attendance-types [query]` | `std_attendance_types` |
-| Commandes clients facturables, avec client, partenaire et manager | `std chargeable-orders [query]` | `std_chargeable_orders` |
+| Commandes client facturables, avec client, partenaire et manager | `std chargeable-orders [query]` | `std_chargeable_orders` |
 | Postes d'une commande client | `std sales-order-items <order>` | `std_sales_order_items` |
 | Ordres non facturables | `std non-chargeable-orders [query]` | `std_non_chargeable_orders` |
 | Les ordres qui vous sont affectés | `std worklist` | `std_worklist` |
 | Favoris | `std favorites` | `std_favorites` |
 
-La recherche porte sur le texte de la description et est **sensible à la casse** (`Globex`, pas `globex`). Une recherche qui ressemble à un code (elle contient un chiffre et aucune espace) est résolue par code, sans tenir compte des zéros de tête, même au-delà de la première page de résultats. `--top <n>` limite le nombre de résultats ; sans cette option, l'outil parcourt toutes les pages.
+La recherche porte sur le texte de la description et est **sensible à la casse** (`Globex`, pas `globex`). Une recherche qui ressemble à un code (elle contient un chiffre et aucune espace) est résolue par code, sans tenir compte des zéros non significatifs, même au-delà de la première page de résultats. `--top <n>` limite le nombre de résultats ; sans cette option, l'outil parcourt toutes les pages.
 
 ## Dates, plages et mois
 

@@ -24,7 +24,7 @@ Les deux fonctionnent sur un jour, plusieurs jours ou une plage de dates (les we
 
     > Impute le 16 et le 17 sur la commande client Globex, en facturable.
 
-    > Saisis le 18 avec mon favori Holiday.
+    > Impute le 18 avec mon favori Holiday.
 
     <details class="under-the-hood">
     <summary>Sous le capot</summary>
@@ -134,8 +134,8 @@ Il vous faut le compteur de l'entrée, affiché par `std entries` / `std_entries
 
 ## Indicateur de libération
 
-Les entrées sont libérées à l'enregistrement ; `--no-release` / `release: false` omet l'indicateur. Sur les profils à approbation directe (`MA-FACHL` chez BearingPoint), l'entrée est de toute façon approuvée à l'enregistrement : l'indicateur n'y change donc rien de visible. Voir [Notions de feuille de temps](/sap-fiori-timesheet-mcp/fr/explanation/timesheet-concepts/#libération-et-approbation).
+Les entrées sont libérées à l'enregistrement ; `--no-release` / `release: false` omet l'indicateur. Sur les profils à approbation directe (`MA-FACHL` chez BearingPoint), l'entrée est de toute façon approuvée à l'enregistrement : l'indicateur n'y change donc rien de visible. Voir [Notions clés sur les times](/sap-fiori-timesheet-mcp/fr/explanation/timesheet-concepts/#libération-et-approbation).
 
-## Chaque écriture rend compte jour par jour
+## Chaque écriture donne un résultat jour par jour
 
 Le résultat liste chaque jour avec `ok`, le compteur de l'entrée créée et, en cas d'échec, le motif donné par SAP. Si un jour a été refusé, la CLI se termine avec le code 4 et l'outil MCP renvoie `isError`, mais les jours qui ont abouti restent imputés. Les périodes clôturées sont refusées d'emblée.

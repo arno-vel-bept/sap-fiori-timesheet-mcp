@@ -2,7 +2,7 @@
 //   - every English page must exist under fr/ and de/, and no translated page may lack an English source;
 //   - a translated page must link to pages of its own language, including in frontmatter (the hero
 //     actions), which the links validator does not see;
-//   - fixed English UI wordings must not be left untranslated.
+//   - fixed English UI wordings must not be left untranslated, and banned terms must not be used.
 // Run by `pnpm build` before `astro build`; the links validator then checks every link and anchor.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -19,6 +19,11 @@ const LEFTOVERS = [
   'needs="Node.js 20 or newer',
   "Prefer to edit the configuration file?",
 ];
+/** Words translators must not use, per language (the glossary in TRANSLATING.md says what to write instead). */
+const BANNED = {
+  fr: [/feuilles? de temps/i],
+  de: [/arbeitszeitbl(att|ätter)/i],
+};
 
 const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -47,6 +52,7 @@ for (const locale of LOCALES) {
         }
       }
       for (const s of LEFTOVERS) if (line.includes(s)) errors.push(`${where}: untranslated "${s}"`);
+      for (const re of BANNED[locale]) if (re.test(line)) errors.push(`${where}: banned term ${re} (see TRANSLATING.md)`);
     });
   }
 }

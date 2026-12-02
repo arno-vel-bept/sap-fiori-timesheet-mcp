@@ -1,6 +1,6 @@
 ---
 title: Autres clients MCP
-description: Enregistrez le serveur MCP de feuille de temps dans tout client capable de démarrer un serveur local, ou laissez la CLI écrire la configuration pour vous.
+description: Enregistrez le serveur MCP SAP Fiori Timesheet dans tout client capable de démarrer un serveur local, ou laissez la CLI écrire la configuration pour vous.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -35,7 +35,7 @@ Vous travaillez avec un autre système SAP ? Ajoutez un bloc `env` à l'entré
 "env": { "XFLOW_LAUNCHPAD_URL": "https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" }
 ```
 
-Toutes les variables sont listées dans la [référence des paramètres](/sap-fiori-timesheet-mcp/fr/reference/configuration/).
+Toutes les variables sont listées dans [Paramètres et variables](/sap-fiori-timesheet-mcp/fr/reference/configuration/).
 
 ## Laisser la CLI écrire la configuration
 
@@ -54,7 +54,7 @@ Options utiles :
 | `--config-path <file>` | Écrit dans ce fichier plutôt qu'à l'emplacement par défaut du client, par exemple dans un `.mcp.json` au niveau du projet. |
 | `--session-file-env` | Fixe `XFLOW_SESSION_FILE` dans l'entrée sur le chemin de session actuel. |
 
-Sans `--npx`, l'entrée pointe vers le binaire `xflow-timesheet-mcp` de votre PATH (ou vers `node <checkout>/bin/xflow-timesheet-mcp.js` quand la commande est lancée depuis une copie du dépôt). Cela évite le temps de démarrage de `npx` et vous permet de modifier l'outil localement.
+Sans `--npx`, l'entrée pointe vers le binaire `xflow-timesheet-mcp` de votre PATH (ou vers `node <checkout>/bin/xflow-timesheet-mcp.js` quand la commande est lancée depuis un clone du dépôt). Cela évite le temps de démarrage de `npx` et vous permet de modifier l'outil localement.
 
 Vérifiez le résultat à tout moment :
 

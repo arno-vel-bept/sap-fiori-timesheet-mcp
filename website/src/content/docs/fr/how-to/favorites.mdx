@@ -1,11 +1,11 @@
 ---
 title: Utiliser les favoris
-description: Regroupez un jobcode et des heures par défaut sous un nom, puis saisissez vos temps à partir de ce favori.
+description: Regroupez un jobcode et des heures par défaut sous un nom, puis imputez vos heures à partir de ce favori.
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-Un favori est exactement ce que l'application de feuille de temps standard appelle ainsi : un élément d'imputation (type de présence et/ou ordre) avec des heures par défaut, enregistré sous un nom dans SAP. Les favoris sont rattachés à votre utilisateur SAP : ceux que vous créez ici apparaissent donc aussi dans l'application, et inversement.
+Un favori est exactement ce que l'application Standard Timesheet appelle ainsi : un élément d'imputation (type de présence et/ou ordre) avec des heures par défaut, enregistré sous un nom dans SAP. Les favoris sont rattachés à votre utilisateur SAP : ceux que vous créez ici apparaissent donc aussi dans l'application, et inversement.
 
 <Tabs syncKey="interface">
   <TabItem label="Demander à votre assistant" icon="comment">
@@ -13,14 +13,14 @@ Un favori est exactement ce que l'application de feuille de temps standard appel
 
     > Crée un favori « Admin day » : 8 heures d'administration.
 
-    > Saisis jeudi avec mon favori « Holiday ».
+    > Impute jeudi avec mon favori « Holiday ».
 
     Toute demande d'imputation peut citer un favori au lieu d'un jobcode. Ses heures par défaut s'appliquent, sauf si vous précisez autre chose.
 
     <details class="under-the-hood">
     <summary>Sous le capot</summary>
 
-    `std_favorites {}` liste le nom, l'identifiant, les heures par défaut et l'élément d'imputation. `mp_favorites {}` affiche la liste telle que la voit l'application multiprojet.
+    `std_favorites {}` liste le nom, l'identifiant, les heures par défaut et l'élément d'imputation. `mp_favorites {}` affiche la liste telle que la voit l'application Multiproject Timesheet.
 
     `std_favorite_add {name: "Admin day", item: {attendanceType: "0077"}, hours: 8}`. Pour en supprimer un : `std_favorite_remove {id}`.
 

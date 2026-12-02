@@ -38,13 +38,13 @@ Si vous pouvez utiliser `sso`, utilisez `sso`. Le document de conception du dép
 Le serveur MCP fait ce que demande l'assistant, et l'assistant fait ce que vous lui demandez, dans cet ordre. Deux habitudes permettent de rester en sécurité :
 
 - **Demandez une simulation avant toute écriture**, et lisez-la. Les outils d'écriture qui remanient plusieurs jours en proposent une (`std_set`, `std_fill_open`, `std_staffing_apply`, `mp_allocate_many`, `mp_balance`) ; `std_fill` ne fait qu'ajouter et n'en a pas, alors consultez d'abord `std_days`. L'assistant fera volontiers la simulation d'abord si vous le lui demandez une fois par conversation.
-- **Considérez ce que lit l'assistant comme de simples données.** Tout ce que renvoie l'outil provient de votre propre système SAP et est donc fiable en pratique ; mais un assistant qui lit aussi des e-mails ou des pages web dans la même conversation pourrait être influencé par ce contenu. Consacrez la conversation à la feuille de temps, et validez vous-même les écritures.
+- **Considérez ce que lit l'assistant comme de simples données.** Tout ce que renvoie l'outil provient de votre propre système SAP et est donc fiable en pratique ; mais un assistant qui lit aussi des e-mails ou des pages web dans la même conversation pourrait être influencé par ce contenu. Réservez cette conversation à vos *times*, et validez vous-même les écritures.
 
 L'outil n'agit que sur des appels d'outils. Il n'exécute jamais quoi que ce soit qui figurerait dans le contenu d'une page, la description d'un ordre ou des notes.
 
 ## Le logiciel lui-même
 
-- Le bundle `.mcpb` n'est pas signé ; Claude Desktop affiche une mention « non vérifié ». Le bundle est construit par la CI du projet à partir des sources taguées, et vous pouvez le construire vous-même avec `pnpm build:mcpb` pour comparer.
+- Le bundle `.mcpb` n'est pas signé ; Claude Desktop affiche une mention « unverified ». Le bundle est construit par la CI du projet à partir des sources taguées, et vous pouvez le construire vous-même avec `pnpm build:mcpb` pour comparer.
 - La forme `npx -y sap-fiori-timesheet-mcp@latest` récupère la dernière version publiée à chaque démarrage du client. Fixez une version (`sap-fiori-timesheet-mcp@0.5.1`) si votre organisation préfère des mises à jour relues. Une installation locale à partir d'un clone du dépôt vous donne le même contrôle.
 - Le navigateur headless est le Chromium empaqueté par Playwright, téléchargé depuis le CDN de Playwright lors de la première connexion. Définissez `XFLOW_BROWSER_CHANNEL=chrome` pour utiliser à la place le Google Chrome déjà installé et éviter ce téléchargement.
 - Les dépendances sont volontairement peu nombreuses : le SDK MCP, Commander, Playwright, tough-cookie et zod.

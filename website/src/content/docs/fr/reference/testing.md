@@ -15,7 +15,7 @@ Un simple `pnpm test` ne lance aucune des suites de bout en bout.
 
 ## Les suites de bout en bout compatibles avec la CI
 
-Les tests de bout en bout n'importent jamais rien depuis `src/`. Chaque test démarre un serveur comme le ferait un hôte (une commande, des arguments et un environnement) et dialogue avec lui en MCP sur stdio. Derrière le serveur se trouvent les fakes HTTP de `test/fixtures/` : `fake-xflow.ts` imite les services OData SAP des deux applications de feuille de temps, et `fake-idp.ts` imite un fournisseur d'identité de type Entra. Chaque serveur tourne avec un `HOME` jetable, et la session enregistrée est écrite à l'emplacement par défaut sous ce dossier. Les tests ne touchent jamais à votre vrai `~/.config/xflow-timesheet/`. Toutes les données de test sont fictives : Acme, Globex et NovaLabs, et le matricule 08765432.
+Les tests de bout en bout n'importent jamais rien depuis `src/`. Chaque test démarre un serveur comme le ferait un hôte (une commande, des arguments et un environnement) et dialogue avec lui en MCP sur stdio. Derrière le serveur se trouvent les fakes HTTP de `test/fixtures/` : `fake-xflow.ts` imite les services OData SAP des deux applications, Standard Timesheet et Multiproject Timesheet, et `fake-idp.ts` imite un fournisseur d'identité de type Entra. Chaque serveur tourne avec un `HOME` jetable, et la session enregistrée est écrite à l'emplacement par défaut sous ce dossier. Les tests ne touchent jamais à votre vrai `~/.config/xflow-timesheet/`. Toutes les données de test sont fictives : Acme, Globex et NovaLabs, et le matricule 08765432.
 
 Une préparation globale (`test/e2e/helpers/global-setup.ts`) prépare les artefacts une fois par exécution :
 
@@ -27,7 +27,7 @@ Une préparation globale (`test/e2e/helpers/global-setup.ts`) prépare les artef
 | --- | --- |
 | `install.test.ts` | Le tarball empaqueté installe les trois binaires. Ensuite, `doctor`, `install-mcp --client claude-desktop` et `whoami` s'exécutent, et le serveur MCP installé mène à bien un parcours de lecture (`session_status`, `std_days`) et un parcours d'écriture (une simulation, puis `std_fill`, puis `std_entries`). |
 | `mcpb.test.ts` | La structure du bundle, avec Playwright en dépendance externe et aucun navigateur à l'intérieur. La liste des outils correspond exactement au tableau `tools` du manifeste. Les mêmes parcours de lecture et d'écriture s'exécutent avec les champs facultatifs vides transmis à la fois sous la forme `""` et sous la forme littérale `${user_config.X}`, et aucune valeur vide ne doit se retrouver dans une requête. Un mandant SAP configuré est fixé sur chaque requête. |
-| `user-flows.test.ts` | Les scénarios de `specs/user-flows-timesheets.md`, exécutés contre chaque serveur préparé : voir les jours manquants, remplir la période ouverte, vérifier ; imputer une commande client facturable par son code, son unique poste étant renseigné automatiquement ; répartir des journées entre deux projets dans la grille multiprojet et relire les proportions ; appliquer le plan de staffing. |
+| `user-flows.test.ts` | Les scénarios de `specs/user-flows-timesheets.md`, exécutés contre chaque serveur préparé : voir les jours manquants, remplir la période ouverte, vérifier ; imputer une commande client facturable par son code, son unique poste étant renseigné automatiquement ; répartir des journées entre deux projets dans la grille de Multiproject Timesheet et relire les proportions ; appliquer le plan de staffing. |
 | `sso-renewal.test.ts` | Une connexion par identifiants avec un code à usage unique, qui laisse un profil de navigateur derrière elle. Ensuite, la session SAP expire, le serveur redémarre, et l'appel suivant renouvelle la session silencieusement, sans qu'aucun formulaire soit soumis. Si le fournisseur d'identité a lui aussi oublié le navigateur, les outils demandent plutôt `sso_login`. Utilise un vrai Chromium headless. |
 
 Un test qui documente un bug connu du produit est marqué `it.fails` ou `it.todo`, avec un commentaire qui explique le bug. Une fois le bug corrigé, un test `it.fails` se met à échouer, pour rappeler de le transformer en test normal.
@@ -62,14 +62,14 @@ XFLOW_INSTALL_E2E=0 XFLOW_MCPB_E2E=0 pnpm test:e2e test/e2e/user-flows.test.ts
 
 `test/e2e/real-xflow.test.ts` interroge le système SAP réel avec la session enregistrée lors d'une connexion. Elle nécessite qu'une personne se connecte par SSO avec double authentification : elle est donc facultative et ne tourne jamais en CI.
 
-1. Connectez-vous une fois : `xflow-timesheet sso`, ou `pnpm cli login` depuis un clone du dépôt. Voir [Se connecter](/sap-fiori-timesheet-mcp/fr/how-to/sign-in/).
+1. Connectez-vous une fois : `xflow-timesheet sso`, ou `pnpm cli login` depuis un clone du dépôt. Voir [Connexion et déconnexion](/sap-fiori-timesheet-mcp/fr/how-to/sign-in/).
 2. Lancez les vérifications en lecture seule :
 
    ```bash
    pnpm test:e2e:real
    ```
 
-   Ces vérifications lisent l'utilisateur, le profil, le calendrier, les entrées, les jours ouverts, les aides à la saisie et les mois multiprojet. Elles ne modifient rien.
+   Ces vérifications lisent l'utilisateur, le profil, le calendrier, les entrées, les jours ouverts, les aides à la saisie et les mois de Multiproject Timesheet. Elles ne modifient rien.
 
 3. Pour tester aussi les écritures, activez-les explicitement :
 

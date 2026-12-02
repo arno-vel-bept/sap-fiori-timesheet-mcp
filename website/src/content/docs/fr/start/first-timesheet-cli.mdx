@@ -1,5 +1,5 @@
 ---
-title: Votre première feuille de temps depuis le terminal
+title: Vos premiers times depuis le terminal
 description: Un tutoriel qui installe l'outil en ligne de commande, vous connecte et impute une journée, le tout depuis un shell.
 ---
 
@@ -7,7 +7,7 @@ import { Aside, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
 
 Dans ce tutoriel, vous utilisez l'outil depuis un terminal : vous vous connectez, listez les jours du mois, prévisualisez une imputation, l'enregistrez et vérifiez le résultat. Il vous faut Node.js 20 ou version ultérieure (`node --version` vous l'indique) et un compte d'entreprise sur le portail SAP.
 
-Nous utilisons `npx`, qui télécharge et exécute le paquet publié sans rien installer de façon permanente. Chaque commande ci-dessous commence donc par `npx -y -p sap-fiori-timesheet-mcp`. Si vous préférez disposer d'une simple commande `xflow-timesheet` dans votre PATH, consultez d'abord [Installer la CLI](/sap-fiori-timesheet-mcp/fr/install/cli/) et supprimez ce préfixe.
+Nous utilisons `npx`, qui télécharge et exécute le paquet publié sans rien installer de façon permanente. Chaque commande ci-dessous commence donc par `npx -y -p sap-fiori-timesheet-mcp`. Si vous préférez disposer d'une simple commande `xflow-timesheet` dans votre PATH, consultez d'abord [Configurer la CLI](/sap-fiori-timesheet-mcp/fr/install/cli/) et supprimez ce préfixe.
 
 ## 1. Se connecter
 
@@ -19,7 +19,7 @@ Nous utilisons `npx`, qui télécharge et exécute le paquet publié sans rien i
    npx -y -p sap-fiori-timesheet-mcp xflow-timesheet sso
    ```
 
-2. Au premier lancement, un navigateur sans interface est téléchargé (environ 150 Mo). Une fenêtre de navigateur s'ouvre ensuite sur la page de connexion de votre entreprise. Saisissez-y votre adresse e-mail et votre mot de passe, répondez à la demande de double authentification et, si on vous le demande, répondez *Oui* à « Rester connecté ? ».
+2. Au premier lancement, un navigateur headless est téléchargé (environ 150 Mo). Une fenêtre de navigateur s'ouvre ensuite sur la page de connexion de votre entreprise. Saisissez-y votre adresse e-mail et votre mot de passe, répondez à la demande de double authentification et, si on vous le demande, répondez *Oui* à « Rester connecté ? » (*Stay signed in?*).
 
 3. Une fois le launchpad SAP chargé, la fenêtre se ferme et la commande affiche quelque chose comme :
 
@@ -95,6 +95,6 @@ Ajoutez `--json` à n'importe quelle commande de lecture ou d'écriture pour obt
 
 ## Pour aller plus loin
 
-- Mettez `xflow-timesheet` dans votre PATH et enregistrez le serveur MCP pour votre éditeur : [Installer la CLI](/sap-fiori-timesheet-mcp/fr/install/cli/) et [Autres clients MCP](/sap-fiori-timesheet-mcp/fr/install/other-mcp-clients/).
-- Toutes les commandes, options et valeurs par défaut : [Référence de la CLI](/sap-fiori-timesheet-mcp/fr/reference/cli/).
+- Mettez `xflow-timesheet` dans votre PATH et enregistrez le serveur MCP pour votre éditeur : [Configurer la CLI](/sap-fiori-timesheet-mcp/fr/install/cli/) et [Autres clients MCP](/sap-fiori-timesheet-mcp/fr/install/other-mcp-clients/).
+- Toutes les commandes, options et valeurs par défaut : [Commandes de la CLI](/sap-fiori-timesheet-mcp/fr/reference/cli/).
 - Lancez `npx -y -p sap-fiori-timesheet-mcp xflow-timesheet doctor` dès que quelque chose vous semble anormal ; la commande vérifie Node, la session, le navigateur et les enregistrements MCP.

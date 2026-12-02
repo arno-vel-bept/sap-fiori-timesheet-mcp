@@ -1,15 +1,15 @@
 ---
 title: SAP Fiori Timesheet
-description: Remplissez et vérifiez votre feuille de temps SAP Fiori en le demandant à votre assistant IA, ou depuis le terminal, avec votre propre authentification unique.
+description: Remplissez et vérifiez vos times SAP Fiori simplement en demandant à votre assistant IA, ou depuis le terminal, avec votre propre authentification unique.
 template: splash
 hero:
-  title: Votre feuille de temps SAP, remplie sur simple demande
+  title: Vos times SAP, remplis sur simple demande
   tagline: Demandez à Claude, Cursor, VS Code ou OpenCode quels jours sont encore vides, puis laissez-le les imputer pour vous. L'outil tourne sur votre propre machine, se connecte via la page de connexion habituelle de votre entreprise et ne voit jamais votre mot de passe.
   image:
     html: |
       <div class="chat-mock" role="img" aria-label="Exemple de conversation : l'assistant trouve trois jours incomplets et les remplit après une simulation">
         <div class="chat-mock__bar"><span></span><span></span><span></span></div>
-        <div class="msg user">Quels jours ce mois-ci sont encore incomplets ?</div>
+        <div class="msg user">Quels jours de ce mois sont encore incomplets ?</div>
         <div class="msg bot"><span class="tool">std_open_days</span>Trois jours sont encore incomplets : lun. 15, mar. 16 (il reste 4 h) et mer. 17. Soit 20 heures.</div>
         <div class="msg user">Impute-les en administration. Montre-moi d'abord.</div>
         <div class="msg bot"><span class="tool">std_fill_open · simulation</span>J'imputerais 8 h + 4 h + 8 h sur Administration (0077). Rien n'est encore enregistré. Je continue ?</div>
@@ -48,7 +48,7 @@ import ClientGrid from "../../../components/ClientGrid.astro";
   </li>
   <li>
     <strong>Demandez</strong>
-    <p>Demandez en langage courant. L'assistant lit votre feuille de temps, vous montre un aperçu et n'impute rien sans votre feu vert.</p>
+    <p>Demandez en langage courant. L'assistant lit vos <em>times</em>, vous montre un aperçu et n'impute rien sans votre feu vert.</p>
   </li>
 </ol>
 
@@ -57,10 +57,10 @@ import ClientGrid from "../../../components/ClientGrid.astro";
 <p class="section-lead">Quelques demandes du quotidien. Cliquez sur l'une d'elles pour voir comment elle fonctionne et ce que vous pouvez y changer.</p>
 
 <ul class="prompt-grid">
-  <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/see-missing-days/"><span class="where">Voir ce qui manque</span><span class="q">Quels jours de ce mois sont encore vides ?</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/see-missing-days/"><span class="where">Voir ce qui manque</span><span class="q">Quels jours de mes <em>times</em> sont encore vides ce mois-ci ?</span></a></li>
   <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/book-days/"><span class="where">Imputer des jours</span><span class="q">Impute le 15 en congés, journée complète.</span></a></li>
   <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/fill-open-period/"><span class="where">Terminer le mois</span><span class="q">Impute tout ce qui reste vide en administration.</span></a></li>
-  <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/apply-staffing/"><span class="where">Plan de staffing</span><span class="q">Impute mon plan de staffing pour ce mois-ci.</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/apply-staffing/"><span class="where">Plan de staffing</span><span class="q">Saisis mon plan de staffing de ce mois-ci.</span></a></li>
   <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/check-jobcodes/"><span class="where">Vérifier les jobcodes</span><span class="q">Est-ce que j'ai imputé quelque chose sur l'ordre 900140 en août ?</span></a></li>
   <li><a href="/sap-fiori-timesheet-mcp/fr/how-to/balance-proportions/"><span class="where">Plusieurs projets</span><span class="q">Répartis les deux premières semaines à 60/40 entre NovaLabs et l'admin.</span></a></li>
 </ul>
@@ -76,12 +76,12 @@ import ClientGrid from "../../../components/ClientGrid.astro";
   <div>
     <Icon name="approve-check-circle" size="1.5rem" />
     <strong>Un aperçu avant toute écriture</strong>
-    <p>Les écritures en masse disposent d'une simulation. Demandez-la d'abord, lisez le plan, puis confirmez.</p>
+    <p>Les écritures en masse peuvent être simulées. Demandez d'abord la simulation, lisez le plan, puis confirmez.</p>
   </div>
   <div>
     <Icon name="laptop" size="1.5rem" />
     <strong>Tourne en local</strong>
-    <p>Il ne communique qu'avec votre système SAP et la page de connexion de votre entreprise. Aucun service cloud, aucune télémétrie.</p>
+    <p>L'outil ne communique qu'avec votre système SAP et la page de connexion de votre entreprise. Aucun service cloud, aucune télémétrie.</p>
   </div>
 </div>
 
@@ -89,6 +89,6 @@ import ClientGrid from "../../../components/ClientGrid.astro";
 
 **Vous découvrez l'outil ?** [Imputez votre première journée en 15 minutes environ →](/sap-fiori-timesheet-mcp/fr/start/first-timesheet-claude-desktop/)
 
-Vous n'êtes pas sur le portail de BearingPoint ? L'outil fonctionne avec [n'importe quel système SAP Fiori](/sap-fiori-timesheet-mcp/fr/install/other-sap-systems/) qui utilise les mêmes applications de feuille de temps.
+Vous n'êtes pas sur le portail de BearingPoint ? L'outil fonctionne avec [n'importe quel système SAP Fiori](/sap-fiori-timesheet-mcp/fr/install/other-sap-systems/) qui utilise les mêmes applications de saisie des temps.
 
 </div>

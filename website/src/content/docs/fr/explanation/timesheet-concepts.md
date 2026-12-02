@@ -1,20 +1,20 @@
 ---
-title: Notions de feuille de temps
-description: Le vocabulaire commun à l'outil et aux applications SAP, feuille standard ou multiprojet, entrées, éléments d'imputation, favoris, périodes, libération et approbation.
+title: Notions clés sur les times
+description: Le vocabulaire commun à l'outil et aux applications SAP, Standard Timesheet ou Multiproject Timesheet, entrées, éléments d'imputation, favoris, périodes, libération et approbation.
 ---
 
 ## Deux applications, un seul CATS
 
-Les deux applications de feuille de temps écrivent dans le Cross-Application Time Sheet (CATS) de SAP. Ce sont deux vues des mêmes données :
+Les deux applications de saisie des temps écrivent dans le Cross-Application Time Sheet (CATS) de SAP. Ce sont deux vues des mêmes données :
 
-- La **feuille de temps standard** est une liste d'entrées. Chaque entrée correspond à un jour, un élément d'imputation, un nombre d'heures, et porte un **compteur** à douze chiffres qui l'identifie. Une journée partagée entre deux projets compte deux entrées. C'est là que se trouvent les absences, les plans de staffing et les favoris.
-- La **feuille de temps multiprojet** est une grille : les lignes sont les jours du mois, les colonnes sont des **projets** (un ordre ou une commande client, plus un type de présence), les cellules contiennent des heures. L'enregistrement de la grille crée, modifie et supprime d'un seul coup les entrées sous-jacentes, sous un verrou qui empêche toute autre personne de modifier le mois pendant ce temps.
+- **Standard Timesheet** est une liste d'entrées. Chaque entrée correspond à un jour, un élément d'imputation, un nombre d'heures, et porte un **compteur** à douze chiffres qui l'identifie. Une journée partagée entre deux projets compte deux entrées. C'est là que se trouvent les absences, les plans de staffing et les favoris.
+- **Multiproject Timesheet** est une grille : les lignes sont les jours du mois, les colonnes sont des **projets** (un ordre ou une commande client, plus un type de présence), les cellules contiennent des heures. L'enregistrement de la grille crée, modifie et supprime d'un seul coup les entrées sous-jacentes, sous un verrou qui empêche toute autre personne de modifier le mois pendant ce temps.
 
 L'outil reprend cette séparation : les commandes `std` et les outils `std_*` travaillent sur les entrées et les jours, les commandes `mp` et les outils `mp_*` sur la grille. Les deux voient les mêmes heures.
 
 ## Éléments d'imputation, jobcodes, projets
 
-Un **élément d'imputation** est ce sur quoi le temps est imputé : un type de présence ou d'absence, un ordre non facturable, ou une commande client facturable avec son poste, éventuellement combinés (un ordre associé au type de présence `0081` est la combinaison habituelle). « Jobcode » est le mot courant pour la même chose ; « projet » est celui de l'application multiprojet. [Jobcodes et codes](/sap-fiori-timesheet-mcp/fr/reference/jobcodes/) liste les champs et la syntaxe.
+Un **élément d'imputation** est ce sur quoi le temps est imputé : un type de présence ou d'absence, un ordre non facturable, ou une commande client facturable avec son poste, éventuellement combinés (un ordre associé au type de présence `0081` est la combinaison habituelle). « Jobcode » est le mot courant pour la même chose ; « projet » est celui de Multiproject Timesheet. [Jobcodes et codes](/sap-fiori-timesheet-mcp/fr/reference/jobcodes/) liste les champs et la syntaxe.
 
 Un **favori** est un élément d'imputation enregistré dans SAP sous un nom, avec des heures par défaut. C'est un raccourci pour vous comme pour l'assistant : « impute jeudi avec mon favori Holiday » ne demande aucun code.
 
@@ -45,4 +45,4 @@ Toute opération qui touche plusieurs jours dispose d'une simulation, et la simu
 
 ## Le plan de staffing
 
-Certaines organisations planifient le staffing dans un système distinct (MDS). Le bouton **Retrieve staffing** de l'application de feuille de temps standard charge ce plan sous forme d'entrées *Planned*, que vous soumettez ensuite. L'outil lit le plan (`std staffing`) et l'impute (`--apply`) en deux étapes explicites, en sautant les jours clôturés, déjà remplis, ou auxquels il manque moins d'heures que prévu.
+Certaines organisations planifient le staffing dans un système distinct (MDS). Le bouton **Retrieve staffing** de l'application Standard Timesheet charge ce plan sous forme d'entrées *Planned*, que vous soumettez ensuite. L'outil lit le plan (`std staffing`) et l'impute (`--apply`) en deux étapes explicites, en sautant les jours clôturés, déjà remplis, ou auxquels il manque moins d'heures que prévu.

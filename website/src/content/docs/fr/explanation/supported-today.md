@@ -3,16 +3,16 @@ title: Ce qui est pris en charge aujourd'hui
 description: L'environnement pour lequel l'outil a été conçu, ce qui est générique, ce qui est propre à BearingPoint et ce qu'il faudrait modifier pour un autre fournisseur d'identité.
 ---
 
-L'outil a été conçu pour le portail « xflow » de BearingPoint et vérifié sur celui-ci. Cette page distingue ce qui est commun aux applications de feuille de temps SAP Fiori de ce qui est propre à ce déploiement, afin que quiconque souhaite l'adapter à un autre système sache à quoi s'attendre.
+L'outil a été conçu pour le portail « xflow » de BearingPoint et vérifié sur celui-ci. Cette page distingue ce qui est commun aux applications SAP Fiori de saisie des temps de ce qui est propre à ce déploiement, afin que quiconque souhaite l'adapter à un autre système sache à quoi s'attendre.
 
 ## L'environnement pour lequel il a été conçu
 
 | Aspect | Chez BearingPoint |
 | --- | --- |
 | Système SAP | `https://xflow.bearingpoint.com`, mandant `006`, launchpad Fiori `…/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
-| Applications | Feuille de temps standard (`ZHCM_TIMESHEET_MAN_SRV`) et feuille de temps multiprojet (`ZHCM_TIMESHEET_MAN_V2_SRV_01` + `ZB_LOCK_SRV`) |
+| Applications | Standard Timesheet (`ZHCM_TIMESHEET_MAN_SRV`) et Multiproject Timesheet (`ZHCM_TIMESHEET_MAN_V2_SRV_01` + `ZB_LOCK_SRV`) |
 | Profil de saisie | `MA-FACHL` (France, société 0810) : les entrées sont approuvées dès l'enregistrement, l'option `--no-release` ne change donc rien de visible |
-| Fournisseur d'identité | Microsoft Entra ID avec double authentification (code de l'application d'authentification, code par SMS ou correspondance de nombres) ; « Stay signed in? » proposé |
+| Fournisseur d'identité | Microsoft Entra ID avec double authentification (code de l'application d'authentification, code par SMS ou correspondance de nombres) ; « Rester connecté ? » (*Stay signed in?*) proposé |
 | Codes | `0077` administration, `0010` congés, `0800` heures facturables, `0081` heures sur ordre non facturable, `F035` RTT |
 | Plateformes clientes | macOS et Windows pour le bundle Claude Desktop ; macOS, Windows et Linux pour la CLI et le paquet npm (la CI exécute la suite de tests sur les trois) |
 
@@ -32,7 +32,7 @@ La **connexion par identifiants** (`login`, `login_start`) est une machine à é
 - le sélecteur de méthode « Verify your identity » et ses vignettes (le code en priorité, sinon la notification push d'Authenticator) ;
 - les tenants qui privilégient la connexion sans mot de passe (« Use your password instead »), la vignette « Use another account » et la redirection d'enregistrement « more information required » ;
 - les formulaires fédérés de type ADFS (`passwordInput`, `submitButton`, `errorText`), ce qui couvre les tenants qui fédèrent Entra ID vers un ADFS sur site ;
-- « Stay signed in? » par l'identifiant de sa case à cocher, qui ne dépend pas de la langue (vérifié avec un tenant en français).
+- « Rester connecté ? » par l'identifiant de sa case à cocher, qui ne dépend pas de la langue (vérifié avec un tenant en français).
 
 Toute autre page est signalée comme non reconnue au bout de trois secondes, et peut être enregistrée pour analyse avec `--debug-dir`.
 
@@ -52,7 +52,7 @@ Ce qu'il faudrait modifier dépend de la voie dont vous avez besoin.
 ## Limites connues
 
 - Un profil de navigateur ne peut être ouvert que dans un seul processus à la fois. Deux hôtes qui exécutent l'outil en même temps ont besoin de valeurs `XFLOW_PROFILE_DIR` distinctes.
-- Le verrou de l'application multiprojet est respecté, jamais contourné : si l'application ou une autre instance le détient, les écritures sont refusées.
+- Le verrou de Multiproject Timesheet est respecté, jamais contourné : si l'application ou une autre instance le détient, les écritures sont refusées.
 - Les recherches dans les aides à la saisie sont sensibles à la casse sur le texte, parce que le service SAP l'est.
 - La première connexion télécharge un navigateur (environ 150 Mo). Dans Claude Desktop, cela peut dépasser la durée d'un seul appel d'outil ; la deuxième tentative réussit.
-- Les fonctionnalités de feuille de temps que les deux applications n'exposent pas (workflows d'approbation, champs supplémentaires d'autres profils CATS comme le pays et l'État) ne sont pas couvertes.
+- Les fonctionnalités de saisie des temps que les deux applications n'exposent pas (workflows d'approbation, champs supplémentaires d'autres profils CATS comme le pays et l'État) ne sont pas couvertes.

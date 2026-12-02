@@ -1,6 +1,6 @@
 ---
 title: Configurer dans OpenCode
-description: Enregistrez le serveur MCP de feuille de temps dans OpenCode en une seule commande, puis connectez-vous.
+description: Enregistrez le serveur MCP SAP Fiori Timesheet dans OpenCode en une seule commande, puis connectez-vous.
 ---
 
 import { Aside, Steps } from "@astrojs/starlight/components";
@@ -21,7 +21,7 @@ opencode mcp add --global xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@late
 <details>
 <summary>Vous préférez modifier le fichier de configuration ?</summary>
 
-OpenCode a son propre format : un objet `mcp` dont les entrées sont de type `"type": "local"`, avec toute la ligne de commande dans un seul tableau. Ajoutez ceci à `~/.config/opencode/opencode.json` (même chemin sous macOS, Linux et Windows) :
+OpenCode a son propre format : un objet `mcp` dont les entrées portent `"type": "local"`, avec toute la ligne de commande dans un seul tableau. Ajoutez ceci à `~/.config/opencode/opencode.json` (même chemin sous macOS, Linux et Windows) :
 
 ```json title="~/.config/opencode/opencode.json"
 {
@@ -52,7 +52,7 @@ opencode mcp list
 
 Dans OpenCode, demandez :
 
-> Connecte-moi à ma feuille de temps.
+> Connecte-moi à mes *times*.
 
 Une fenêtre de navigateur s'ouvre sur la page de connexion de votre entreprise. Saisissez-y votre mot de passe et validez la demande de double authentification. La fenêtre se ferme d'elle-même une fois SAP chargé. Ensuite, la session est renouvelée sans que vous ayez à intervenir.
 
@@ -62,7 +62,7 @@ La première fois, l'outil télécharge un petit navigateur (environ 150 Mo) qu
 
 ## Et ensuite
 
-- [Votre première feuille de temps](/sap-fiori-timesheet-mcp/fr/start/first-timesheet-claude-desktop/#3-regarder-quels-jours-manquent) : vous êtes déjà connecté, reprenez donc le tutoriel à l'étape 3 et imputez votre première journée. Les prompts fonctionnent de la même façon dans OpenCode.
+- [Vos premiers times](/sap-fiori-timesheet-mcp/fr/start/first-timesheet-claude-desktop/#3-regarder-quels-jours-manquent) : vous êtes déjà connecté, reprenez donc le tutoriel à l'étape 3 et imputez votre première journée. Les prompts fonctionnent de la même façon dans OpenCode.
 - [Voir ce qui manque](/sap-fiori-timesheet-mcp/fr/how-to/see-missing-days/) et les autres tâches courantes.
 - Vous utilisez un autre système SAP que celui de BearingPoint ? Enregistrez plutôt le serveur avec l'URL de votre launchpad :
 
@@ -70,4 +70,4 @@ La première fois, l'outil télécharge un petit navigateur (environ 150 Mo) qu
   opencode mcp add --global --env "XFLOW_LAUNCHPAD_URL=https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
   ```
 
-  Dans le fichier JSON, la même chose va dans un objet `"environment"` (OpenCode utilise `environment`, et non `env`). Voir [Autre système SAP](/sap-fiori-timesheet-mcp/fr/install/other-sap-systems/).
+  Dans le fichier JSON, la variable se place dans un objet `"environment"` (OpenCode utilise `environment`, et non `env`). Voir [Autre système SAP](/sap-fiori-timesheet-mcp/fr/install/other-sap-systems/).

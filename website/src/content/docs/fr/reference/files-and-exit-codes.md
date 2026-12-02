@@ -8,12 +8,12 @@ description: Ce que l'outil écrit sur le disque, où, avec quelles permissions,
 | Chemin (par défaut) | Contenu | Mode | Modifiable via |
 | --- | --- | --- | --- |
 | `~/.config/xflow-timesheet/session.json` | Les cookies de la session SAP (`SAP_SESSIONID_<SID>_<client>` et cookies associés), l'URL du launchpad et l'heure de création. | `0600` | `XFLOW_SESSION_FILE`, `--session-file` |
-| `~/.config/xflow-timesheet/profile/` | Un profil Chromium dédié. Son stock de cookies contient le cookie de session propre au fournisseur d'identité : c'est lui qui permet le renouvellement silencieux. | `0700` | `XFLOW_PROFILE_DIR`, `--profile-dir` |
+| `~/.config/xflow-timesheet/profile/` | Un profil Chromium dédié. Ses cookies comprennent le cookie de session propre au fournisseur d'identité : c'est lui qui permet le renouvellement silencieux. | `0700` | `XFLOW_PROFILE_DIR`, `--profile-dir` |
 | Le cache des navigateurs de Playwright (macOS `~/Library/Caches/ms-playwright`, Linux `~/.cache/ms-playwright`, Windows `%LOCALAPPDATA%\ms-playwright`) | La version de Chromium téléchargée lors de la première connexion ; partagée par toutes les installations de la machine. | | `PLAYWRIGHT_BROWSERS_PATH` (une variable de Playwright) |
 | `sso-debug/` (uniquement avec `login --debug-dir`) | Capture d'écran et HTML de la page du fournisseur d'identité quand une connexion par identifiants échoue ou reste bloquée. | | l'argument `--debug-dir` |
 | Le fichier de configuration du client MCP, plus une copie `.bak` (uniquement avec `install-mcp`) | L'entrée du serveur. | | `--config-path` |
 
-Rien d'autre n'est écrit. En particulier, aucun mot de passe, aucun fichier de log, et aucun cookie n'apparaît jamais dans la sortie ; les erreurs ne mentionnent que des hôtes et des codes de statut.
+Rien d'autre n'est écrit. En particulier, aucun mot de passe, aucun fichier journal, et aucun cookie n'apparaît jamais dans la sortie ; les erreurs ne mentionnent que des hôtes et des codes de statut.
 
 ## Codes de sortie (CLI)
 

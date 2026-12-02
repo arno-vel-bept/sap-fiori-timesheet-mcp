@@ -46,7 +46,7 @@ Les commits sur `main` suivent les [Conventional Commits](https://www.convention
 
 1. **release-please** compare `main` avec la dernière version. Si des commits publiables ont été intégrés, il ouvre ou met à jour une PR de release (`chore(main): release <version>`) qui incrémente les quatre fichiers de version et ajoute la nouvelle section en tête de `CHANGELOG.md`.
 2. **Le merge de la PR de release** amène release-please à taguer le commit de merge `v<version>` et à créer la release GitHub, avec la section du changelog comme notes.
-3. **publish** ne s'exécute que lorsque l'étape 2 a créé une release. Il récupère le tag, construit `dist/` et le `.mcpb`, joint le bundle à la release, marque la release comme préversion si la version porte un suffixe tel que `-rc.1`, et exécute `npm publish --provenance --access public`, avec le dist-tag `next` pour les préversions. Il s'authentifie auprès de npm par [publication de confiance](https://docs.npmjs.com/trusted-publishers) (OIDC) : aucun token npm n'est donc stocké dans le dépôt.
+3. **publish** ne s'exécute que lorsque l'étape 2 a créé une release. Il récupère le tag, construit `dist/` et le `.mcpb`, joint le bundle à la release, marque la release comme préversion si la version porte un suffixe tel que `-rc.1`, et exécute `npm publish --provenance --access public`, avec le dist-tag `next` pour les préversions. Il s'authentifie auprès de npm par [publication de confiance](https://docs.npmjs.com/trusted-publishers) (OIDC) : aucun jeton npm n'est donc stocké dans le dépôt.
 
 Chaque étape de publication saute le travail déjà fait : un bundle déjà joint n'est pas renvoyé et une version déjà présente sur npm n'est pas republiée. Relancer une exécution de publication n'a donc aucun effet sur les parties qui ont réussi.
 
@@ -70,5 +70,5 @@ Ces paramètres se trouvent en dehors du dépôt ; [`CONTRIBUTING.md`](https:/
 | --- | --- | --- |
 | Autoriser Actions à ouvrir la PR de release | GitHub → Settings → Actions → General | **Allow GitHub Actions to create and approve pull requests** |
 | Éditeur de confiance npm | npmjs.com → package → Settings → Trusted publishing → GitHub Actions | `arno-vel-bept` / `sap-fiori-timesheet-mcp` / `release.yml`, aucun environnement, action autorisée **npm publish** |
-| Verrouillage des tokens (après la première publication de confiance) | npmjs.com → package → Settings → Publishing access | **Require two-factor authentication and disallow tokens** |
-| CI sur la PR de release (nécessaire pour la merger, car `main` exige les vérifications de tests) | GitHub → Settings → Secrets → Actions | `RELEASE_PLEASE_TOKEN` : un token fine-grained avec les droits d'écriture Contents et Pull requests. Sans lui, fermez puis rouvrez la PR de release pour lancer la CI. |
+| Verrouillage des jetons (après la première publication de confiance) | npmjs.com → package → Settings → Publishing access | **Require two-factor authentication and disallow tokens** |
+| CI sur la PR de release (nécessaire pour la merger, car `main` exige les vérifications de tests) | GitHub → Settings → Secrets → Actions | `RELEASE_PLEASE_TOKEN` : un jeton d'accès fine-grained avec les droits d'écriture Contents et Pull requests. Sans lui, fermez puis rouvrez la PR de release pour lancer la CI. |

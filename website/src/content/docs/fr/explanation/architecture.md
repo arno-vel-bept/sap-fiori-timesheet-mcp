@@ -13,8 +13,8 @@ src/auth/login-flow.ts        enveloppe pas à pas (start / submitOtp / wait) po
 src/auth/session-store.ts     session.json (0600) et construction de l'en-tête Cookie
 src/sap/client.ts             client HTTP authentifié par cookies : jeton CSRF, erreurs OData, détection d'expiration
 src/sap/odata.ts              fonctions utilitaires OData v2 ($filter, dates, $batch)
-src/timesheet/standard.ts     client métier de la feuille de temps standard
-src/timesheet/multiproject.ts client métier de la feuille de temps multiprojet (+ lock.ts)
+src/timesheet/standard.ts     client métier de Standard Timesheet
+src/timesheet/multiproject.ts client métier de Multiproject Timesheet (+ lock.ts)
 src/cli/main.ts               CLI Commander ; runCli() est testable dans le même processus
 src/cli/timesheet-commands.ts commandes std et mp
 src/mcp/server.ts             outils MCP (createMcpServer()) ; run.ts est le point d'entrée stdio
@@ -31,7 +31,7 @@ Les dossiers de `src/` sont des couches. Un module peut importer depuis sa propr
 |---|---|---|---|
 | Points d'entrée | `src/cli`, `src/mcp` | Analyse des arguments, schémas des outils, mise en forme de la sortie, codes de sortie | Tout ce qui est en dessous, mais pas l'un l'autre. `src/mcp` n'importe pas `src/install`. |
 | Configuration des clients | `src/install` | Enregistrement du serveur MCP dans le fichier de configuration d'un client MCP | Rien dans `src` |
-| Métier | `src/timesheet` | Les applications de feuille de temps standard et multiprojet : recherches, plans d'imputation, validation | `src/sap` |
+| Métier | `src/timesheet` | Les applications Standard Timesheet et Multiproject Timesheet : recherches, plans d'imputation, validation | `src/sap` |
 | Connexion | `src/auth` | L'échange SSO, le profil de navigateur, le fichier de session | `src/sap` |
 | Accès SAP | `src/sap` | HTTP authentifié par cookies, CSRF, fonctions utilitaires OData, détection de l'expiration de session | Uniquement le type `Session` de `src/auth/session-store.ts` |
 | Modules feuilles | `src/config.ts`, `src/version.ts` | Résolution de la configuration et numéro de version | Rien dans `src` |
@@ -44,7 +44,7 @@ Les dossiers de `src/` sont des couches. Un module peut importer depuis sa propr
 
 ## Le serveur MCP
 
-`createMcpServer()` enregistre les outils avec des schémas d'entrée zod (les mêmes définitions que celles décrites dans la [référence des outils MCP](/sap-fiori-timesheet-mcp/fr/reference/mcp-tools/)) ainsi qu'un court texte d'instructions qui indique aux assistants le workflow prévu. La sortie standard sert de canal JSON-RPC : tout le reste, y compris la barre de progression du téléchargement du navigateur par Playwright, est donc redirigé vers la sortie d'erreur. Un test pilote le point d'entrée du bundle directement sur stdio et vérifie que la sortie standard ne contient que du JSON-RPC bien formé.
+`createMcpServer()` enregistre les outils avec des schémas d'entrée zod (les mêmes définitions que celles décrites dans la page [Outils MCP](/sap-fiori-timesheet-mcp/fr/reference/mcp-tools/)) ainsi qu'un court texte d'instructions qui indique aux assistants le workflow prévu. La sortie standard sert de canal JSON-RPC : tout le reste, y compris la barre de progression du téléchargement du navigateur par Playwright, est donc redirigé vers la sortie d'erreur. Un test pilote le point d'entrée du bundle directement sur stdio et vérifie que la sortie standard ne contient que du JSON-RPC bien formé.
 
 ## Le bundle MCPB
 

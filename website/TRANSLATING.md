@@ -59,7 +59,7 @@ What lives where:
 ## Français
 
 **Registre.** On vouvoie le lecteur (« vous »). Les prompts adressés à l'assistant sont écrits comme on parle
-réellement à un assistant IA : à l'impératif, en tutoyant (« Montre-moi les jours encore vides ce mois-ci. »,
+réellement à un assistant IA : à l'impératif, en tutoyant (« Quels jours de mes *times* sont encore vides ce mois-ci ? »,
 « Impute le 15 en congés, journée complète. Fais d'abord une simulation. »).
 
 **Typographie.**
@@ -79,9 +79,9 @@ réellement à un assistant IA : à l'impératif, en tutoyant (« Montre-moi les
 
 | Anglais | Français |
 | --- | --- |
-| timesheet | feuille de temps |
-| Standard timesheet / Multiproject timesheet | feuille de temps standard / feuille de temps multiprojet |
-| fill in a timesheet | remplir sa feuille de temps, saisir ses temps |
+| timesheet | les *times* (masculin pluriel : « vos *times* », « vos *times* sont complets ») — c'est le mot des consultants ; jamais « feuille de temps ». En italique dans la prose (anglicisme), en romain dans les titres, intertitres, textes de liens et le frontmatter |
+| Standard timesheet / Multiproject timesheet (the SAP apps) | Standard Timesheet / Multiproject Timesheet (noms des tuiles SAP, non traduits : « l'application Standard Timesheet ») |
+| fill in a timesheet | faire / saisir / remplir ses *times* ; « saisie des temps » pour l'activité si besoin |
 | book (hours, a day) on X | imputer (des heures, une journée) sur X ; « saisir » quand il n'y a pas de cible |
 | booking, entry | imputation, saisie ; entry (CATS) = entrée |
 | jobcode | jobcode (terme maison, invariable en genre : un jobcode) |
@@ -121,7 +121,7 @@ réellement à un assistant IA : à l'impératif, en tutoyant (« Montre-moi les
 ## Deutsch
 
 **Anrede.** Den Leser siezen wir („Sie“). Prompts an den Assistenten stehen so da, wie man einem KI-Assistenten
-tatsächlich schreibt: im Imperativ, geduzt („Zeig mir, welche Tage in diesem Monat noch leer sind.“, „Trag am 15.
+tatsächlich schreibt: im Imperativ, geduzt („Welche Tage in meinem Timesheet sind diesen Monat noch leer?“, „Trag am 15.
 einen ganzen Urlaubstag ein. Zuerst als Probelauf.“).
 
 **Typografie.**
@@ -139,9 +139,9 @@ einen ganzen Urlaubstag ein. Zuerst als Probelauf.“).
 
 | Englisch | Deutsch |
 | --- | --- |
-| timesheet | Arbeitszeitblatt (SAP-Begriff); die Tätigkeit: Zeiten erfassen, Zeiterfassung |
-| Standard timesheet / Multiproject timesheet | Standard-Arbeitszeitblatt / Multiprojekt-Arbeitszeitblatt |
-| fill in a timesheet | das Arbeitszeitblatt ausfüllen |
+| timesheet | das Timesheet, die Timesheets (so sagen es Beraterinnen und Berater; nie „Arbeitszeitblatt“); Komposita mit Bindestrich: „Timesheet-Eintrag“; die Tätigkeit: Zeiten erfassen, Zeiterfassung |
+| Standard timesheet / Multiproject timesheet (the SAP apps) | Standard Timesheet / Multiproject Timesheet (Kachelnamen in SAP, nicht übersetzt: „die App Standard Timesheet“) |
+| fill in a timesheet | das Timesheet ausfüllen |
 | book (hours, a day) on X | (Stunden, einen Tag) auf X buchen |
 | booking, entry | Buchung; entry (CATS) = Eintrag |
 | jobcode | Jobcode (der Jobcode) |

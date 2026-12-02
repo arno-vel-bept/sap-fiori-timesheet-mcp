@@ -54,8 +54,8 @@ export default defineConfig({
           translations: { fr: "Bien démarrer", de: "Erste Schritte" },
           items: [
             { slug: "start/what-it-does", label: "What it is", translations: { fr: "Présentation", de: "Was es ist" } },
-            { slug: "start/first-timesheet-claude-desktop", label: "Your first timesheet", translations: { fr: "Votre première feuille de temps", de: "Ihr erstes Arbeitszeitblatt" } },
-            { slug: "start/first-timesheet-cli", label: "Your first timesheet (terminal)", translations: { fr: "Votre première feuille de temps (terminal)", de: "Ihr erstes Arbeitszeitblatt (Terminal)" } },
+            { slug: "start/first-timesheet-claude-desktop", label: "Your first timesheet", translations: { fr: "Vos premiers times", de: "Ihr erstes Timesheet" } },
+            { slug: "start/first-timesheet-cli", label: "Your first timesheet (terminal)", translations: { fr: "Vos premiers times (terminal)", de: "Ihr erstes Timesheet (Terminal)" } },
           ],
         },
         {
@@ -114,7 +114,7 @@ export default defineConfig({
           translations: { fr: "Fonctionnement", de: "So funktioniert es" },
           collapsed: true,
           items: [
-            { slug: "explanation/timesheet-concepts", label: "Timesheet concepts", translations: { fr: "Notions de feuille de temps", de: "Grundbegriffe des Arbeitszeitblatts" } },
+            { slug: "explanation/timesheet-concepts", label: "Timesheet concepts", translations: { fr: "Notions clés sur les times", de: "Timesheet-Grundbegriffe" } },
             { slug: "explanation/how-authentication-works", label: "How sign-in works", translations: { fr: "Fonctionnement de la connexion", de: "So funktioniert die Anmeldung" } },
             { slug: "explanation/security", label: "Security", translations: { fr: "Sécurité", de: "Sicherheit" } },
             { slug: "explanation/supported-today", label: "What's supported", translations: { fr: "Ce qui est pris en charge", de: "Was unterstützt wird" } },
