@@ -34,8 +34,8 @@ Commands:
   std                    Standard timesheet (#StandardTimesheet-manage)
   mp                     Multiproject timesheet (#MultiprojectTimesheet-manage)
   install-mcp [options]  Register the MCP server with a client (claude-code,
-                         claude-desktop, cursor, vscode) by editing its config
-                         file
+                         claude-desktop, cursor, vscode, opencode) by editing
+                         its config file
   doctor                 Check the local setup: Node, stored session, login
                          browser, MCP registrations
   help [command]         display help for command
@@ -631,10 +631,11 @@ $ xflow-timesheet install-mcp --help
 Usage: xflow-timesheet install-mcp [options]
 
 Register the MCP server with a client (claude-code, claude-desktop, cursor,
-vscode) by editing its config file
+vscode, opencode) by editing its config file
 
 Options:
-  -c, --client <client>  one of claude-code, claude-desktop, cursor, vscode
+  -c, --client <client>  one of claude-code, claude-desktop, cursor, vscode,
+                         opencode
   --config-path <file>   write to this file instead of the client's default
                          location
   --print                only print the JSON snippet, do not write (default:

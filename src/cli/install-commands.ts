@@ -13,6 +13,7 @@ import {
   mcpServerEntry,
   mergeMcpConfig,
   npxServerEntry,
+  registeredServers,
   writeMcpConfig,
 } from "../install/mcp-config.js";
 
@@ -62,7 +63,8 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
         ctx.out(JSON.stringify(mergeMcpConfig({}, SERVER_NAME, entry, client), null, 2));
         return;
       }
-      const file = o.configPath ?? clientConfigPath(client, { home: ctx.env.HOME });
+      const file =
+        o.configPath ?? clientConfigPath(client, { home: ctx.env.HOME, xdgConfigHome: ctx.env.XDG_CONFIG_HOME });
       const res = writeMcpConfig(file, SERVER_NAME, entry, client);
       ctx.out(`${res.created ? "Created" : "Updated"} ${file}${res.created ? "" : " (backup: .bak)"}`);
       ctx.out(`Added "${SERVER_NAME}" → ${entry.command} ${entry.args.join(" ")}`.trim());
@@ -115,16 +117,13 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
       const bin = mcpBinPath();
       rows.push(["MCP launcher", `${bin}${existsSync(bin) ? "" : " (missing — run pnpm build?)"}`, existsSync(bin)]);
       for (const client of CLIENTS) {
-        const file = clientConfigPath(client, { home: ctx.env.HOME });
+        const file = clientConfigPath(client, { home: ctx.env.HOME, xdgConfigHome: ctx.env.XDG_CONFIG_HOME });
         let state = "not configured";
         let ok = true;
         if (existsSync(file)) {
           try {
-            const j = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8")) as Record<
-              string,
-              Record<string, unknown>
-            >;
-            const servers = (client === "vscode" ? j.servers : j.mcpServers) ?? {};
+            const j: unknown = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8"));
+            const servers = registeredServers(j, client);
             state = servers[SERVER_NAME] ? `registered in ${file}` : `not registered (${file})`;
           } catch {
             state = `${file} is not valid JSON`;

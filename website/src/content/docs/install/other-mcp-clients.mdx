@@ -1,6 +1,6 @@
 ---
 title: Other MCP clients
-description: Register the MCP server with Claude Code, Cursor, VS Code, or any client that reads a JSON configuration.
+description: Register the MCP server with Claude Code, Cursor, VS Code, opencode, or any client that reads a JSON configuration.
 sidebar:
   order: 2
 ---
@@ -59,9 +59,29 @@ The snippet runs the published npm package through `npx`, so the client fetches 
     }
     ```
   </TabItem>
+  <TabItem label="opencode">
+    opencode has its own shape: an `mcp` map whose entries are `"type": "local"` with the whole command line as one array. Let opencode write it:
+    ```bash
+    opencode mcp add --global xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@latest
+    ```
+    or add this to `~/.config/opencode/opencode.json` (the same path on macOS, Linux and Windows; drop `--global` above, or use a project `opencode.json`, to register it for one project only; opencode reads a project config only inside a git repository):
+    ```json
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "mcp": {
+        "xflow-timesheet": {
+          "type": "local",
+          "command": ["npx", "-y", "sap-fiori-timesheet-mcp@latest"],
+          "enabled": true
+        }
+      }
+    }
+    ```
+    Check it with `opencode mcp list`. Variables go in an `"environment"` object instead of `"env"` (or `--env NAME=value` with `opencode mcp add`).
+  </TabItem>
 </Tabs>
 
-Restart the client afterwards. Working against another SAP system? Add an `env` block to the entry:
+Restart the client afterwards. Working against another SAP system? Add an `env` block to the entry (`environment` for opencode):
 
 ```json
 "env": { "XFLOW_LAUNCHPAD_URL": "https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" }
@@ -74,7 +94,7 @@ All variables are listed in the [configuration reference](/sap-fiori-timesheet-m
 If you have [installed the CLI](/sap-fiori-timesheet-mcp/install/cli/), one command registers the server and keeps a `.bak` copy of the file it edits:
 
 ```bash
-xflow-timesheet install-mcp --client claude-code     # or: claude-desktop | cursor | vscode
+xflow-timesheet install-mcp --client claude-code     # or: claude-desktop | cursor | vscode | opencode
 ```
 
 Useful flags:
@@ -104,6 +124,7 @@ It reports Node, the stored session, the browser profile and, for each supported
 | Claude Desktop | macOS `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows `%APPDATA%\Claude\claude_desktop_config.json`; Linux `~/.config/Claude/claude_desktop_config.json` |
 | Cursor | `~/.cursor/mcp.json` |
 | VS Code | macOS `~/Library/Application Support/Code/User/mcp.json`; Windows `%APPDATA%\Code\User\mcp.json`; Linux `~/.config/Code/User/mcp.json` |
+| opencode | `~/.config/opencode/opencode.json` on every platform (`$XDG_CONFIG_HOME/opencode/opencode.json` when set) |
 
 <Aside type="note">
 The server's binary is published under two names: `sap-fiori-timesheet-mcp` (so `npx sap-fiori-timesheet-mcp` starts the server directly) and `xflow-timesheet-mcp` (the same launcher, for local installs). The CLI is `xflow-timesheet`.
