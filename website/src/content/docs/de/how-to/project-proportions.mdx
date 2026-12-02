@@ -1,0 +1,44 @@
+---
+title: Sehen, welche Projekte ein Tag oder Zeitraum enthält
+description: Stunden, Tage und Anteil pro Projekt für einen Tag, einen Zeitraum oder den ganzen Monat in Multiproject Timesheet.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+In Multiproject Timesheet sehen Sie, wie sich Ihre Stunden in einem Monat, einer Woche oder an einem einzelnen Tag auf die Projekte verteilen.
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Wie verteilen sich meine Stunden im September auf die Projekte?
+
+    Sie erhalten die gebuchte Summe im Vergleich zu den Sollstunden und für jedes Projekt seine Stunden, Tage und seinen Anteil. Nach einer einzelnen Woche oder einem einzelnen Tag fragen Sie genauso.
+
+    > Zeig mir das ganze Raster.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `mp_stats {year: 2026, month: 9}` liefert `totalHours`, `targetHours`, pro Projekt eine Zeile mit `hours`, `days` und `share` (in Prozent) sowie eine Aufschlüsselung `perDay`. Mit `from` / `to` erhalten Sie einen Zeitraum oder einen einzelnen Tag.
+
+    `mp_month {year: 2026, month: 9}` liefert die Projekte (Spalten) und für jeden Tag die Stunden pro Projekt. `mp_months {}` listet die Monate mit Status und Summen auf.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp stats 2026-09                              # ganzer Monat
+    xflow-timesheet mp stats 2026-09 --from 2026-09-08 --to 2026-09-12
+    xflow-timesheet mp stats 2026-09 --from 2026-09-10 --to 2026-09-10   # ein Tag
+    xflow-timesheet mp month 2026-09                              # das vollständige Raster
+    xflow-timesheet mp months                                     # Monate mit Status / Summen
+    ```
+    ```
+    2026-09-08 .. 2026-09-12: 40h booked of 40h target
+    project                                    hours  days  share
+    Administration (0077)                      30     5     75%
+    AI Incubator - NovaLabs (900140) · 0081   10     5     25%
+    ```
+  </TabItem>
+</Tabs>
+
+Der Anteil wird über die im Zeitraum gebuchten Stunden berechnet, nicht über die Sollstunden. Für Standard Timesheet beantwortet [Prüfen, ob ein Monat einen Jobcode enthält](/sap-fiori-timesheet-mcp/de/how-to/check-jobcodes/) dieselbe Frage.

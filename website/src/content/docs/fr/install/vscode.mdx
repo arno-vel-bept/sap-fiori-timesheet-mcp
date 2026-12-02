@@ -1,0 +1,77 @@
+---
+title: Configurer dans VS Code
+description: Ajoutez le serveur MCP SAP Fiori Timesheet à VS Code et utilisez-le depuis le mode agent de GitHub Copilot.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../../components/ClientHeader.astro";
+
+<ClientHeader client="vscode" time="Environ 3 minutes" needs="Node.js 20 ou version ultérieure, GitHub Copilot" />
+
+## 1. Ajouter le serveur
+
+<Steps>
+
+1. Ouvrez la palette de commandes et lancez **MCP: Open User Configuration**. Cela ouvre votre fichier `mcp.json` utilisateur : le serveur est ainsi disponible dans tous vos espaces de travail.
+
+2. Ajoutez l'entrée `xflow-timesheet`. VS Code utilise un objet `servers` avec un champ `type` :
+
+   ```json title="mcp.json"
+   {
+     "servers": {
+       "xflow-timesheet": {
+         "type": "stdio",
+         "command": "npx",
+         "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+       }
+     }
+   }
+   ```
+
+   Si le fichier contient déjà un objet `servers`, ajoutez l'entrée à l'intérieur.
+
+</Steps>
+
+`npx` récupère la dernière version publiée chaque fois que VS Code démarre le serveur : rien à installer ni à mettre à jour à la main.
+
+<details>
+<summary>Autres façons de l'ajouter</summary>
+
+Le fichier se trouve dans `~/Library/Application Support/Code/User/mcp.json` sous macOS, dans `%APPDATA%\Code\User\mcp.json` sous Windows et dans `~/.config/Code/User/mcp.json` sous Linux.
+
+Depuis un terminal, avec la commande `code` dans votre PATH :
+
+```bash
+code --add-mcp '{"name":"xflow-timesheet","command":"npx","args":["-y","sap-fiori-timesheet-mcp@latest"]}'
+```
+
+Avec la [CLI installée](/sap-fiori-timesheet-mcp/fr/install/cli/), `xflow-timesheet install-mcp --client vscode --npx` écrit le fichier pour vous.
+
+</details>
+
+## 2. Vérifier qu'il est bien là
+
+<Steps>
+
+1. Ouvrez la vue Copilot Chat et passez en mode **Agent**.
+2. Cliquez sur l'icône des outils. `xflow-timesheet` et ses outils doivent apparaître. Si VS Code vous demande s'il faut démarrer le serveur ou lui faire confiance, confirmez.
+
+</Steps>
+
+## 3. Se connecter
+
+Dans le chat, demandez :
+
+> Connecte-moi à mes *times*.
+
+Une fenêtre de navigateur s'ouvre sur la page de connexion de votre entreprise. Saisissez-y votre mot de passe et validez la demande de double authentification. La fenêtre se ferme d'elle-même une fois SAP chargé. Ensuite, la session est renouvelée sans que vous ayez à intervenir.
+
+<Aside type="note" title="La première connexion est plus lente">
+La première fois, l'outil télécharge un petit navigateur (environ 150 Mo) qui lui sert à vous connecter. Si l'appel expire, patientez une minute et redemandez.
+</Aside>
+
+## Et ensuite
+
+- [Vos premiers times](/sap-fiori-timesheet-mcp/fr/start/first-timesheet-claude-desktop/#3-regarder-quels-jours-manquent) : vous êtes déjà connecté, reprenez donc le tutoriel à l'étape 3 et imputez votre première journée. Les prompts fonctionnent de la même façon dans VS Code.
+- [Voir ce qui manque](/sap-fiori-timesheet-mcp/fr/how-to/see-missing-days/) et les autres tâches courantes.
+- Vous utilisez un autre système SAP que celui de BearingPoint ? Ajoutez `"env": { "XFLOW_LAUNCHPAD_URL": "…" }` à l'entrée. Voir [Autre système SAP](/sap-fiori-timesheet-mcp/fr/install/other-sap-systems/).

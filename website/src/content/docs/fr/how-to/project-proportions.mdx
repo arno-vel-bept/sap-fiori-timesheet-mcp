@@ -1,0 +1,44 @@
+---
+title: Voir quels projets contient une journée ou une période
+description: Heures, jours et part de chaque projet pour une journée, une plage de dates ou tout un mois de Multiproject Timesheet.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Dans Multiproject Timesheet, voyez comment vos heures se répartissent entre les projets sur un mois, une semaine ou une seule journée.
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Comment mes heures se répartissent-elles entre les projets en septembre ?
+
+    Vous obtenez le total imputé par rapport aux heures théoriques et, pour chaque projet, ses heures, ses jours et sa part. Posez la même question pour une semaine ou une journée précise.
+
+    > Montre-moi toute la grille.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `mp_stats {year: 2026, month: 9}` renvoie `totalHours`, `targetHours`, une ligne par projet avec `hours`, `days` et `share` (en pourcentage), ainsi qu'un détail `perDay`. Ajoutez `from` / `to` pour une plage ou une seule journée.
+
+    `mp_month {year: 2026, month: 9}` renvoie les projets (colonnes) et les heures de chaque jour par projet. `mp_months {}` liste les mois avec leur statut et leurs totaux.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp stats 2026-09                              # tout le mois
+    xflow-timesheet mp stats 2026-09 --from 2026-09-08 --to 2026-09-12
+    xflow-timesheet mp stats 2026-09 --from 2026-09-10 --to 2026-09-10   # une journée
+    xflow-timesheet mp month 2026-09                              # la grille complète
+    xflow-timesheet mp months                                     # les mois avec statut / totaux
+    ```
+    ```
+    2026-09-08 .. 2026-09-12: 40h booked of 40h target
+    project                                    hours  days  share
+    Administration (0077)                      30     5     75%
+    AI Incubator - NovaLabs (900140) · 0081   10     5     25%
+    ```
+  </TabItem>
+</Tabs>
+
+La part est calculée sur les heures imputées dans la période, et non sur les heures théoriques. Dans Standard Timesheet, c'est [Vérifier si un mois contient un jobcode](/sap-fiori-timesheet-mcp/fr/how-to/check-jobcodes/) qui répond à la même question.

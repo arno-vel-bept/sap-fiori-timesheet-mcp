@@ -1,0 +1,97 @@
+---
+title: Répartir les journées entre plusieurs projets
+description: Dans Multiproject Timesheet, déclarez des heures par jour et par projet, ou plusieurs projets par jour sur une période, en un seul enregistrement.
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+
+Multiproject Timesheet présente un mois sous forme de grille : une colonne par *projet* (un ordre ou une commande client, plus un type de présence), une ligne par jour. Les commandes `mp` écrivent dans cette grille. Les mois s'écrivent `YYYY-MM` en CLI et sous forme de nombres `year` / `month` pour les outils MCP.
+
+## Un projet, des jours choisis
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Mets 4 heures le 3 et 8 heures le 4 sur l'ordre NovaLabs.
+
+    La colonne du projet est créée si elle n'existe pas encore, les cellules existantes sont mises à jour, et 0 heure vide la journée.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `mp_allocate {year: 2026, month: 9, project: {order: "900140", attendanceType: "0081"}, days: [{date: "2026-09-03", hours: 4}, {date: "2026-09-04", hours: 8}]}`. Le mois mis à jour est renvoyé.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp allocate 2026-09 --order 900140 --attendance-type 0081 --day 2026-09-03=4 --day 2026-09-04=8 --text "dev"
+    # chaque jour ouvré d'une plage, avec les mêmes heures chaque jour
+    xflow-timesheet mp allocate 2026-09 --attendance-type 0077 --range 2026-09-08..2026-09-12 --hours 2
+    ```
+  </TabItem>
+</Tabs>
+
+## Plusieurs projets par jour, sur une période, en un seul enregistrement
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Du 8 au 12, chaque jour ouvré, mets 2 heures sur NovaLabs et 6 heures en administration. Montre-moi d'abord un aperçu.
+
+    L'assistant affiche la répartition jour par jour. Confirmez, et tout est écrit en un seul enregistrement.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `mp_allocate_many {year: 2026, month: 9, slots: [{project: {order: "900140", attendanceType: "0081"}, range: {from: "2026-09-08", to: "2026-09-12"}, hours: 2}, {project: {attendanceType: "0077"}, range: {from: "2026-09-08", to: "2026-09-12"}, hours: 6}], dryRun: true}`
+
+    Une ligne de répartition peut aussi porter des `days: [{date, hours}]` explicites, à la place d'une `range` ou en plus. Sans `dryRun`, tout est écrit en un seul enregistrement.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp plan 2026-09 --range 2026-09-08..2026-09-12 \
+      --slot order=900140,attendance=0081:2 \
+      --slot attendance=0077:6 \
+      --dry-run            # à retirer pour enregistrer
+    # ligne de répartition facturable : salesOrder=<order>/<item>
+    xflow-timesheet mp plan 2026-09 --range 2026-09-15..2026-09-19 --slot salesOrder=3141993/000401,attendance=0800:8
+    ```
+    La simulation affiche un tableau jour par jour :
+    ```
+    date        target  order 900140 · type 0081  type 0077  total
+    2026-09-08  8       2                          6          8
+    2026-09-09  8       2                          6          8
+    …
+    ```
+  </TabItem>
+</Tabs>
+
+Syntaxe d'une ligne de répartition en CLI : `key=value[,key=value]:hours`, avec les clés `attendance` (ou `att`), `order` et `salesOrder[/item]`.
+
+## Retirer les heures d'un projet
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Enlève les heures d'administration du 8 et du 9.
+
+    Sans dates, les heures du projet sont effacées pour tout le mois.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `mp_clear {year: 2026, month: 9, project: {attendanceType: "0077"}, dates: ["2026-09-08", "2026-09-09"]}` vide ces jours-là ; sans `dates`, tout le mois.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp clear 2026-09 --attendance-type 0077 --dates 2026-09-08,2026-09-09
+    xflow-timesheet mp clear 2026-09 --order 900140 --attendance-type 0081      # tout le mois
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note">
+Comme dans l'application, chaque écriture pose un verrou pendant l'enregistrement, puis le libère. Si quelqu'un (ou une autre instance de l'outil) détient le verrou, l'écriture est refusée ; réessayez plus tard.
+</Aside>

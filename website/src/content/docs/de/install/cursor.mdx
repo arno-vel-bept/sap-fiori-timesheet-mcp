@@ -1,0 +1,63 @@
+---
+title: In Cursor einrichten
+description: Fügen Sie den Timesheet-MCP-Server zu Cursor hinzu und melden Sie sich an.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../../components/ClientHeader.astro";
+
+<ClientHeader client="cursor" time="Etwa 2 Minuten" needs="Node.js 20 oder neuer" />
+
+## 1. Server hinzufügen
+
+<Steps>
+
+1. Öffnen (oder erstellen) Sie `~/.cursor/mcp.json` und fügen Sie den Eintrag `xflow-timesheet` hinzu:
+
+   ```json title="~/.cursor/mcp.json"
+   {
+     "mcpServers": {
+       "xflow-timesheet": {
+      "command": "npx",
+      "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+    }
+     }
+   }
+   ```
+
+   Wenn die Datei bereits ein `mcpServers`-Objekt enthält, fügen Sie den Eintrag darin ein.
+
+2. Öffnen Sie die **Cursor Settings**, gehen Sie zum MCP-Bereich und vergewissern Sie sich, dass `xflow-timesheet` eingeschaltet ist. Darunter werden seine Tools aufgeführt.
+
+</Steps>
+
+`npx` lädt bei jedem Start des Servers durch Cursor die neueste veröffentlichte Version. Sie müssen also nichts von Hand installieren oder aktualisieren.
+
+<details>
+<summary>Die CLI die Datei schreiben lassen</summary>
+
+Wenn Sie [die CLI installiert haben](/sap-fiori-timesheet-mcp/de/install/cli/), fügt dieser Befehl den Eintrag hinzu und legt eine `.bak`-Kopie der Datei an:
+
+```bash
+xflow-timesheet install-mcp --client cursor --npx
+```
+
+</details>
+
+## 2. Anmelden
+
+Schreiben Sie im Chat von Cursor (Agent-Modus):
+
+> Melde mich bei meinem Timesheet an.
+
+Ein Browserfenster öffnet sich mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihr Passwort ein und bestätigen Sie den zweiten Faktor. Sobald SAP geladen ist, schließt sich das Fenster von selbst. Danach wird die Sitzung im Hintergrund automatisch verlängert.
+
+<Aside type="note" title="Die erste Anmeldung dauert länger">
+Beim ersten Mal lädt das Tool einen kleinen Browser herunter (etwa 150 MB), mit dem es Sie anmeldet. Falls der Aufruf in ein Timeout läuft, warten Sie eine Minute und fragen Sie erneut.
+</Aside>
+
+## Wie geht es weiter?
+
+- [Ihr erstes Timesheet](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/#3-nachsehen-welche-tage-fehlen): Sie sind bereits angemeldet, steigen Sie also bei Schritt 3 in die Anleitung ein und buchen Sie Ihren ersten Tag. Die Prompts funktionieren in Cursor genauso.
+- [Sehen, was fehlt](/sap-fiori-timesheet-mcp/de/how-to/see-missing-days/) und die anderen alltäglichen Aufgaben.
+- Sie nutzen ein anderes SAP-System als das von BearingPoint? Ergänzen Sie den Eintrag um `"env": { "XFLOW_LAUNCHPAD_URL": "…" }`. Siehe [Anderes SAP-System](/sap-fiori-timesheet-mcp/de/install/other-sap-systems/).

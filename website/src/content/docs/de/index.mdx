@@ -1,0 +1,94 @@
+---
+title: SAP Fiori Timesheet
+description: Füllen Sie Ihr SAP-Fiori-Timesheet aus und prüfen Sie es – im Gespräch mit Ihrem KI-Assistenten oder im Terminal, mit Ihrem eigenen Single Sign-On.
+template: splash
+hero:
+  title: Ihr SAP-Timesheet ausfüllen – einfach durch Fragen
+  tagline: Fragen Sie Claude, Cursor, VS Code oder OpenCode, welche Tage noch leer sind, und lassen Sie den Assistenten die Buchung übernehmen. Das Tool läuft auf Ihrem eigenen Rechner, meldet sich über die normale Anmeldeseite Ihres Unternehmens an und sieht Ihr Passwort nie.
+  image:
+    html: |
+      <div class="chat-mock" role="img" aria-label="Beispielgespräch: Der Assistent findet drei offene Tage und füllt sie nach einem Probelauf">
+        <div class="chat-mock__bar"><span></span><span></span><span></span></div>
+        <div class="msg user">An welchen Tagen fehlen diesen Monat noch Stunden?</div>
+        <div class="msg bot"><span class="tool">std_open_days</span>Drei Tage sind noch offen: Mo., 15.; Di., 16. (noch 4 h) und Mi., 17. Das sind 20 Stunden.</div>
+        <div class="msg user">Füll sie mit Administration. Zeig mir vorher, was du buchst.</div>
+        <div class="msg bot"><span class="tool">std_fill_open · Probelauf</span>Ich würde 8 h + 4 h + 8 h auf Administration (0077) buchen. Noch ist nichts gespeichert. Soll ich buchen?</div>
+        <div class="msg user">Ja, los.</div>
+        <div class="msg bot ok">✓ Gebucht. Der September ist vollständig.</div>
+      </div>
+  actions:
+    - text: Loslegen
+      link: /sap-fiori-timesheet-mcp/de/#wählen-sie-ihren-assistenten
+      icon: right-arrow
+    - text: Auf GitHub ansehen
+      link: https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp
+      icon: github
+      variant: minimal
+---
+
+import { Icon } from "@astrojs/starlight/components";
+import ClientGrid from "../../../components/ClientGrid.astro";
+
+## Wählen Sie Ihren Assistenten
+
+<p class="section-lead">Die Einrichtung dauert nur ein paar Minuten. Nehmen Sie das Tool, das Sie ohnehin schon nutzen. Jede Variante bietet Ihnen dieselben Funktionen.</p>
+
+<ClientGrid />
+
+## So funktioniert es
+
+<ol class="steps-row">
+  <li>
+    <strong>Zum Assistenten hinzufügen</strong>
+    <p>Eine Datei für Claude Desktop, ein Befehl oder ein Konfigurationsschnipsel für die anderen.</p>
+  </li>
+  <li>
+    <strong>Einmal anmelden</strong>
+    <p>Ein Browserfenster öffnet sich mit der Anmeldeseite Ihres Unternehmens. Dort geben Sie Ihr Passwort ein und bestätigen den zweiten Faktor.</p>
+  </li>
+  <li>
+    <strong>Fragen</strong>
+    <p>Fragen Sie ganz normal. Der Assistent liest Ihr Timesheet, zeigt Ihnen eine Vorschau und bucht erst, wenn Sie es sagen.</p>
+  </li>
+</ol>
+
+## Was Sie fragen können
+
+<p class="section-lead">Ein paar alltägliche Anfragen. Klicken Sie auf eine, um zu sehen, wie sie funktioniert und was Sie anpassen können.</p>
+
+<ul class="prompt-grid">
+  <li><a href="/sap-fiori-timesheet-mcp/de/how-to/see-missing-days/"><span class="where">Sehen, was fehlt</span><span class="q">Welche Tage in meinem Timesheet sind diesen Monat noch leer?</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/de/how-to/book-days/"><span class="where">Tage buchen</span><span class="q">Trag am 15. einen ganzen Urlaubstag ein.</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/de/how-to/fill-open-period/"><span class="where">Den Monat abschließen</span><span class="q">Füll alles, was noch offen ist, mit Administration.</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/de/how-to/apply-staffing/"><span class="where">Staffing-Plan</span><span class="q">Buch meinen Staffing-Plan für diesen Monat.</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/de/how-to/check-jobcodes/"><span class="where">Jobcodes prüfen</span><span class="q">Habe ich im August etwas auf Auftrag 900140 gebucht?</span></a></li>
+  <li><a href="/sap-fiori-timesheet-mcp/de/how-to/balance-proportions/"><span class="where">Mehrere Projekte</span><span class="q">Teil die ersten zwei Wochen 60/40 zwischen NovaLabs und Administration auf.</span></a></li>
+</ul>
+
+## Sicher von Grund auf
+
+<div class="trust-row">
+  <div>
+    <Icon name="padlock" size="1.5rem" />
+    <strong>Ihr Passwort bleibt bei Ihnen</strong>
+    <p>Sie melden sich auf der echten Anmeldeseite Ihres Unternehmens an. Das Tool speichert nur die daraus entstehende SAP-Sitzung – auf Ihrem Rechner.</p>
+  </div>
+  <div>
+    <Icon name="approve-check-circle" size="1.5rem" />
+    <strong>Vorschau, bevor etwas geschrieben wird</strong>
+    <p>Für Massenbuchungen gibt es einen Probelauf. Fordern Sie ihn zuerst an, prüfen Sie den Plan und bestätigen Sie dann.</p>
+  </div>
+  <div>
+    <Icon name="laptop" size="1.5rem" />
+    <strong>Läuft lokal</strong>
+    <p>Das Tool kommuniziert nur mit Ihrem SAP-System und der Anmeldeseite Ihres Unternehmens. Kein Cloud-Dienst, keine Telemetrie.</p>
+  </div>
+</div>
+
+<div class="closing-note">
+
+**Neu hier?** [Buchen Sie Ihren ersten Tag in etwa 15 Minuten →](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/)
+
+Sie nutzen nicht das Portal von BearingPoint? Das Tool funktioniert mit [jedem SAP-Fiori-System](/sap-fiori-timesheet-mcp/de/install/other-sap-systems/), auf dem dieselben Timesheet-Apps laufen.
+
+</div>

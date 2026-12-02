@@ -1,0 +1,46 @@
+---
+title: Die ganze offene Periode mit einem Code füllen
+description: Ein Kontierungsobjekt auf jeden offenen Tag eines Zeitraums buchen, jeden Tag mit genau seinen fehlenden Stunden.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Die „Schnellaktion“ fürs Monatsende: ein Code auf alles, was noch offen ist. Jeder Tag erhält seine eigenen fehlenden Stunden. Ein Tag, auf dem schon 4 Stunden gebucht sind, bekommt also 4 weitere, und ein voller Tag bekommt nichts.
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Füll alle offenen Tage dieses Monats mit Administration (0077). Zuerst als Probelauf.
+
+    Der Assistent listet die Tage und Stunden auf, die er buchen würde. Nach Ihrer Bestätigung bucht er sie.
+
+    Weitere Varianten:
+
+    > Füll den Rest des Monats mit dem NovaLabs-Auftrag, Kurztext „NovaLabs“.
+
+    > Füg ab dem 15. pro Tag höchstens 2 Stunden mit meinem Favoriten „Admin Day“ hinzu.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `std_fill_open {item: {attendanceType: "0077"}, dryRun: true}`, danach derselbe Aufruf ohne `dryRun`.
+
+    Ein Jobcode: `std_fill_open {item: {order: "900140", attendanceType: "0081"}, shortText: "NovaLabs"}`
+
+    Ein Favorit, begrenzt auf 2 Stunden pro Tag, in einem Teilzeitraum: `std_fill_open {from: "2026-09-15", to: "2026-09-30", favorite: "Admin Day", maxHours: 2}`
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    # Vorschau, dann alles, was diesen Monat noch offen ist, mit Administration (0077) füllen
+    xflow-timesheet std fill-open --attendance-type 0077 --dry-run
+    xflow-timesheet std fill-open --attendance-type 0077
+    # ein Jobcode
+    xflow-timesheet std fill-open --order 900140 --attendance-type 0081 --short-text "NovaLabs"
+    # höchstens 2 h pro Tag, über einen Favoriten, in einem Teilzeitraum
+    xflow-timesheet std fill-open --from 2026-09-15 --to 2026-09-30 --favorite "Admin Day" --max-hours 2
+    ```
+  </TabItem>
+</Tabs>
+
+Ohne Angabe umfasst der Zeitraum den aktuellen Monat. Bei einem abrechenbaren Kundenauftrag mit genau einer Position wird die Position automatisch ergänzt; bei mehreren Positionen müssen Sie eine angeben. Wie Kontierungsobjekte geschrieben werden, steht unter [Jobcodes und Codes](/sap-fiori-timesheet-mcp/de/reference/jobcodes/).

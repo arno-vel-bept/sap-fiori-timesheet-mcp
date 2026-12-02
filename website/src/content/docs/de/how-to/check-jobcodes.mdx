@@ -1,0 +1,45 @@
+---
+title: Prüfen, ob ein Monat einen Jobcode enthält
+description: Herausfinden, welche Jobcodes ein Zeitraum enthält, wie viele Tage und Stunden auf jedem liegen und ob bestimmte Codes vorkommen.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Praktisch, bevor Sie einen Bericht oder eine Rechnung verschicken: Welche Jobcodes haben Sie gebucht, wie viel auf jedem, und ist ein bestimmter Code überhaupt dabei?
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Welche Jobcodes habe ich diesen Monat gebucht, und wie viel auf jedem?
+
+    Sie erhalten pro Jobcode eine Zeile mit der Anzahl der Tage, den Stunden, den Daten und seinem Anteil an den gebuchten Stunden.
+
+    > Habe ich im August etwas auf Auftrag 900140 oder Urlaub (0010) gebucht?
+
+    Ist keiner der Codes vorhanden, sagt Ihnen der Assistent das.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `std_jobcodes {from?, to?}` liefert pro Kontierungsobjekt eine Zeile mit der Anzahl der Tage, den Stunden, den Daten und dem Anteil an den im Zeitraum gebuchten Stunden.
+
+    `std_jobcodes {from: "2026-08-01", to: "2026-08-31", codes: ["900140", "0010"]}`. Ein leeres Ergebnis bedeutet, dass keiner der Codes vorhanden ist.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std jobcodes                       # alles, was diesen Monat gebucht ist, mit Anzahl
+    xflow-timesheet std jobcodes 0010 900140           # nur diese Codes (leer = nicht vorhanden)
+    xflow-timesheet std jobcodes 3141993 --from 2026-08-01 --to 2026-08-31
+    ```
+    ```
+    jobcode                                                 days  hours  share   dates
+    AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)  5    40     23.81%  2026-08-03,2026-08-04,…
+    Holiday (full day) (0010)                               16   128    76.19%  2026-08-10,…
+    ```
+  </TabItem>
+</Tabs>
+
+Ein Code passt auf einen nicht abrechenbaren Auftrag, einen abrechenbaren Kundenauftrag, eine Kundenauftragsposition oder eine Anwesenheitsart. Führende Nullen spielen keine Rolle (`900140` passt auf das gespeicherte `000000900140`).
+
+Für Multiproject Timesheet beantwortet `mp stats` / `mp_stats` die entsprechende Frage; siehe [Anteil je Projekt ansehen](/sap-fiori-timesheet-mcp/de/how-to/project-proportions/).

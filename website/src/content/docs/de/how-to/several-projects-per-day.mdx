@@ -1,0 +1,97 @@
+---
+title: Tage auf mehrere Projekte aufteilen
+description: In Multiproject Timesheet Stunden pro Tag und Projekt erfassen oder mehrere Projekte pro Tag über einen Zeitraum in einem einzigen Speichervorgang.
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+
+Die App Multiproject Timesheet zeigt einen Monat als Raster: eine Spalte pro *Projekt* (ein Auftrag oder Kundenauftrag plus eine Anwesenheitsart), eine Zeile pro Tag. Die `mp`-Befehle schreiben in dieses Raster. Monate werden in der CLI als `YYYY-MM` angegeben und bei den MCP-Tools als Zahlen `year` / `month`.
+
+## Ein Projekt, ausgewählte Tage
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Buch am 3. vier und am 4. acht Stunden auf den NovaLabs-Auftrag.
+
+    Die Spalte des Projekts wird angelegt, falls es sie noch nicht gibt, vorhandene Zellen werden aktualisiert, und 0 Stunden leeren einen Tag.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `mp_allocate {year: 2026, month: 9, project: {order: "900140", attendanceType: "0081"}, days: [{date: "2026-09-03", hours: 4}, {date: "2026-09-04", hours: 8}]}`. Zurückgegeben wird der aktualisierte Monat.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp allocate 2026-09 --order 900140 --attendance-type 0081 --day 2026-09-03=4 --day 2026-09-04=8 --text "dev"
+    # jeder Arbeitstag eines Zeitraums, jeden Tag dieselben Stunden
+    xflow-timesheet mp allocate 2026-09 --attendance-type 0077 --range 2026-09-08..2026-09-12 --hours 2
+    ```
+  </TabItem>
+</Tabs>
+
+## Mehrere Projekte pro Tag, über einen Zeitraum, in einem Speichervorgang
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Vom 8. bis 12. an jedem Arbeitstag 2 Stunden auf NovaLabs und 6 Stunden auf Administration. Zeig mir zuerst eine Vorschau.
+
+    Der Assistent zeigt die Aufteilung pro Tag. Nach Ihrer Bestätigung wird alles in einem einzigen Speichervorgang geschrieben.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `mp_allocate_many {year: 2026, month: 9, slots: [{project: {order: "900140", attendanceType: "0081"}, range: {from: "2026-09-08", to: "2026-09-12"}, hours: 2}, {project: {attendanceType: "0077"}, range: {from: "2026-09-08", to: "2026-09-12"}, hours: 6}], dryRun: true}`
+
+    Ein Slot kann statt oder zusätzlich zu einem `range` auch explizite `days: [{date, hours}]` enthalten. Ohne `dryRun` wird alles in einem einzigen Speichervorgang geschrieben.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp plan 2026-09 --range 2026-09-08..2026-09-12 \
+      --slot order=900140,attendance=0081:2 \
+      --slot attendance=0077:6 \
+      --dry-run            # weglassen, um zu speichern
+    # abrechenbarer Slot: salesOrder=<order>/<item>
+    xflow-timesheet mp plan 2026-09 --range 2026-09-15..2026-09-19 --slot salesOrder=3141993/000401,attendance=0800:8
+    ```
+    Der Probelauf gibt eine Tabelle pro Tag aus:
+    ```
+    date        target  order 900140 · type 0081  type 0077  total
+    2026-09-08  8       2                          6          8
+    2026-09-09  8       2                          6          8
+    …
+    ```
+  </TabItem>
+</Tabs>
+
+Slot-Syntax in der CLI: `key=value[,key=value]:hours`, mit den Schlüsseln `attendance` (oder `att`), `order` und `salesOrder[/item]`.
+
+## Die Stunden eines Projekts entfernen
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Lösch die Administrationsstunden am 8. und 9.
+
+    Ohne Datumsangabe werden die Stunden des Projekts für den ganzen Monat geleert.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `mp_clear {year: 2026, month: 9, project: {attendanceType: "0077"}, dates: ["2026-09-08", "2026-09-09"]}` leert diese Tage; ohne `dates` den ganzen Monat.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet mp clear 2026-09 --attendance-type 0077 --dates 2026-09-08,2026-09-09
+    xflow-timesheet mp clear 2026-09 --order 900140 --attendance-type 0081      # ganzer Monat
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note">
+Wie die App sperrt jeder Schreibvorgang das Timesheet für die Dauer des Speicherns und hebt die Sperre danach wieder auf. Hält jemand anderes (oder eine andere Instanz des Tools) die Sperre, wird der Schreibvorgang abgelehnt. Versuchen Sie es dann später erneut.
+</Aside>

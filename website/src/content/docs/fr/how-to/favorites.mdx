@@ -1,0 +1,45 @@
+---
+title: Utiliser les favoris
+description: Regroupez un jobcode et des heures par défaut sous un nom, puis imputez vos heures à partir de ce favori.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Un favori est exactement ce que l'application Standard Timesheet appelle ainsi : un élément d'imputation (type de présence et/ou ordre) avec des heures par défaut, enregistré sous un nom dans SAP. Les favoris sont rattachés à votre utilisateur SAP : ceux que vous créez ici apparaissent donc aussi dans l'application, et inversement.
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Quels favoris est-ce que j'ai ?
+
+    > Crée un favori « Admin day » : 8 heures d'administration.
+
+    > Impute jeudi avec mon favori « Holiday ».
+
+    Toute demande d'imputation peut citer un favori au lieu d'un jobcode. Ses heures par défaut s'appliquent, sauf si vous précisez autre chose.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_favorites {}` liste le nom, l'identifiant, les heures par défaut et l'élément d'imputation. `mp_favorites {}` affiche la liste telle que la voit l'application Multiproject Timesheet.
+
+    `std_favorite_add {name: "Admin day", item: {attendanceType: "0077"}, hours: 8}`. Pour en supprimer un : `std_favorite_remove {id}`.
+
+    Tous les outils d'imputation acceptent `favorite: "Holiday"` (le nom, sans tenir compte de la casse, ou l'identifiant) à la place de `item` ; les heures du favori s'appliquent, sauf si vous passez `hours`.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std favorites
+    xflow-timesheet mp favorites
+    xflow-timesheet std favorite add "Admin day" --attendance-type 0077 --hours 8
+    xflow-timesheet std favorite remove <id>
+    # saisir depuis un favori (son élément d'imputation et ses heures par défaut)
+    xflow-timesheet std set 2026-09-18 --favorite Holiday
+    xflow-timesheet std fill 2026-09-08..2026-09-12 --favorite Holiday
+    xflow-timesheet std fill-open --favorite "Admin day" --max-hours 2
+    ```
+  </TabItem>
+</Tabs>
+
+Quand un favori pointe vers une commande client facturable qui n'a qu'un seul poste, ce poste est renseigné automatiquement à la création ; s'il y en a plusieurs, l'outil les liste et vous demande de choisir.

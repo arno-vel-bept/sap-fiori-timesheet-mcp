@@ -1,0 +1,52 @@
+---
+title: Présentation
+description: Ce que fait sap-fiori-timesheet-mcp, à qui il s'adresse, et les deux façons de l'utiliser.
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+import ClientGrid from "../../../../components/ClientGrid.astro";
+
+**SAP Fiori Timesheet** est un petit programme qui tourne sur votre ordinateur et remplit vos *times* SAP à votre place. Vous dites à votre assistant IA, en langage courant, sur quoi vous avez travaillé, et c'est lui qui lit et saisit les entrées. Vous pouvez aussi lancer vous-même les mêmes commandes depuis un terminal.
+
+Il a été conçu pour le portail SAP de BearingPoint (« xflow ») et fonctionne avec tout système SAP Fiori qui utilise les deux mêmes applications de saisie des temps :
+
+- **Standard Timesheet** : une entrée par jour et par jobcode ;
+- **Multiproject Timesheet** : une grille mensuelle avec une colonne par projet.
+
+## Ce que vous pouvez faire
+
+<CardGrid>
+  <Card title="Savoir où vous en êtes" icon="magnifier">
+    Quels jours ouvrés sont remplis, lesquels manquent encore d'heures, et combien d'heures restent à saisir sur le mois.
+  </Card>
+  <Card title="Imputer des jours d'un coup" icon="pencil">
+    Imputez une journée ou une plage de jours sur un jobcode ou un type d'absence, complétez le reste du mois avec un seul code, ou imputez votre plan de staffing.
+  </Card>
+  <Card title="Répartir le temps entre projets" icon="list-format">
+    Imputez plusieurs projets par jour, voyez la part de chacun, ou rééquilibrez deux semaines selon une répartition 60/40.
+  </Card>
+  <Card title="Un aperçu d'abord" icon="approve-check-circle">
+    Les écritures en masse peuvent d'abord être simulées, pour voir exactement ce qui changerait. Rien n'est envoyé à SAP tant que vous n'avez pas confirmé.
+  </Card>
+</CardGrid>
+
+## Ce qu'il fait en votre nom, et ce qu'il ne fait jamais
+
+- Il vous connecte via l'authentification unique habituelle de votre entreprise, dans une fenêtre de navigateur où c'est **vous** qui saisissez votre mot de passe et répondez à la demande de double authentification. L'outil ne voit jamais le mot de passe. Voir [Fonctionnement de la connexion](/sap-fiori-timesheet-mcp/fr/explanation/how-authentication-works/).
+- Il conserve la session SAP obtenue sur votre machine et la renouvelle sans que vous ayez à intervenir, tant que votre fournisseur d'identité se souvient du navigateur.
+- Il ne communique qu'avec votre système SAP et la page de connexion de votre entreprise. Rien n'est envoyé ailleurs.
+- Il n'écrit rien tant qu'une imputation n'a pas été demandée, par vous ou par votre assistant à votre demande.
+
+## Deux façons de l'utiliser
+
+**Avec un assistant IA** (le serveur MCP). Vous demandez par exemple *« Quels jours de mes times sont encore vides ce mois-ci ? »* ou *« Impute mardi et mercredi sur l'ordre NovaLabs. »*, et l'assistant appelle l'outil pour vous.
+
+**Depuis un terminal** (la CLI). Vous tapez `xflow-timesheet std days` ou `xflow-timesheet std set 2026-09-15 -a 0010`. Pratique pour les scripts, et pour les adeptes de la ligne de commande.
+
+Les deux reposent sur le même moteur : tout fonctionne de la même façon d'un côté comme de l'autre.
+
+## Choisir votre installation
+
+<ClientGrid />
+
+Suivez ensuite [Vos premiers times](/sap-fiori-timesheet-mcp/fr/start/first-timesheet-claude-desktop/) pour imputer votre première journée.

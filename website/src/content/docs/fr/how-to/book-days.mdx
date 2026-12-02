@@ -1,0 +1,141 @@
+---
+title: Saisir, modifier et supprimer des journées
+description: Imputez un ou plusieurs jours sur un jobcode ou un type d'absence, ajoutez des heures à ce qui existe, modifiez une entrée ou supprimez des entrées.
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+
+Deux façons de saisir couvrent presque tous les cas :
+
+- **Définir** une journée : tout ce qui y était imputé est remplacé par l'élément d'imputation que vous indiquez. À utiliser quand une journée doit *être* quelque chose, par exemple un jour de congés ou une journée projet.
+- **Ajouter** à une journée : une nouvelle entrée s'ajoute à ce qui existe déjà. À utiliser pour compléter une journée.
+
+Les deux fonctionnent sur un jour, plusieurs jours ou une plage de dates (les week-ends et les jours fériés sont ignorés). Vous pouvez indiquer un favori au lieu d'un jobcode. Par défaut, les heures sont celles du favori, sinon 8.
+
+## Définir des journées (remplacer l'existant)
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Impute le 15 en congés, journée complète. Fais d'abord une simulation.
+
+    L'assistant montre ce qui serait supprimé et ce qui serait créé ce jour-là. Confirmez, et il enregistre la saisie.
+
+    > Mets du 8 au 12 sur l'ordre NovaLabs, 8 heures par jour, texte court « NovaLabs ».
+
+    > Impute le 16 et le 17 sur la commande client Globex, en facturable.
+
+    > Impute le 18 avec mon favori Holiday.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_set {dates: ["2026-09-15"], item: {attendanceType: "0010"}, hours: 8, dryRun: true}`, puis le même appel sans `dryRun`.
+
+    `std_set {dates: ["2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12"], item: {order: "900140", attendanceType: "0081"}, hours: 8, shortText: "NovaLabs"}`
+
+    `std_set {dates: ["2026-09-16", "2026-09-17"], item: {salesOrder: "3141993", salesOrderItem: "000401", attendanceType: "0800"}}`
+
+    `std_set {dates: ["2026-09-18"], favorite: "Holiday"}`
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    # aperçu : montre ce qui serait supprimé et ce qui serait créé
+    xflow-timesheet std set 2026-09-15 --attendance-type 0010 --hours 8 --dry-run
+    # une journée de congés
+    xflow-timesheet std set 2026-09-15 --attendance-type 0010 --hours 8
+    # les jours ouvrés d'une plage, sur un ordre non facturable
+    xflow-timesheet std set 2026-09-08..2026-09-12 --order 900140 --attendance-type 0081 --hours 8 --short-text "NovaLabs"
+    # travail facturable (le poste est renseigné automatiquement si la commande client n'en a qu'un)
+    xflow-timesheet std set 2026-09-16 2026-09-17 --sales-order 3141993 --sales-order-item 000401 --attendance-type 0800
+    # depuis un favori (son élément d'imputation et ses heures par défaut)
+    xflow-timesheet std set 2026-09-18 --favorite Holiday
+    ```
+  </TabItem>
+</Tabs>
+
+## Ajouter des heures à ce qui existe
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Ajoute 2 heures d'administration le 19, garde le reste.
+
+    Vous pouvez aussi ajouter une note en texte long ou saisir depuis un favori.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_fill {dates: ["2026-09-19"], item: {attendanceType: "0077"}, hours: 2}`. `std_fill` accepte aussi `notes` (texte long) et un `favorite`.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std fill 2026-09-19 --attendance-type 0077 --hours 2
+    xflow-timesheet std fill 2026-09-03 2026-09-04 --order 900140 --attendance-type 0081 --hours 8 --short-text "dev" --notes "pairing"
+    xflow-timesheet std fill 2026-09-08..2026-09-12 --favorite Holiday
+    xflow-timesheet std fill 2026-09-06..2026-09-07 --attendance-type 0077 --include-weekends
+    ```
+  </TabItem>
+</Tabs>
+
+<Aside type="note">
+`fill` n'a pas de simulation : il ne fait qu'ajouter, jamais supprimer. Vérifiez d'abord les jours (`std days` / `std_days`) et annulez avec `remove` si besoin. Les commandes qui proposent un aperçu `--dry-run` / `dryRun` sont `set`, `fill-open`, `staffing --apply`, `mp plan` et `mp balance`.
+</Aside>
+
+## Modifier une entrée existante
+
+Il vous faut le compteur de l'entrée, affiché par `std entries` / `std_entries` et par `std days`.
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Passe mon entrée du 19 à 4 heures d'administration.
+
+    Si la journée compte plusieurs entrées, l'assistant les consulte et vous demande de laquelle il s'agit.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    Pour modifier une entrée, il faut son compteur, que `std_entries` et `std_days` affichent. Ensuite : `std_update {counter: "000054851366", date: "2026-09-19", item: {attendanceType: "0077"}, hours: 4}`
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std update 000054851366 2026-09-19 --attendance-type 0077 --hours 4
+    xflow-timesheet std update 000054598801 2026-09-01 --attendance-type 0800 --sales-order 3136787 --sales-order-item 000401 --hours 4
+    ```
+  </TabItem>
+</Tabs>
+
+## Supprimer des entrées
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Montre-moi mes entrées du 1er, puis supprime-les.
+
+    L'assistant liste d'abord les entrées, pour que vous puissiez vérifier que vous supprimez les bonnes. La suppression n'a pas de simulation.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_remove {counters: ["000054598801", "000054598802"]}`. Les entrées doivent se situer entre `from` et `to`, qui couvrent par défaut le mois en cours. Les compteurs viennent de `std_entries` / `std_days`.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std remove 000054598801 000054598802
+    xflow-timesheet std remove 000054851366 --from 2026-08-01 --to 2026-08-31
+    ```
+  </TabItem>
+</Tabs>
+
+## Indicateur de libération
+
+Les entrées sont libérées à l'enregistrement ; `--no-release` / `release: false` omet l'indicateur. Sur les profils à approbation directe (`MA-FACHL` chez BearingPoint), l'entrée est de toute façon approuvée à l'enregistrement : l'indicateur n'y change donc rien de visible. Voir [Notions clés sur les times](/sap-fiori-timesheet-mcp/fr/explanation/timesheet-concepts/#libération-et-approbation).
+
+## Chaque écriture donne un résultat jour par jour
+
+Le résultat liste chaque jour avec `ok`, le compteur de l'entrée créée et, en cas d'échec, le motif donné par SAP. Si un jour a été refusé, la CLI se termine avec le code 4 et l'outil MCP renvoie `isError`, mais les jours qui ont abouti restent imputés. Les périodes clôturées sont refusées d'emblée.

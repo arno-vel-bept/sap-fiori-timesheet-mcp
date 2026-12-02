@@ -1,0 +1,10 @@
+{
+  "client.needs": "Prérequis\u00a0: {{needs}}",
+  "client.badge.easiest": "Le plus simple",
+  "client.blurb.claude-desktop": "Installation en un clic, sans terminal.",
+  "client.blurb.claude-code": "Une seule commande, disponible dans tous vos projets.",
+  "client.blurb.cursor": "À ajouter dans les paramètres MCP de Cursor.",
+  "client.blurb.vscode": "À utiliser depuis le mode agent de GitHub Copilot.",
+  "client.blurb.opencode": "Une seule commande dans votre terminal.",
+  "client.blurb.terminal": "La commande xflow-timesheet, y compris dans vos scripts."
+}

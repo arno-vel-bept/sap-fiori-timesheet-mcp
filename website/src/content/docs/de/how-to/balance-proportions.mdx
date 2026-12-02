@@ -1,0 +1,57 @@
+---
+title: Einen Zeitraum auf Zielanteile umverteilen
+description: Die Arbeitstage eines Zeitraums so neu schreiben, dass die Projekte vorgegebene Anteile erhalten – als ganze Tage oder als Aufteilung jedes einzelnen Tages.
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+
+`mp balance` schreibt die Arbeitstage eines Zeitraums so neu, dass die angegebenen Projekte die gewünschten Anteile an den **Sollstunden** des Zeitraums erhalten. Jeder Tag landet am Ende genau bei seinen Sollstunden; die Stunden aller anderen Projekte an diesen Tagen werden geleert. Die Anteile müssen zusammen 100 ergeben.
+
+Es gibt zwei Modi:
+
+- **whole-days** (Standard): aufeinanderfolgende ganze Tage pro Projekt, zuerst X, dann Y; nur der Tag, an dem ein Kontingent endet, wird aufgeteilt.
+- **every-day**: Jeder einzelne Tag wird nach den Anteilen aufgeteilt (4,8 h / 3,2 h bei 60/40, auf Viertelstunden gerundet, damit die Summen exakt stimmen).
+
+<Aside type="tip">Lassen Sie sich immer zuerst eine Vorschau zeigen. Der Probelauf gibt die Aufteilung jedes Tages und die sich ergebenden Summen aus.</Aside>
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Für die ersten beiden Septemberwochen möchte ich 60 % NovaLabs und 40 % Administration. Zeig mir den Plan.
+
+    Der Assistent zeigt die Aufteilung jedes Tages und die sich ergebenden Summen. Nach Ihrer Bestätigung schreibt er den Zeitraum neu. Sagen Sie *„jeden Tag 60/40 aufteilen“*, wenn jeder einzelne Tag aufgeteilt werden soll statt ganzer Tage.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `mp_balance {year: 2026, month: 9, range: {from: "2026-09-01", to: "2026-09-12"}, slots: [{project: {order: "900140", attendanceType: "0081"}, share: 60}, {project: {attendanceType: "0077"}, share: 40}], dryRun: true}` liefert den Plan pro Tag.
+
+    Mit `mode: "every-day"` wird stattdessen jeder Tag aufgeteilt. Ohne `dryRun` schreibt das Tool und liefert das resultierende `mp_stats` zurück.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    # 10 Arbeitstage × 8 h = 80 h → 48 h + 32 h, ganze Tage
+    xflow-timesheet mp balance 2026-09 --range 2026-09-01..2026-09-12 \
+      --slot order=900140,attendance=0081:60% \
+      --slot attendance=0077:40% --dry-run
+    ```
+    ```
+    Dry run — nothing written. Balance 2026-09-01..2026-09-12 (80h target), mode whole-days:
+
+    date        target  order 900140 · type 0081  type 0077  total
+    2026-09-01  8       8                          0          8
+    …
+    2026-09-09  8       0                          8          8
+    …
+    project                    hours  share
+    order 900140 · type 0081   48     60%
+    type 0077                  32     40%
+    ```
+    ```bash
+    # dieselben Anteile, jeder Tag 60/40 aufgeteilt
+    xflow-timesheet mp balance 2026-09 --range 2026-09-01..2026-09-12 \
+      --slot order=900140,attendance=0081:60% --slot attendance=0077:40% --mode every-day
+    ```
+  </TabItem>
+</Tabs>

@@ -1,0 +1,61 @@
+---
+title: Den Staffing-Plan übernehmen
+description: Den MDS-Staffing-Plan laden, den die Schaltfläche „Retrieve staffing“ der App anzeigt, und ihn auf die offenen Tage buchen.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+In der App Standard Timesheet lädt **Retrieve staffing** Ihren Staffing-Plan als *Planned*-Einträge, die Sie anschließend absenden. Das Tool teilt das in einen Leseschritt und einen Schreibschritt auf.
+
+## Den Plan ansehen
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Zeig mir meinen Staffing-Plan für diesen Monat.
+
+    Sie erhalten jeden geplanten Tag mit seinen Stunden und dem Projekt, auf das er geplant ist.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `std_staffing {from?, to?}` liefert die geplanten Einträge (Datum, Stunden, Kontierungsobjekt).
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std staffing
+    ```
+    ```
+    date        hours  planned
+    2026-09-01  8      AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)
+    …
+    ```
+  </TabItem>
+</Tabs>
+
+## Den Plan buchen
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Buch meinen Staffing-Plan, zuerst als Probelauf.
+
+    Der Assistent zeigt, was angelegt würde und welche Tage übersprungen würden – und warum. Nach Ihrer Bestätigung bucht er ihn. Sie können das auf einzelne Tage beschränken: *„Nur den 3. und den 4.“*
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `std_staffing_apply {from?, to?, dryRun: true}` liefert, was angelegt und was übersprungen würde, jeweils mit Begründung. Derselbe Aufruf ohne `dryRun` bucht ihn dann. Mit `dates: ["2026-09-03", "2026-09-04"]` beschränken Sie ihn auf einzelne Tage.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std staffing --apply --dry-run     # was gebucht / übersprungen würde
+    xflow-timesheet std staffing --apply               # buchen
+    xflow-timesheet std staffing --apply --dates 2026-09-03,2026-09-04
+    ```
+  </TabItem>
+</Tabs>
+
+Einträge werden nur auf offenen Tagen angelegt, an denen noch mindestens die geplanten Stunden fehlen. Ein Tag wird übersprungen (mit Angabe des Grundes), wenn seine Periode abgeschlossen ist, wenn er bereits ausgefüllt ist oder wenn weniger Stunden fehlen, als der Plan vorsieht. Vorhandene Einträge werden nie angetastet.

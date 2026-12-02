@@ -1,0 +1,139 @@
+---
+title: Se connecter, renouveler la session et se déconnecter
+description: Ouvrez une session SAP une fois, laissez-la se renouveler en silence, vérifiez-la, puis déconnectez-vous en conservant ou non votre identité.
+---
+
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+
+## Se connecter pour la première fois
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Connecte-moi à mes *times*.
+
+    Une fenêtre de navigateur s'ouvre sur votre poste, sur la page de connexion de votre entreprise. Saisissez-y votre adresse e-mail et votre mot de passe, puis validez la demande de double authentification. Dès que le launchpad SAP est chargé, la fenêtre se ferme et l'assistant le confirme. Il vous attend jusqu'à quatre minutes.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    L'assistant appelle `sso_login`, qui renvoie `{"state": "done", "method": "interactive"}` en cas de succès.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet sso
+    ```
+    Une fenêtre de navigateur s'ouvre sur la page de connexion de votre entreprise. Connectez-vous dans cette fenêtre. La commande indique comment la session a été obtenue et où elle a été enregistrée. Pour attendre moins ou plus longtemps que les 240 secondes par défaut, utilisez `--timeout <seconds>`.
+  </TabItem>
+</Tabs>
+
+Répondez *Oui* à « Rester connecté ? » (*Stay signed in?*) quand la page vous le demande : votre fournisseur d'identité se souvient alors plus longtemps du navigateur, et la fenêtre réapparaît moins souvent. Quand c'est l'outil qui pilote la page, il répond lui-même à cette question.
+
+La première connexion télécharge aussi le navigateur headless (environ 150 Mo). Dans Claude Desktop, cela peut dépasser le temps accordé à un appel d'outil : redemandez simplement une minute plus tard.
+
+## Laisser la session se renouveler
+
+En temps normal, vous n'avez plus jamais à vous reconnecter. Chaque commande et chaque outil commence par vérifier la session enregistrée auprès de SAP et, si elle a expiré, la renouvelle en silence grâce au profil de navigateur qui se souvient de votre connexion. Ce renouvellement n'affiche rien à l'écran. Ce n'est que lorsque le fournisseur d'identité a oublié le navigateur (en général au bout de quelques semaines, ou après un changement de mot de passe) qu'une commande échoue avec le code de sortie 3 et le message *« The identity provider needs a fresh sign-in »* ; lancez alors `xflow-timesheet sso` ou demandez à l'assistant de vous reconnecter.
+
+Pour renouveler explicitement la session sans jamais ouvrir de fenêtre (pratique dans un script) :
+
+```bash
+xflow-timesheet sso --no-interactive     # code de sortie 3 s'il faut une fenêtre
+```
+
+## Vérifier la session
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Est-ce que je suis connecté ?
+
+    L'assistant vous dit si vous êtes connecté, sous quel utilisateur SAP et, si ce n'est pas le cas, quoi faire.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `session_status` répond avec `loggedIn`, la façon dont la session a été obtenue (`cached`, `silent`, `credentials` ou `interactive`), si votre identité est mémorisée dans le profil de navigateur, et votre utilisateur SAP. Si vous n'êtes pas connecté, il explique pourquoi et quel outil appeler.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet session status    # ce qui est enregistré, quels cookies, si l'identité est mémorisée
+    xflow-timesheet whoami            # demande à SAP qui vous êtes (renouvelle la session si besoin)
+    xflow-timesheet doctor            # Node, session, navigateur, enregistrements MCP
+    ```
+  </TabItem>
+</Tabs>
+
+## Se déconnecter
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Déconnecte-moi.
+
+    La session SAP enregistrée est supprimée, mais votre identité reste mémorisée : la prochaine connexion se fait donc de nouveau en silence.
+
+    > Déconnecte-moi et oublie mon identité.
+
+    Le profil de navigateur est supprimé lui aussi : la prochaine connexion affiche de nouveau la fenêtre, mot de passe et double authentification compris. Faites-le sur un poste partagé ou avant de confier votre ordinateur portable à quelqu'un d'autre.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `logout`, avec `forgetIdentity: true` pour la deuxième variante.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet logout                    # supprime la session SAP, garde l'identité mémorisée
+    xflow-timesheet logout --forget-identity  # supprime aussi le profil de navigateur
+    ```
+  </TabItem>
+</Tabs>
+
+## Utiliser votre Google Chrome installé plutôt que le navigateur fourni
+
+Certains fournisseurs d'identité limitent ou bloquent les Chromium qui trahissent l'automatisation ; on le remarque à un renouvellement silencieux qui se termine toujours par une fenêtre de connexion. Changez alors de canal de navigateur :
+
+```bash
+export XFLOW_BROWSER_CHANNEL=chrome
+```
+
+ou placez la même variable dans le bloc `env` du serveur MCP. Google Chrome doit être installé.
+
+## Lancer plusieurs instances en même temps
+
+Un seul processus à la fois peut ouvrir le profil de navigateur. Si une commande CLI s'exécute pendant qu'un hôte MCP renouvelle une session (ou si deux hôtes MCP démarrent en même temps), le second échoue avec *« The browser profile … is already in use »*. Patientez, ou donnez à chaque instance son propre profil avec `XFLOW_PROFILE_DIR` ; chaque profil demande alors sa propre première connexion.
+
+## Se connecter avec des identifiants (mode de compatibilité)
+
+La commande `login` et l'outil `login_start` remplissent le formulaire de connexion Microsoft en mode headless avec une adresse e-mail et un mot de passe, et vous demandent en direct le code de double authentification. Ils existent pour les exécutions sans surveillance et pour les tenants où la fenêtre interactive n'est pas pratique.
+
+<Aside type="caution">
+Préférez `sso`. En mode identifiants, votre mot de passe transite par l'outil (et, dans une configuration MCP, peut se retrouver en clair dans un fichier JSON). Lisez [Sécurité](/sap-fiori-timesheet-mcp/fr/explanation/security/#mode-identifiants) avant de l'utiliser.
+</Aside>
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    `login_start {email, password}` renvoie l'une des réponses suivantes :
+
+    - `{"state": "done"}` — aucun second facteur n'a été nécessaire ;
+    - `{"state": "otp_required", "prompt": "…"}` — répondez avec `login_submit_otp {code}` ;
+    - `{"state": "number_match", "number": "…"}` — validez ce nombre dans votre application Authenticator, puis appelez `login_wait`.
+
+    `email` et `password` peuvent être omis lorsque `XFLOW_EMAIL` et `XFLOW_PASSWORD` sont définis dans le bloc `env` du serveur (ou dans les paramètres de l'extension Claude Desktop, qui conservent le mot de passe dans le trousseau du système). Le second facteur passe toujours par une demande en direct.
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet login                       # demande l'e-mail, le mot de passe masqué et le code
+    xflow-timesheet login -e you@example.com    # mot de passe et code demandés
+    XFLOW_EMAIL=you@example.com XFLOW_PASSWORD=… xflow-timesheet login
+    xflow-timesheet login --headed              # pour voir le navigateur
+    xflow-timesheet login --debug-dir ./sso-debug   # en cas d'échec, enregistre une capture d'écran + le HTML de la page
+    ```
+  </TabItem>
+</Tabs>
+
+Ce que le pilote sait gérer sur les pages Microsoft : la saisie du code (application d'authentification ou SMS ; un code erroné est redemandé), la correspondance de nombres (notification push Authenticator), le choix de méthode « Verify your identity » (le code d'abord, sinon la notification push), les tenants qui proposent d'abord une connexion sans mot de passe (« Use your password instead »), les formulaires fédérés de type ADFS et « Rester connecté ? ». Une page qu'il ne connaît pas est signalée au bout de trois secondes (*Waiting on unrecognized page "…"*) et, avec `--debug-dir`, enregistrée sur le disque.

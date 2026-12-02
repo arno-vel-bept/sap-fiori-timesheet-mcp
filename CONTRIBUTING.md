@@ -10,7 +10,9 @@ node scripts/check-versions.mjs  # the version files agree (CI runs this first)
 ```
 
 Node 22 and pnpm 10 (the version pinned in `package.json`'s `packageManager`). The
-documentation site lives in [`website/`](website/README.md).
+documentation site lives in [`website/`](website/README.md). It is published in English, French and
+German: a change to an English page goes with the same change to its `fr/` and `de/` twins (see
+[`website/TRANSLATING.md`](website/TRANSLATING.md)).
 
 ## Commit messages
 

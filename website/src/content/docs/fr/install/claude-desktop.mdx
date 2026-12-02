@@ -1,0 +1,78 @@
+---
+title: Configurer dans Claude Desktop
+description: Installation en un clic de l'extension .mcpb dans Claude Desktop, et les paramètres qu'elle demande.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../../components/ClientHeader.astro";
+
+<ClientHeader client="claude-desktop" time="Environ 2 minutes" needs="Claude Desktop uniquement, sans terminal" />
+
+Claude Desktop installe l'outil à partir d'un seul fichier, un bundle d'extension `.mcpb`. Pas de terminal, pas de fichier de configuration à modifier.
+
+## 1. Installer
+
+<Steps>
+
+1. Téléchargez `sap-fiori-timesheet-mcp-<version>.mcpb` depuis la [page des versions sur GitHub](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/releases).
+
+2. Installez-le de l'une de ces façons :
+   - double-cliquez sur le fichier ;
+   - faites-le glisser sur la fenêtre de Claude Desktop ;
+   - dans Claude Desktop, ouvrez **Settings → Extensions → Advanced settings → Install Extension…** et choisissez le fichier.
+
+3. Vérifiez l'écran des autorisations et confirmez.
+
+4. Remplissez le formulaire de paramètres (voir le tableau ci-dessous). Pour le portail BearingPoint, vous pouvez laisser tous les champs tels quels.
+
+5. Quittez puis rouvrez Claude Desktop. Les outils de saisie des temps apparaissent désormais dans les conversations, sous l'icône des outils.
+
+</Steps>
+
+Claude Desktop affiche une mention « unverified » parce que le bundle n'est pas signé. C'est normal ; l'installation fonctionne sans problème.
+
+### Le formulaire de paramètres
+
+| Champ | Obligatoire | Que saisir |
+| --- | --- | --- |
+| **Fiori launchpad URL** | oui | Prérempli avec le portail de BearingPoint. Pour un autre système SAP, collez l'URL de son launchpad Fiori ; l'hôte SAP en est déduit. |
+| **SSO email** | non | Laissez vide. Ne sert qu'à l'outil `login_start`, qui se connecte avec vos identifiants et que presque personne n'utilise. |
+| **SSO password** | non | Laissez vide. Si vous le renseignez, Claude Desktop le conserve dans le trousseau du système et le transmet au serveur sous forme de variable d'environnement ; le serveur ne l'écrit jamais sur le disque. Lisez [Sécurité](/sap-fiori-timesheet-mcp/fr/explanation/security/) avant de vous décider. |
+| **SAP client** | non | Par exemple `006`, uniquement si votre système exige un mandant précis. |
+| **Logon language** | non | Code à deux lettres, `EN` par défaut. |
+
+## 2. Se connecter
+
+Dans une nouvelle conversation, demandez :
+
+> Connecte-moi à mes *times*.
+
+Une fenêtre de navigateur s'ouvre sur la page de connexion de votre entreprise. Saisissez-y votre mot de passe et validez la demande de double authentification. La fenêtre se ferme d'elle-même une fois SAP chargé, et Claude confirme que vous êtes connecté. L'outil ne conserve que la session SAP obtenue ; tous les détails sont dans [Connexion et déconnexion](/sap-fiori-timesheet-mcp/fr/how-to/sign-in/).
+
+<Aside type="caution" title="Première connexion et téléchargement du navigateur">
+La première connexion télécharge Chromium (environ 150 Mo) dans le dossier de cache de Playwright. Cela peut prendre plus longtemps que ce que Claude Desktop accorde à un seul appel d'outil : l'appel échoue alors pour cause de délai dépassé, tandis que le téléchargement se poursuit. Demandez à Claude de vous connecter à nouveau une minute ou deux plus tard ; la seconde tentative utilise le navigateur téléchargé.
+</Aside>
+
+## Et ensuite
+
+- [Vos premiers times](/sap-fiori-timesheet-mcp/fr/start/first-timesheet-claude-desktop/#3-regarder-quels-jours-manquent) : vous êtes déjà connecté, reprenez donc le tutoriel à l'étape 3 et imputez votre première journée.
+- [Voir ce qui manque](/sap-fiori-timesheet-mcp/fr/how-to/see-missing-days/) et les autres tâches courantes.
+
+## Mettre à jour
+
+Installez le nouveau `.mcpb` de la même façon. Votre session et votre connexion mémorisée sont stockées en dehors du bundle (dans `~/.config/xflow-timesheet/`) et sont conservées lors des mises à jour.
+
+## Désinstaller
+
+Supprimez l'extension dans **Settings → Extensions**. Pour supprimer aussi la session stockée et le profil de navigateur qui mémorise votre connexion, demandez d'abord à Claude *« Déconnecte-moi et oublie mon identité »* (l'outil `logout` avec `forgetIdentity: true`), ou supprimez vous-même `~/.config/xflow-timesheet/`.
+
+## Générer le bundle vous-même
+
+Le bundle est produit par la CI à chaque version. Pour en générer un depuis un clone du dépôt :
+
+```bash
+pnpm install
+pnpm build:mcpb
+```
+
+Le fichier est créé dans `build/`. Ce que fait le script, étape par étape, est décrit dans [Architecture](/sap-fiori-timesheet-mcp/fr/explanation/architecture/#le-bundle-mcpb).

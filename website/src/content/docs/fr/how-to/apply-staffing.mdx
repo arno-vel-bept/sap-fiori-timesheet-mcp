@@ -1,0 +1,61 @@
+---
+title: Appliquer le plan de staffing
+description: Chargez le plan de staffing MDS qu'affiche le bouton « Retrieve staffing » de l'application, et saisissez-le sur les jours ouverts.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Dans l'application Standard Timesheet, **Retrieve staffing** charge votre plan de staffing sous forme d'entrées *Planned*, que vous soumettez ensuite. L'outil sépare cela en deux étapes : une lecture et une écriture.
+
+## Voir le plan
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Montre-moi mon plan de staffing de ce mois-ci.
+
+    Vous obtenez chaque jour planifié avec ses heures et le projet sur lequel il est prévu.
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_staffing {from?, to?}` renvoie les entrées planifiées (date, heures, élément d'imputation).
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std staffing
+    ```
+    ```
+    date        hours  planned
+    2026-09-01  8      AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)
+    …
+    ```
+  </TabItem>
+</Tabs>
+
+## Le saisir
+
+<Tabs syncKey="interface">
+  <TabItem label="Demander à votre assistant" icon="comment">
+    > Saisis mon plan de staffing, fais d'abord une simulation.
+
+    L'assistant montre ce qui serait créé, quels jours seraient ignorés, et pourquoi. Confirmez, et il le saisit. Vous pouvez le limiter à certains jours : *« Seulement le 3 et le 4. »*
+
+    <details class="under-the-hood">
+    <summary>Sous le capot</summary>
+
+    `std_staffing_apply {from?, to?, dryRun: true}` renvoie ce qui serait créé et ce qui serait ignoré, avec les motifs. Le même appel sans `dryRun` le saisit ensuite. Pour le limiter à certains jours : `dates: ["2026-09-03", "2026-09-04"]`.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std staffing --apply --dry-run     # ce qui serait saisi / ignoré
+    xflow-timesheet std staffing --apply               # le saisir
+    xflow-timesheet std staffing --apply --dates 2026-09-03,2026-09-04
+    ```
+  </TabItem>
+</Tabs>
+
+Les entrées ne sont créées que sur les jours ouverts auxquels il manque encore au moins les heures planifiées. Un jour est ignoré, avec le motif indiqué, quand sa période est clôturée, quand il est déjà rempli ou quand il manque moins d'heures que ce que prévoit le plan. Les entrées existantes ne sont jamais modifiées.

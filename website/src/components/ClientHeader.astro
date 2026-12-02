@@ -6,7 +6,9 @@ import ClientIcon from "./ClientIcon.astro";
 
 interface Props {
   client: ClientId;
+  /** Already in the page's language, e.g. "About 2 minutes" / "Environ 2 minutes". */
   time: string;
+  /** Already in the page's language; the component adds the "Needs" lead-in. */
   needs: string;
 }
 const { client, time, needs } = Astro.props;
@@ -19,7 +21,7 @@ const c = clientById(client);
     <div class="client-header__name">{c.name}</div>
     <div class="client-header__meta">
       <span><Icon name="clock" size="1em" /> {time}</span>
-      <span><Icon name="puzzle" size="1em" /> Needs {needs}</span>
+      <span><Icon name="puzzle" size="1em" /> {Astro.locals.t("client.needs", { needs })}</span>
     </div>
   </div>
 </div>

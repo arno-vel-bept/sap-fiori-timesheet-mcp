@@ -1,0 +1,45 @@
+---
+title: Mit Favoriten arbeiten
+description: Einen Jobcode und Standardstunden unter einem Namen bündeln und darüber buchen.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Ein Favorit ist das, was die App Standard Timesheet so nennt: ein Kontierungsobjekt (Anwesenheitsart und/oder Auftrag) mit Standardstunden, unter einem Namen in SAP gespeichert. Favoriten gehören zu Ihrem SAP-Benutzer. Die Favoriten, die Sie hier anlegen, erscheinen also auch in der App, und umgekehrt.
+
+<Tabs syncKey="interface">
+  <TabItem label="Ihren Assistenten fragen" icon="comment">
+    > Welche Favoriten habe ich?
+
+    > Leg einen Favoriten „Admin day“ an: 8 Stunden Administration.
+
+    > Buch den Donnerstag mit meinem Favoriten „Holiday“.
+
+    In jeder Buchungsanfrage können Sie statt eines Jobcodes einen Favoriten nennen. Dessen Standardstunden werden verwendet, sofern Sie nichts anderes sagen.
+
+    <details class="under-the-hood">
+    <summary>Hinter den Kulissen</summary>
+
+    `std_favorites {}` listet Name, ID, Standardstunden und Kontierungsobjekt auf. `mp_favorites {}` zeigt die Liste so, wie die App Multiproject Timesheet sie sieht.
+
+    `std_favorite_add {name: "Admin day", item: {attendanceType: "0077"}, hours: 8}`. Mit `std_favorite_remove {id}` entfernen Sie einen Favoriten.
+
+    Jedes Buchungs-Tool akzeptiert statt `item` auch `favorite: "Holiday"` (Name ohne Beachtung der Groß- und Kleinschreibung, oder ID); die Stunden des Favoriten werden verwendet, sofern Sie kein `hours` übergeben.
+
+    </details>
+  </TabItem>
+  <TabItem label="Terminal" icon="seti:shell">
+    ```bash
+    xflow-timesheet std favorites
+    xflow-timesheet mp favorites
+    xflow-timesheet std favorite add "Admin day" --attendance-type 0077 --hours 8
+    xflow-timesheet std favorite remove <id>
+    # über einen Favoriten buchen (mit dessen Kontierungsobjekt und Standardstunden)
+    xflow-timesheet std set 2026-09-18 --favorite Holiday
+    xflow-timesheet std fill 2026-09-08..2026-09-12 --favorite Holiday
+    xflow-timesheet std fill-open --favorite "Admin day" --max-hours 2
+    ```
+  </TabItem>
+</Tabs>
+
+Verweist ein Favorit auf einen abrechenbaren Kundenauftrag mit genau einer Position, wird die Position beim Anlegen automatisch ergänzt; bei mehreren Positionen listet das Tool sie auf und bittet Sie, eine auszuwählen.

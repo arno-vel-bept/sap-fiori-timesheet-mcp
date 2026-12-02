@@ -1,0 +1,62 @@
+---
+title: Fehlerbehebung
+description: Was zu tun ist, wenn die Anmeldung, der Browser, die Sitzung oder SAP nicht wie erwartet funktioniert.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Beginnen Sie mit `doctor`. Der Befehl prüft Node, die gespeicherte Sitzung, ob Ihre Identität gespeichert ist, den Browser, den MCP-Launcher und die Registrierung bei jedem Client:
+
+```bash
+xflow-timesheet doctor
+```
+
+## Die erste Anmeldung läuft in ein Timeout (Claude Desktop)
+
+Bei der ersten Anmeldung wird Chromium heruntergeladen (etwa 150 MB). Das kann länger dauern, als Claude Desktop einem einzelnen Tool-Aufruf zugesteht. Der Download läuft trotzdem weiter. Bitten Sie ein, zwei Minuten später erneut um die Anmeldung. In der CLI zeigt der Download einfach seinen Fortschritt an.
+
+## „The identity provider needs a fresh sign-in“ (Exit-Code 3)
+
+Die SAP-Sitzung ist abgelaufen, und der Identitätsanbieter kennt den Browser nicht mehr. Im Hintergrund lässt sich also nichts verlängern. Führen Sie `xflow-timesheet sso` aus oder bitten Sie den Assistenten, Sie anzumelden. Ein Fenster öffnet sich einmal, danach laufen die Verlängerungen wieder im Hintergrund.
+
+## „The browser profile … is already in use“
+
+Das Profil kann immer nur von einem Prozess geöffnet werden. Warten Sie, bis der andere CLI-Befehl oder MCP-Host fertig ist, oder geben Sie dieser Instanz mit `XFLOW_PROFILE_DIR` ein eigenes Profil (das seine eigene erste Anmeldung braucht). Siehe [Mehrere Instanzen gleichzeitig ausführen](/sap-fiori-timesheet-mcp/de/how-to/sign-in/#mehrere-instanzen-gleichzeitig-ausführen).
+
+## Die Verlängerung im Hintergrund endet immer in einem Anmeldefenster
+
+Manche Identitätsanbieter bremsen Chromium-Varianten, die nach Automatisierung aussehen. Setzen Sie `XFLOW_BROWSER_CHANNEL=chrome`, um stattdessen Ihr installiertes Google Chrome zu verwenden. Prüfen Sie außerdem, ob Sie „Angemeldet bleiben?“ (*Stay signed in?*) mit *Ja* beantwortet haben; andernfalls vergisst der Identitätsanbieter den Browser früher.
+
+## `Waiting on unrecognized page "…"`
+
+Die Anmeldung mit Zugangsdaten über `login` ist auf einer Seite gelandet, die der Treiber nicht kennt (ein neuer Zustimmungsdialog, ein Hinweis des Unternehmens, ein anderer Identitätsanbieter). Führen Sie den Befehl erneut mit `--headed` aus, um zuzusehen, oder mit `--debug-dir ./sso-debug`, um einen Screenshot und das HTML dieser Seite zu erhalten, und eröffnen Sie damit ein Issue. Auch Strg+C speichert die Diagnosedaten vor dem Beenden. Der interaktive `sso`-Ablauf ist davon nicht betroffen, weil Sie dort selbst klicken. Was der Treiber heute erkennt, steht unter [Was heute unterstützt wird](/sap-fiori-timesheet-mcp/de/explanation/supported-today/).
+
+## „SAP rejected …“ (Exit-Code 4)
+
+SAP hat einen Teil eines Schreibvorgangs abgelehnt. Die Ergebnisse pro Tag werden trotzdem ausgegeben, sodass Sie sehen, welche Tage durchgegangen sind. Häufige Ursachen:
+
+- die Periode ist abgeschlossen (`PER_CLOSED`);
+- ein abrechenbarer Kundenauftrag wurde ohne Position angegeben, und der Auftrag hat mehrere: Geben Sie eine mit `--sales-order-item` an (`std sales-order-items <order>` listet sie auf);
+- eine Anwesenheitsart, die es für Ihr Profil nicht gibt.
+
+## Eine Suche liefert nichts
+
+`std attendance-types`, `std chargeable-orders` und `std non-chargeable-orders` durchsuchen den **Beschreibungstext unter Beachtung der Groß- und Kleinschreibung** (`Globex` passt, `globex` nicht). Eine Suchanfrage, die wie ein Code aussieht (Ziffern, keine Leerzeichen), wird stattdessen über den Code aufgelöst, auch wenn er nicht auf der ersten Seite steht.
+
+## Der MCP-Client listet die Tools nicht auf
+
+- Starten Sie den Client neu, nachdem Sie den Server registriert haben; manche Clients lesen ihre Konfiguration nur beim Start.
+- `xflow-timesheet doctor` zeigt für jeden Client, ob der Eintrag in der erwarteten Datei vorhanden ist.
+- Bei einem `npx`-Eintrag braucht der Rechner Node.js 20 oder neuer im PATH, den der Client verwendet.
+
+## Neu anfangen
+
+```bash
+xflow-timesheet logout --forget-identity
+```
+
+löscht die SAP-Sitzung und das Browserprofil. Beim nächsten `sso` erscheint wieder das Anmeldefenster. Der Browser-Cache von Playwright bleibt unangetastet; löschen Sie ihn von Hand, wenn Sie das wirklich wollen (er wird bei der nächsten Anmeldung erneut heruntergeladen).
+
+<Aside type="note">
+Exit-Codes und Dateipfade sind unter [Dateien und Exit-Codes](/sap-fiori-timesheet-mcp/de/reference/files-and-exit-codes/) aufgeführt.
+</Aside>
