@@ -1,4 +1,5 @@
 import { cookieHeaderFor, cookieNamesIn, describeCookies, type SessionData } from "../auth/session-store.js";
+import { chainRecoveringFetch, isCertificateErrorCode, networkErrorCode } from "./tls-chain.js";
 
 /** Why a request was judged to have no usable SAP session. */
 export type SessionExpiryKind =
@@ -92,6 +93,39 @@ export class SapError extends Error {
   }
 }
 
+/**
+ * SAP could not be reached at all: no HTTP answer (DNS, refused, timeout, TLS). Carries the
+ * system/TLS error code that fetch hides behind its generic "fetch failed".
+ */
+export class SapNetworkError extends Error {
+  override readonly name = "SapNetworkError";
+  constructor(
+    message: string,
+    readonly code: string | undefined,
+    readonly method: string,
+    readonly url: string,
+    /** why the automatic certificate-chain repair did not help, when it was tried */
+    readonly recovery?: string,
+    options?: { cause?: unknown },
+  ) {
+    super(message, options);
+  }
+}
+
+function toNetworkError(e: unknown, method: string, url: string): SapNetworkError {
+  const code = networkErrorCode(e);
+  const host = new URL(url).host;
+  const recovery = (e as { recovery?: string })?.recovery;
+  const what = code ?? (e as Error)?.message ?? String(e);
+  const message = isCertificateErrorCode(code)
+    ? `Could not verify the TLS certificate chain of ${host} (${what}) on ${method} ${url}.` +
+      (recovery ? ` Automatic repair failed: ${recovery}.` : "") +
+      " A browser may still open the site because it downloads missing intermediate certificates itself; Node does not." +
+      " Workaround: save the missing CA certificate as PEM and set NODE_EXTRA_CA_CERTS to its path in the MCP server's environment."
+    : `Could not reach ${host} (${what}) on ${method} ${url}. Check the network / VPN connection to SAP.`;
+  return new SapNetworkError(message, code, method, url, recovery, { cause: e });
+}
+
 export interface SapClientOptions {
   fetch?: typeof fetch;
   language?: string;
@@ -148,7 +182,7 @@ export class SapClient {
     opts: SapClientOptions = {},
   ) {
     this.baseUrl = new URL(session.launchpadUrl).origin;
-    this.fetchImpl = opts.fetch ?? fetch;
+    this.fetchImpl = opts.fetch ?? chainRecoveringFetch;
     this.language = opts.language;
     this.sapClient = opts.sapClient;
   }
@@ -266,12 +300,17 @@ export class SapClient {
         d,
       );
     }
-    const res = await this.fetchImpl(url, {
-      method,
-      redirect: "manual",
-      headers: { cookie, ...(init.headers ?? {}) },
-      body: init.body,
-    });
+    let res: Response;
+    try {
+      res = await this.fetchImpl(url, {
+        method,
+        redirect: "manual",
+        headers: { cookie, ...(init.headers ?? {}) },
+        body: init.body,
+      });
+    } catch (e) {
+      throw toNetworkError(e, method, url);
+    }
     const base = { method, url, status: res.status, statusText: res.statusText, cookiesSent, cookiesStored };
     if (res.status >= 300 && res.status < 400) {
       const raw = res.headers.get("location") ?? "";

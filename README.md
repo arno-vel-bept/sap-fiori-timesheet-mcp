@@ -192,7 +192,16 @@ what it answered, and which cookies (names only, never values) were involved.
   `cookies_rejected` (the launchpad was reached but the OData probe refused the exported cookies:
   the object carries the probe response, the number of attempts, the exported cookie names and what
   the browser itself got for the same URL) and `needs_sign_in` (what the silent refresh saw: the
-  sign-in form and where, a timeout, or no browser profile).
+  sign-in form and where, a timeout, or no browser profile), or `network` (SAP gave no HTTP answer:
+  `code` is the real cause behind Node's generic "fetch failed", e.g. `ENOTFOUND`, `ECONNREFUSED`
+  or a certificate error).
+- **Incomplete certificate chain.** When the SAP host sends its certificate without the intermediate
+  (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`; browsers still open the site because they download the
+  missing link themselves), the server does the same: it downloads the issuer named in the
+  certificate, checks that it really signed it, trusts it for the process and retries — verification
+  stays on, and the log says `tls: … sent an incomplete certificate chain`. This needs Node ≥ 22.19
+  or ≥ 24.5. On older Node, save the intermediate as PEM and set `NODE_EXTRA_CA_CERTS` to its path in
+  the MCP server's environment.
 - **The MCP server logs to stderr**: one line per tool call with its duration and outcome, plus every
   step of the session check (`auth: …`). Claude Desktop keeps it in
   `~/Library/Logs/Claude/mcp-server-SAP Fiori Timesheet (xflow).log` (macOS) or

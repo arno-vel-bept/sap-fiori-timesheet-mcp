@@ -5,7 +5,8 @@ import { SessionManager, type SessionManagerOptions } from "../auth/session-mana
 import { describeCookies, SessionStore } from "../auth/session-store.js";
 import { LoginError } from "../auth/sso-login.js";
 import { type Env, resolveConfig } from "../config.js";
-import { SapClient, SapError, SessionExpiredError } from "../sap/client.js";
+import { SapClient, SapError, SapNetworkError, SessionExpiredError } from "../sap/client.js";
+import { setTlsChainLog } from "../sap/tls-chain.js";
 import { BALANCE_MODES, MultiprojectTimesheet } from "../timesheet/multiproject.js";
 import { StandardTimesheet } from "../timesheet/standard.js";
 import { type EntryItem, TimesheetError } from "../timesheet/types.js";
@@ -61,10 +62,20 @@ const rangeSchema = {
   to: dateSchema.optional().describe("End date YYYY-MM-DD (default: last day of the current month)"),
 };
 
+/** Diagnostics for "SAP could not be reached": the code fetch hides behind "fetch failed". */
+const networkDiagnostics = (e: SapNetworkError) => ({
+  kind: "network",
+  code: e.code,
+  method: e.method,
+  url: e.url,
+  ...(e.recovery ? { recovery: e.recovery } : {}),
+});
+
 /** Builds the MCP server (stdio transport is attached by the caller). */
 export function createMcpServer(opts: McpServerOptions = {}): McpServer {
   const env = opts.env ?? process.env;
   const log = opts.log ?? stderrLog;
+  setTlsChainLog(log);
   const cfg = () => resolveConfig(env);
   const store = () => new SessionStore(cfg().sessionFile);
   const loginFlow = { current: null as LoginFlow | null };
@@ -131,6 +142,8 @@ export function createMcpServer(opts: McpServerOptions = {}): McpServer {
   const toFailure = (e: unknown) => {
     if (e instanceof TimesheetError) return fail(e.message);
     if (e instanceof SessionExpiredError) return fail(`${e.message}\n\nDiagnostics: ${JSON.stringify(e.details)}`);
+    if (e instanceof SapNetworkError)
+      return fail(`${e.message}\n\nDiagnostics: ${JSON.stringify(networkDiagnostics(e))}`);
     if (e instanceof SapError)
       return fail(
         `SAP error: ${e.message}\n\nDiagnostics: ${JSON.stringify({ status: e.status, method: e.method, url: e.url, body: typeof e.body === "string" ? e.body.slice(0, 500) : e.body })}`,
@@ -219,7 +232,7 @@ export function createMcpServer(opts: McpServerOptions = {}): McpServer {
       } catch (e) {
         sessionManager?.invalidate();
         const reason =
-          e instanceof SessionExpiredError || e instanceof LoginError
+          e instanceof SessionExpiredError || e instanceof LoginError || e instanceof SapNetworkError
             ? e.message
             : `SAP error: ${(e as Error).message}`;
         // Structured version of `reason` (see SessionExpiryDetails), so a report can carry the exact
@@ -227,11 +240,13 @@ export function createMcpServer(opts: McpServerOptions = {}): McpServer {
         const diagnostics =
           e instanceof SessionExpiredError
             ? e.details
-            : e instanceof SapError
-              ? { kind: "sap_error", status: e.status, method: e.method, url: e.url }
-              : e instanceof LoginError
-                ? { kind: "login_error", code: e.code }
-                : { kind: "unknown", error: String((e as Error)?.stack ?? e) };
+            : e instanceof SapNetworkError
+              ? networkDiagnostics(e)
+              : e instanceof SapError
+                ? { kind: "sap_error", status: e.status, method: e.method, url: e.url }
+                : e instanceof LoginError
+                  ? { kind: "login_error", code: e.code }
+                  : { kind: "unknown", error: String((e as Error)?.stack ?? e) };
         log(`session_status: not logged in (${diagnostics.kind}) — ${reason.split("\n")[0]}`);
         return ok({
           loggedIn: false,
