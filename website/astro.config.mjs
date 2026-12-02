@@ -52,6 +52,7 @@ export default defineConfig({
             { slug: "reference/jobcodes" },
             { slug: "reference/files-and-exit-codes" },
             { slug: "reference/sap-odata" },
+            { slug: "reference/releases" },
           ],
         },
         {
