@@ -135,9 +135,9 @@ goes through `release.yml`.
    Settings → Publishing access, select **Require two-factor authentication and disallow
    tokens**, then delete the old `NPM_TOKEN` repository secret and revoke the token on npm. The
    workflow no longer reads it.
-4. **Optional: let CI run on the release PR.** A PR opened with the workflow's default
-   `GITHUB_TOKEN` does not trigger other workflows, so the required `test` checks never start
-   on the release PR. Either close and reopen the release PR before merging it (a human
+4. **Let CI run on the release PR (needed to merge it).** A PR opened with the workflow's
+   default `GITHUB_TOKEN` does not trigger other workflows, and `main` requires the `test`
+   checks, so without one of these two fixes the release PR cannot be merged. Either close and reopen the release PR before merging it (a human
    reopening it starts CI; this has to be repeated after release-please updates the PR), or
    add a repository secret `RELEASE_PLEASE_TOKEN` holding a fine-grained personal access token,
    or a GitHub App token, with **Contents** and **Pull requests** read/write on this

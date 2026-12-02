@@ -75,4 +75,4 @@ These settings live outside the repository; [`CONTRIBUTING.md`](https://github.c
 | Let Actions open the release PR | GitHub → Settings → Actions → General | **Allow GitHub Actions to create and approve pull requests** |
 | npm trusted publisher | npmjs.com → package → Settings → Trusted publishing → GitHub Actions | `arno-vel-bept` / `sap-fiori-timesheet-mcp` / `release.yml`, no environment, allowed action **npm publish** |
 | Token lockdown (after the first trusted publish) | npmjs.com → package → Settings → Publishing access | **Require two-factor authentication and disallow tokens** |
-| CI on the release PR (optional) | GitHub → Settings → Secrets → Actions | `RELEASE_PLEASE_TOKEN`: a fine-grained token with Contents and Pull requests write. Without it, close and reopen the release PR to start CI. |
+| CI on the release PR (needed to merge it, as `main` requires the test checks) | GitHub → Settings → Secrets → Actions | `RELEASE_PLEASE_TOKEN`: a fine-grained token with Contents and Pull requests write. Without it, close and reopen the release PR to start CI. |
