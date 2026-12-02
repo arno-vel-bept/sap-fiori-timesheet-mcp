@@ -429,7 +429,11 @@ export function createMcpServer(opts: McpServerOptions = {}): McpServer {
   tool(
     "std_favorite_remove",
     { description: "Delete a favorite by id.", inputSchema: { id: z.string() } },
-    async ({ id }) => run(async () => ((await std()).deleteFavorite(id), { deleted: id })),
+    async ({ id }) =>
+      run(async () => {
+        await (await std()).deleteFavorite(id);
+        return { deleted: id };
+      }),
   );
   const vhInput = {
     query: z.string().optional().describe("Case-sensitive substring of the text"),

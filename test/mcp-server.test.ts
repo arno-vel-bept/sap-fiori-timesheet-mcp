@@ -383,4 +383,10 @@ describe("MCP dry runs and balance modes", () => {
     ).toHaveProperty("days");
     expect(sap.state.entries).toHaveLength(before);
   });
+
+  it("std_favorite_remove reports SAP's refusal instead of claiming the favorite was deleted", async () => {
+    const { res, text } = await call("std_favorite_remove", { id: "no-such-favorite" });
+    expect(res.isError).toBe(true);
+    expect(text).toMatch(/Favorite not found/);
+  });
 });
