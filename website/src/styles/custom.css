@@ -305,6 +305,19 @@
 .prompt-grid .q::after {
   content: "”";
 }
+/* Each language's own quotation marks (Starlight sets <html lang> per locale). */
+:lang(fr) .prompt-grid .q::before {
+  content: "«\00a0";
+}
+:lang(fr) .prompt-grid .q::after {
+  content: "\00a0»";
+}
+:lang(de) .prompt-grid .q::before {
+  content: "„";
+}
+:lang(de) .prompt-grid .q::after {
+  content: "“";
+}
 .prompt-grid .where {
   color: var(--sl-color-text-accent);
   font-size: var(--sl-text-xs);

@@ -6,7 +6,8 @@
   "description": "Documentation site for sap-fiori-timesheet-mcp (Astro Starlight)",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/check-i18n.mjs && astro build",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },

@@ -10,22 +10,25 @@ interface Props {
 }
 const { exclude = [], compact = false } = Astro.props;
 const shown = clients.filter((c) => !exclude.includes(c.id));
+// Cards link to the setup page in the reader's language; texts come from src/content/i18n/.
+const { locale } = Astro.locals.starlightRoute;
+const t = Astro.locals.t;
 ---
 
 <ul class:list={["client-grid", "not-content", { compact }]}>
   {
     shown.map((c) => (
       <li>
-        <a href={withBase(c.page)} class="client-card">
+        <a href={withBase(c.page, locale)} class="client-card">
           <span class="client-card__logo">
             <ClientIcon client={c.id} size={compact ? "1.25rem" : "1.75rem"} />
           </span>
           <span class="client-card__text">
             <span class="client-card__name">
               {c.name}
-              {c.badge && <span class="client-card__badge">{c.badge}</span>}
+              {c.easiest && <span class="client-card__badge">{t("client.badge.easiest")}</span>}
             </span>
-            {!compact && <span class="client-card__blurb">{c.blurb}</span>}
+            {!compact && <span class="client-card__blurb">{t(`client.blurb.${c.id}`)}</span>}
           </span>
         </a>
       </li>
