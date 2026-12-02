@@ -15,8 +15,7 @@ describe("MCP stdio entry point", () => {
       stderr: "pipe",
     });
     let stderr = "";
-    transport.stderr?.setEncoding("utf8");
-    transport.stderr?.on("data", (d: string) => (stderr += d));
+    transport.stderr?.on("data", (d: Buffer) => (stderr += d.toString("utf8")));
     const client = new Client({ name: "smoke", version: "0" });
     try {
       await client.connect(transport);
