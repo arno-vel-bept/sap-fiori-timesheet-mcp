@@ -120,14 +120,20 @@ const daysBetween = (start: string, end: string): string[] => {
 };
 const monthKey = (yyyymmdd: string) => `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}`;
 
-function parseFilter(q: URLSearchParams): Record<string, string> & { substring?: string; fieldIds?: string[] } {
+/**
+ * The `$filter` of a request: `Field eq 'value'` clauses by field name, the `substringof(…, FieldValue)`
+ * search as `substring`, and every `FieldId eq …` clause as `fieldIds` (a code lookup may OR several).
+ */
+type ParsedFilter = Record<string, string> & { substring?: string; fieldIds?: string[] };
+
+function parseFilter(q: URLSearchParams): ParsedFilter {
   const f = q.get("$filter") ?? "";
-  const out: Record<string, string> = {};
-  for (const m of f.matchAll(/(\w+) eq '((?:[^']|'')*)'/g)) out[m[1]] = m[2].replace(/''/g, "'");
+  const fields: Record<string, string> = {};
+  for (const m of f.matchAll(/(\w+) eq '((?:[^']|'')*)'/g)) fields[m[1]] = m[2].replace(/''/g, "'");
   const s = /substringof\('([^']*)'\s*,\s*FieldValue\)/.exec(f);
-  if (s) out.substring = s[1];
   const ids = [...f.matchAll(/FieldId eq '([^']*)'/g)].map((m) => m[1]);
-  return ids.length ? { ...out, fieldIds: ids } : out;
+  // The intersection type has no exact literal form (fieldIds is not a string); the shape is right by construction.
+  return Object.assign(fields, s ? { substring: s[1] } : {}, ids.length ? { fieldIds: ids } : {}) as ParsedFilter;
 }
 
 /** Leading-zero-insensitive form of a numeric SAP key ("0003136787" -> "3136787"); non-numeric keys unchanged. */

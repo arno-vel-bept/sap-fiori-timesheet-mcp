@@ -8,7 +8,7 @@
     "test": "vitest run",
     "test:unit": "vitest run --exclude \"test/e2e/**\"",
     "test:e2e": "vitest run test/e2e",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.check.json",
     "cli": "tsx src/cli/run.ts",
     "mcp": "tsx src/mcp/run.ts",
     "prepare": "node scripts/build.mjs",

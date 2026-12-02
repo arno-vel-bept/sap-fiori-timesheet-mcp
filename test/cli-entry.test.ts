@@ -16,7 +16,7 @@ describe("CLI entry point", () => {
 
   it("prints the package version", async () => {
     const { stdout } = await run("pnpm", ["exec", "tsx", "src/cli/run.ts", "--version"], { cwd: process.cwd() });
-    expect(stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(String(stdout).trim()).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   it("reports a missing session with exit code 1", async () => {
