@@ -27,6 +27,21 @@ src/config.ts                 environment and flag resolution
 
 The CLI and the MCP server are thin: both resolve the configuration, obtain a session from the `SessionManager`, build a `SapClient`, and call the same domain classes. A CLI command and its MCP tool therefore return the same structure (`--json` on the CLI shows it). The one deliberate difference is who may open a sign-in window: the CLI's `sso` command and the MCP `sso_login` tool, nothing else.
 
+## Code boundaries
+
+The folders under `src/` are layers. A module may import from its own layer and the layers below it, never from a layer above it, and the CLI and the MCP server never import each other.
+
+| Layer | Folder | Owns | May import |
+|---|---|---|---|
+| Entry points | `src/cli`, `src/mcp` | Argument parsing, tool schemas, output formatting, exit codes | Everything below, not each other. `src/mcp` does not import `src/install`. |
+| Client config | `src/install` | Registering the MCP server in an MCP client's config file | Nothing in `src` |
+| Domain | `src/timesheet` | The Standard and Multiproject timesheet apps: lookups, booking plans, validation | `src/sap` |
+| Sign-in | `src/auth` | The SSO handshake, the browser profile, the session file | `src/sap` |
+| SAP access | `src/sap` | Cookie-authenticated HTTP, CSRF, OData helpers, session-expiry detection | Only the `Session` type in `src/auth/session-store.ts` |
+| Leaves | `src/config.ts`, `src/version.ts` | Configuration resolution and the version | Nothing in `src` |
+
+`pnpm lint` enforces these rules. They are written as `noRestrictedImports` patterns in the `overrides` of `biome.json`, and `noImportCycles` rejects import cycles. If a change seems to need a forbidden import, move the shared code down a layer.
+
 ## The SAP client
 
 `SapClient` sends the stored cookies, appends `sap-language` and `sap-client` when configured, fetches a CSRF token before mutations and retries once when SAP answers `403` with `x-csrf-token: Required`. It decides that a session is gone by **outcome**, not by cookie expiry: a redirect to the identity provider, a `401`, or an HTML body that looks like a login page all raise `SessionExpiredError`, which the session manager turns into a silent renewal. Reads are retried once after that; writes are not, to avoid double-applying a half-finished batch.

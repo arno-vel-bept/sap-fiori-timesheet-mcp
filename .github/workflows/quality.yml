@@ -1,0 +1,40 @@
+name: Quality
+
+# Static checks that do not need a browser: formatting, lint rules, the module boundaries
+# between the layers of src/ (biome.json overrides), import cycles, and type-checking of
+# src/, test/ and scripts/. Kept apart from ci.yml so it gives fast feedback on every push.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  lint:
+    name: lint and typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      # `biome ci` is `biome check` without writes, with GitHub annotations on the PR diff.
+      - run: pnpm exec biome ci --reporter=github .
+
+      - run: pnpm typecheck
