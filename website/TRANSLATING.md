@@ -117,6 +117,17 @@ réellement à un assistant IA : à l'impératif, en tutoyant (« Quels jours de
 | release (software) | version, publication d'une version |
 | pull request | pull request |
 | contributor | contributeur, contributrice |
+| SAP client / personnel number / data-entry profile | mandant / matricule / profil de saisie |
+| company code | société |
+| value help / worklist | aide à la saisie / liste de travail |
+| Multiproject slot (`--slot`) | ligne de répartition |
+| share (of a project) / grid / lock | part / grille / verrou |
+| a day still open in SAP | jour encore ouvert (à ne pas confondre avec « jour ouvré ») |
+| token | jeton (jeton CSRF, jeton npm), jamais « token » |
+| headless browser | navigateur headless |
+| silent renewal | renouvellement silencieux |
+| repository checkout | clone du dépôt |
+| state machine | machine à états |
 
 ## Deutsch
 
@@ -176,5 +187,30 @@ einen ganzen Urlaubstag ein. Zuerst als Probelauf.“).
 | release (software) | Release, Version |
 | pull request | Pull Request |
 | contributor | Mitwirkende |
+| SAP client / personnel number / data-entry profile | Mandant (SAP-Mandant) / Personalnummer / Datenerfassungsprofil |
+| company code | Buchungskreis |
+| value help / worklist | Wertehilfe / Arbeitsvorrat |
+| range (`a..b`, `--from`/`--to`) | Zeitraum |
+| share (of a project) / grid / lock / lock service | Anteil / Raster / Sperre / Sperrservice |
+| save (CATS) | speichern (nicht „sichern“) |
+| CLI flag / binary | Option / Programm |
+| silent renewal | Verlängerung im Hintergrund |
+| number matching (Microsoft Authenticator) | Nummernabgleich |
+| state machine | Zustandsautomat |
+| read-only | schreibgeschützt |
 
-SAP app button labels (for example **Retrieve staffing**) stay as they appear in the app, in English.
+## What stays in English, in both languages
+
+The reader sees these on screen in English, so the docs quote them verbatim:
+
+- SAP app tile, button and field labels (**Retrieve staffing**, `Att./Abs. type`), SAP code descriptions
+  (`Holiday (full day)`) and status values (Approved, Planned);
+- menu paths and settings of the assistants (**Settings → Extensions → Advanced settings**, **Cursor Settings**,
+  **MCP: Open User Configuration**) and the field names of the `.mcpb` settings form (**Fiori launchpad URL** …);
+- anything the CLI or the MCP tools print, including error messages quoted in prose or used as headings;
+- the changelog section names release-please generates (Features, Bug Fixes …).
+
+**Microsoft sign-in screens** follow the reader's own language: write the localized wording first and the English
+in parentheses at its first mention on a page — « Rester connecté ? » (*Stay signed in?*) / *Oui*;
+„Angemeldet bleiben?“ (*Stay signed in?*) / *Ja*. The other screens ("Verify your identity", "Use your password
+instead", "Use another account") stay in English until someone confirms Microsoft's exact localized wording.
