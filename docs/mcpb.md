@@ -21,13 +21,13 @@ downloaded once (~150 MB) on your machine the first time you log in.
    confirm.
 4. Fill in the configuration (Claude Desktop renders a form from the manifest):
 
-   | Field | Required | Notes |
-   | --- | --- | --- |
-   | **Fiori launchpad URL** | yes | Defaults to BearingPoint's xflow portal. The SAP host is derived from it. Point it at your own Fiori launchpad for any other SAP system. |
-   | **SSO email** | no | Set it so the `login_start` tool can run without asking each time. Never written to disk. |
-   | **SSO password** | no | Stored in the OS keychain by Claude Desktop, handed to the server only as an environment variable. Leave blank to type it at login time. |
-   | **SAP client** | no | e.g. `006`, if your system needs one pinned. |
-   | **Logon language** | no | Two-letter code, default `EN`. |
+   | Field                   | Required | Notes                                                                                                                                    |
+   | ----------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Fiori launchpad URL** | yes      | Defaults to BearingPoint's xflow portal. The SAP host is derived from it. Point it at your own Fiori launchpad for any other SAP system. |
+   | **SSO email**           | no       | Set it so the `login_start` tool can run without asking each time. Never written to disk.                                                |
+   | **SSO password**        | no       | Stored in the OS keychain by Claude Desktop, handed to the server only as an environment variable. Leave blank to type it at login time. |
+   | **SAP client**          | no       | e.g. `006`, if your system needs one pinned.                                                                                             |
+   | **Logon language**      | no       | Two-letter code, default `EN`.                                                                                                           |
 
 5. Restart Claude Desktop if it doesn't pick the server up immediately. The 34 tools then
    appear under the tools icon.

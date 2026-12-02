@@ -8,10 +8,12 @@
     "test": "vitest run",
     "test:unit": "vitest run --exclude \"test/e2e/**\"",
     "test:e2e": "vitest run test/e2e",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.check.json",
     "cli": "tsx src/cli/run.ts",
     "mcp": "tsx src/mcp/run.ts",
-    "prepare": "node scripts/build.mjs"
+    "prepare": "node scripts/build.mjs",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
   },
   "keywords": [
     "sap",
@@ -27,6 +29,7 @@
   "packageManager": "pnpm@10.28.2",
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2",
+    "@biomejs/biome": "2.6.9",
     "@types/node": "^26.5.0",
     "@types/tough-cookie": "^4.0.5",
     "esbuild": "^0.28.2",

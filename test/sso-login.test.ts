@@ -1,7 +1,7 @@
+import { type Browser, chromium } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { chromium, type Browser } from "playwright";
-import { startFakeIdp, type FakeIdp } from "./fixtures/fake-idp.js";
-import { ssoLogin, LoginError, type CredentialProvider } from "../src/auth/sso-login.js";
+import { type CredentialProvider, type LoginError, ssoLogin } from "../src/auth/sso-login.js";
+import { type FakeIdp, startFakeIdp } from "./fixtures/fake-idp.js";
 
 let browser: Browser;
 beforeAll(async () => {
@@ -102,10 +102,12 @@ describe("ssoLogin diagnostics", () => {
     const idp = await startFakeIdp({ email: "arno@example.com", password: "s3cret", otp: "123456", proofUp: true });
     try {
       const dir = mkdtempSync(join(tmpdir(), "xflow-debug-"));
-      await expect(ssoLogin(creds(), { launchpadUrl: idp.launchpadUrl, browser, debugDir: dir })).rejects.toMatchObject({
-        code: "unsupported_page",
-        message: expect.stringMatching(/more information/i),
-      });
+      await expect(ssoLogin(creds(), { launchpadUrl: idp.launchpadUrl, browser, debugDir: dir })).rejects.toMatchObject(
+        {
+          code: "unsupported_page",
+          message: expect.stringMatching(/more information/i),
+        },
+      );
       const files = readdirSync(dir);
       expect(files.some((f) => f.endsWith(".png"))).toBe(true);
       expect(files.some((f) => f.endsWith(".html"))).toBe(true);
@@ -120,11 +122,21 @@ describe("ssoLogin on pages it does not know", () => {
     const { mkdtempSync, readdirSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
-    const idp = await startFakeIdp({ email: "arno@example.com", password: "s3cret", otp: "123456", unknownInterstitialMs: 3500 });
+    const idp = await startFakeIdp({
+      email: "arno@example.com",
+      password: "s3cret",
+      otp: "123456",
+      unknownInterstitialMs: 3500,
+    });
     try {
       const dir = mkdtempSync(join(tmpdir(), "xflow-debug-"));
       const c = creds();
-      const session = await ssoLogin(c, { launchpadUrl: idp.launchpadUrl, browser, debugDir: dir, unknownPageAfterMs: 1000 });
+      const session = await ssoLogin(c, {
+        launchpadUrl: idp.launchpadUrl,
+        browser,
+        debugDir: dir,
+        unknownPageAfterMs: 1000,
+      });
       expect(session.cookies.some((k) => k.name === "xflow_session")).toBe(true);
       const statuses = (c.onStatus as ReturnType<typeof vi.fn>).mock.calls.map((a) => String(a[0]));
       expect(statuses.some((m) => /unrecognized page/i.test(m) && /Please wait/.test(m))).toBe(true);
@@ -137,7 +149,12 @@ describe("ssoLogin on pages it does not know", () => {
 
 describe("ssoLogin with the 'Verify your identity' method chooser", () => {
   it("picks the verification-code method and continues", async () => {
-    const idp = await startFakeIdp({ email: "arno@example.com", password: "s3cret", otp: "123456", methodChooser: true });
+    const idp = await startFakeIdp({
+      email: "arno@example.com",
+      password: "s3cret",
+      otp: "123456",
+      methodChooser: true,
+    });
     try {
       const c = creds();
       const session = await ssoLogin(c, { launchpadUrl: idp.launchpadUrl, browser });
@@ -179,7 +196,12 @@ describe("ssoLogin cancellation", () => {
     const { mkdtempSync, readdirSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
-    const idp = await startFakeIdp({ email: "arno@example.com", password: "s3cret", otp: "123456", unknownInterstitialMs: 60_000 });
+    const idp = await startFakeIdp({
+      email: "arno@example.com",
+      password: "s3cret",
+      otp: "123456",
+      unknownInterstitialMs: 60_000,
+    });
     try {
       const dir = mkdtempSync(join(tmpdir(), "xflow-debug-"));
       const ac = new AbortController();
@@ -215,7 +237,9 @@ describe("ssoLogin inside a persistent browser profile", () => {
       expect(second.getPassword).not.toHaveBeenCalled();
       expect(second.getOtp).not.toHaveBeenCalled();
       expect(idp.requests.slice(mark).filter((r) => r.startsWith("POST /idp/"))).toEqual([]);
-      expect(again.cookies.find((k) => k.name === "xflow_session")?.value).not.toBe(session.cookies.find((k) => k.name === "xflow_session")?.value);
+      expect(again.cookies.find((k) => k.name === "xflow_session")?.value).not.toBe(
+        session.cookies.find((k) => k.name === "xflow_session")?.value,
+      );
     } finally {
       await idp.close();
     }

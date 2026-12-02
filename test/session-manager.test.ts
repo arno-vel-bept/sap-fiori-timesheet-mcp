@@ -1,13 +1,13 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { chromium, type BrowserContext, type Page } from "playwright";
 import { existsSync, mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { startFakeIdp, type FakeIdp } from "./fixtures/fake-idp.js";
-import { SessionManager, type LaunchContext } from "../src/auth/session-manager.js";
+import { type BrowserContext, chromium, type Page } from "playwright";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { type LaunchContext, SessionManager } from "../src/auth/session-manager.js";
 import { SessionStore } from "../src/auth/session-store.js";
-import { SessionExpiredError } from "../src/sap/client.js";
 import type { CredentialProvider } from "../src/auth/sso-login.js";
+import { SessionExpiredError } from "../src/sap/client.js";
+import { type FakeIdp, startFakeIdp } from "./fixtures/fake-idp.js";
 
 let idp: FakeIdp;
 beforeAll(async () => {
@@ -176,7 +176,11 @@ describe("SessionManager.ensureSession", () => {
     const f = fixture();
     const e = (await f.manager.ensureSession({ interactive: false }).catch((x: unknown) => x)) as SessionExpiredError;
     expect(e).toBeInstanceOf(SessionExpiredError);
-    expect(e.details).toMatchObject({ kind: "needs_sign_in", silent: { reason: "no_profile" }, profileDir: join(f.dir, "profile") });
+    expect(e.details).toMatchObject({
+      kind: "needs_sign_in",
+      silent: { reason: "no_profile" },
+      profileDir: join(f.dir, "profile"),
+    });
     expect(e.message).toMatch(/no browser profile at .*profile/);
     expect(e.details.storedSession).toBeUndefined();
   });
@@ -191,7 +195,13 @@ describe("SessionManager.ensureSession", () => {
       expect(e.details).toMatchObject({
         kind: "cookies_rejected",
         attempts: 4,
-        probe: { method: "GET", kind: "unauthorized", status: 401, statusText: "Unauthorized", wwwAuthenticate: 'Basic realm="SAP NetWeaver Application Server [SGW/006]"' },
+        probe: {
+          method: "GET",
+          kind: "unauthorized",
+          status: 401,
+          statusText: "Unauthorized",
+          wwwAuthenticate: 'Basic realm="SAP NetWeaver Application Server [SGW/006]"',
+        },
         cookiesStored: ["MYSAPSSO2", "xflow_session"],
         sessionFile: join(f.dir, "session.json"),
       });
@@ -200,7 +210,9 @@ describe("SessionManager.ensureSession", () => {
       expect(typeof e.details.elapsedMs).toBe("number");
       // the same URL fetched from inside the browser page, for comparison
       expect(e.details.browser).toMatchObject({ status: 401 });
-      expect(String((e.details.browser as { url: string }).url)).toContain("/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/");
+      expect(String((e.details.browser as { url: string }).url)).toContain(
+        "/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/",
+      );
       expect(e.message).toMatch(/4 attempts/);
       expect(e.message).toMatch(/GET .*ZHCM_TIMESHEET_MAN_SRV\/.* 401 Unauthorized/);
       expect(e.message).toMatch(/WWW-Authenticate: Basic realm/);
@@ -211,7 +223,9 @@ describe("SessionManager.ensureSession", () => {
       // the manager remembers the last probe failure for whoever reports on it
       expect(f.manager.lastProbeFailure?.details.status).toBe(401);
       // four probes went to the OData tier, with a warm-up from the browser before each harvest
-      expect(since(mark).filter((r) => r === "GET /sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/").length).toBeGreaterThanOrEqual(8);
+      expect(
+        since(mark).filter((r) => r === "GET /sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/").length,
+      ).toBeGreaterThanOrEqual(8);
       expect(f.status.some((m) => /401 Unauthorized/.test(m))).toBe(true);
     } finally {
       idp.rejectOData(false);
@@ -244,7 +258,11 @@ describe("SessionManager.ensureSession", () => {
 
   it("runs concurrent callers as a single flight over the profile", async () => {
     const f = fixture({ onInteractivePage: (page) => void actLikeTheUser(page) });
-    const [a, b, c] = await Promise.all([f.manager.ensureSession({ interactive: true }), f.manager.ensureSession({ interactive: true }), f.manager.ensureSession({ interactive: true })]);
+    const [a, b, c] = await Promise.all([
+      f.manager.ensureSession({ interactive: true }),
+      f.manager.ensureSession({ interactive: true }),
+      f.manager.ensureSession({ interactive: true }),
+    ]);
     expect(a.method).toBe("interactive");
     expect(b.session).toEqual(a.session);
     expect(c.session).toEqual(a.session);
@@ -255,9 +273,18 @@ describe("SessionManager.ensureSession", () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-sm-"));
     const profileDir = join(dir, "profile");
     const store = new SessionStore(join(dir, "session.json"));
-    let other: BrowserContext | null = await chromium.launchPersistentContext(profileDir, { headless: true, channel: "chromium" });
+    let other: BrowserContext | null = await chromium.launchPersistentContext(profileDir, {
+      headless: true,
+      channel: "chromium",
+    });
     try {
-      const manager = new SessionManager({ launchpadUrl: idp.launchpadUrl, store, profileDir, validForMs: 0, silentTimeoutMs: 5_000 });
+      const manager = new SessionManager({
+        launchpadUrl: idp.launchpadUrl,
+        store,
+        profileDir,
+        validForMs: 0,
+        silentTimeoutMs: 5_000,
+      });
       // The point is that a locked profile throws instead of hanging. On POSIX Chromium reports a
       // ProcessSingleton "already in use" error (mapped to ProfileLockedError); on Windows the
       // second launch delegates to the running instance and exits, surfacing as "browser has been
@@ -273,7 +300,11 @@ describe("SessionManager.ensureSession", () => {
   it("uses a custom probe when given", async () => {
     const probe = vi.fn(async () => true);
     const f = fixture({ probe });
-    await f.store.save({ launchpadUrl: idp.launchpadUrl, createdAt: "2026-01-01T00:00:00.000Z", cookies: [{ name: "xflow_session", value: "stale", domain: "127.0.0.1", path: "/" }] });
+    await f.store.save({
+      launchpadUrl: idp.launchpadUrl,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      cookies: [{ name: "xflow_session", value: "stale", domain: "127.0.0.1", path: "/" }],
+    });
     const res = await f.manager.ensureSession();
     expect(res.method).toBe("cached");
     expect(probe).toHaveBeenCalledTimes(1);

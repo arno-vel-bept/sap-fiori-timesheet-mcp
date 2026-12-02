@@ -12,7 +12,9 @@ export class LockService {
   async lock(): Promise<void> {
     const res = await this.client.getJson<{ d?: { LockObject?: string } }>(`${LockService.SERVICE}CatsLock`);
     if (res?.d?.LockObject !== "X") {
-      throw new TimesheetError("The timesheet is currently locked by another session (open in the Fiori app?). Close it and retry.");
+      throw new TimesheetError(
+        "The timesheet is currently locked by another session (open in the Fiori app?). Close it and retry.",
+      );
     }
   }
 

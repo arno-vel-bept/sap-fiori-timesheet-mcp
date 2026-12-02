@@ -7,25 +7,25 @@ filters are `yyyymmdd`; payload dates for entry creation are `YYYY-MM-DDT00:00:0
 
 ## Launchpad intents
 
-| Tile | Intent | UI5 app | OData service |
-| --- | --- | --- | --- |
-| Standard Timesheet | `#StandardTimesheet-manage` | `zhcm_tme_man` (`zhcm.mytimesheet`) | `/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/` |
-| Multiproject Timesheet | `#MultiprojectTimesheet-manage` | `zhcm_tme_man_v2` (`timesheet2ns`) | `/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_V2_SRV_01/` |
-| (lock used by Multiproject) | – | – | `/sap/opu/odata/sap/ZB_LOCK_SRV/` |
+| Tile                        | Intent                          | UI5 app                             | OData service                                      |
+| --------------------------- | ------------------------------- | ----------------------------------- | -------------------------------------------------- |
+| Standard Timesheet          | `#StandardTimesheet-manage`     | `zhcm_tme_man` (`zhcm.mytimesheet`) | `/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/`       |
+| Multiproject Timesheet      | `#MultiprojectTimesheet-manage` | `zhcm_tme_man_v2` (`timesheet2ns`)  | `/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_V2_SRV_01/` |
+| (lock used by Multiproject) | –                               | –                                   | `/sap/opu/odata/sap/ZB_LOCK_SRV/`                  |
 
 `GET /sap/bc/ui2/start_up` returns the user (`id`, `fullName`, `client`, `language`).
 
 ## Field codes (CATS)
 
-| Field | Meaning | UI label | Example |
-| --- | --- | --- | --- |
-| `AWART` | attendance / absence type | Att./Abs. type | `0010` Holiday (full day), `0800` Chargeable Hours, `0081` NCH-Order BAP, `0077` Administration, `F035` RTT |
-| `RAUFNR` | receiver (internal) order = **non-chargeable order** | NonCh. order | `900140` AI Incubator - NovaLabs (stored as `000000900140`) |
-| `RKDAUF` | receiving sales order = **chargeable order** | Ch. order | `3136787` (stored as `0003136787`) |
-| `RKDPOS` | sales order item | Rec. item | `000401` Trip costs (required with `RKDAUF`) |
-| `LTXA1` | short text (40 chars) | Short Text | free text |
-| `ZZTEXT` | description filled by SAP from the order | Text (read-only) | |
-| `ZZLAND` / `ZZBLAND` | country / state, some profiles | | |
+| Field                | Meaning                                              | UI label         | Example                                                                                                     |
+| -------------------- | ---------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `AWART`              | attendance / absence type                            | Att./Abs. type   | `0010` Holiday (full day), `0800` Chargeable Hours, `0081` NCH-Order BAP, `0077` Administration, `F035` RTT |
+| `RAUFNR`             | receiver (internal) order = **non-chargeable order** | NonCh. order     | `900140` AI Incubator - NovaLabs (stored as `000000900140`)                                                 |
+| `RKDAUF`             | receiving sales order = **chargeable order**         | Ch. order        | `3136787` (stored as `0003136787`)                                                                          |
+| `RKDPOS`             | sales order item                                     | Rec. item        | `000401` Trip costs (required with `RKDAUF`)                                                                |
+| `LTXA1`              | short text (40 chars)                                | Short Text       | free text                                                                                                   |
+| `ZZTEXT`             | description filled by SAP from the order             | Text (read-only) |                                                                                                             |
+| `ZZLAND` / `ZZBLAND` | country / state, some profiles                       |                  |                                                                                                             |
 
 Profile `MA-FACHL` (FR, company code 0810) exposes exactly these fields
 (`ProfileFields`).

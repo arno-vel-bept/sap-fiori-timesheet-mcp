@@ -1,0 +1,6 @@
+# Mechanical commits that `git blame` should skip:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub applies this file automatically.
+
+# style: format the code base with Biome
+c55802fb830e28ed1cc68699707f93bd76a5e33e

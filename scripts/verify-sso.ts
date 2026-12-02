@@ -26,14 +26,13 @@
  *      "silent": a headless, form-free round trip through the profile.
  *   4. Confirm the re-issued session authenticates a real /sap/bc/ui2/start_up.
  */
-import { existsSync, rmSync, mkdirSync } from "node:fs";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { chromium } from "playwright";
-import { resolveConfig } from "../src/config.js";
-import { SessionStore } from "../src/auth/session-store.js";
 import { SessionManager } from "../src/auth/session-manager.js";
+import { SessionStore } from "../src/auth/session-store.js";
+import { resolveConfig } from "../src/config.js";
 import { SapClient } from "../src/sap/client.js";
 
 const argv = process.argv.slice(2);
@@ -50,9 +49,12 @@ const store = new SessionStore(sessionFile);
 if (argv.includes("--clean")) rmSync(profileDir, { recursive: true, force: true });
 mkdirSync(dirname(profileDir), { recursive: true });
 
-const line = (s = "") => process.stdout.write(s + "\n");
+const line = (s = "") => process.stdout.write(`${s}\n`);
 let allOk = true;
-const record = (ok: boolean, label: string) => (line(`  ${ok ? "PASS" : "FAIL"}  ${label}`), (allOk = allOk && ok));
+function record(ok: boolean, label: string) {
+  line(`  ${ok ? "PASS" : "FAIL"}  ${label}`);
+  allOk = allOk && ok;
+}
 
 function manager() {
   return new SessionManager({
@@ -90,8 +92,14 @@ try {
   line("Phase 1 — establish a session (a browser window opens only on the very first run) …");
   const first = await manager().ensureSession({ interactive: true });
   line(`  method=${first.method}; SAP cookies exported: ${first.session.cookies.map((c) => c.name).join(", ")}`);
-  record(first.session.cookies.some((c) => c.name.startsWith("SAP_SESSIONID")), "SAP session cookie captured");
-  record(!first.session.cookies.some((c) => IDP_HOST_RE.test(c.domain)), "no identity-provider cookie in the exported session (it stays in the profile)");
+  record(
+    first.session.cookies.some((c) => c.name.startsWith("SAP_SESSIONID")),
+    "SAP session cookie captured",
+  );
+  record(
+    !first.session.cookies.some((c) => IDP_HOST_RE.test(c.domain)),
+    "no identity-provider cookie in the exported session (it stays in the profile)",
+  );
   line("");
 
   // ── Phase 2: relaunch a FRESH context and inspect the jar ────────────────────
@@ -103,11 +111,17 @@ try {
   line("  identity-provider cookies that survived the relaunch:");
   if (!idpCookies.length) line("    (none)");
   for (const c of idpCookies) {
-    const exp = c.expires && c.expires > 0 ? new Date(c.expires * 1000).toISOString() : "session-scoped (dropped on close)";
+    const exp =
+      c.expires && c.expires > 0 ? new Date(c.expires * 1000).toISOString() : "session-scoped (dropped on close)";
     line(`    ${c.name}  domain=${c.domain}  expires=${exp}`);
   }
-  line(`  (SAP cookies still in the profile after relaunch: ${sapInProfile.length} — expected 0, they are session-scoped)`);
-  record(persistentIdp.length > 0, "a persistent identity-provider cookie survived a full relaunch (the discriminating check)");
+  line(
+    `  (SAP cookies still in the profile after relaunch: ${sapInProfile.length} — expected 0, they are session-scoped)`,
+  );
+  record(
+    persistentIdp.length > 0,
+    "a persistent identity-provider cookie survived a full relaunch (the discriminating check)",
+  );
   line("");
 
   // ── Phase 3: expire the SAP session (clear the session file) → require SILENT ──
@@ -133,7 +147,11 @@ try {
   record(entitySets > 0, "re-issued SAP session authenticates the timesheet OData service (the tier the tools use)");
   line("");
 
-  line(allOk ? "RESULT: PASS — the persistent-profile silent-SSO design holds on the real system." : "RESULT: FAIL — see the failing checks above (try XFLOW_BROWSER_CHANNEL=chrome if the silent refresh was blocked).");
+  line(
+    allOk
+      ? "RESULT: PASS — the persistent-profile silent-SSO design holds on the real system."
+      : "RESULT: FAIL — see the failing checks above (try XFLOW_BROWSER_CHANNEL=chrome if the silent refresh was blocked).",
+  );
   line(`(the verify profile is kept at ${profileDir}; re-run without --clean to reuse it, or delete it with --clean)`);
   process.exitCode = allOk ? 0 : 1;
 } finally {

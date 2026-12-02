@@ -16,7 +16,7 @@ Constraints:
 - **No password must ever pass through the MCP** — not in the chat, not in the `env` block of the MCP config, not on disk. With SAML the password belongs to the IdP and nowhere else. We keep the current env block for backwards compat, but it will eventually be deprecated.
 - Friction must be near-zero after the first login. The tool is used daily.
 
-**Goal:** the MCP authenticates by *driving a real browser session that it owns*, capturing and reusing the resulting session — never a credential.
+**Goal:** the MCP authenticates by _driving a real browser session that it owns_, capturing and reusing the resulting session — never a credential.
 
 Non-goals: replaying the SAML assertion dance by hand in HTTP, or exchanging tokens. SAML has no refresh-token equivalent, and hand-rolled assertion replay breaks the moment IT retunes the IdP. Both are explicitly rejected.
 
@@ -26,10 +26,10 @@ Non-goals: replaying the SAML assertion dance by hand in HTTP, or exchanging tok
 
 The reason some SSO tools "complete instantly" is **not** that they cached the SAP cookie. They cached the **IdP session cookie**.
 
-| Cookie | Domain | Typical lifetime | Role |
-|---|---|---|---|
-| SAP session (`MYSAPSSO2`, `SAP_SESSIONID_<SID>_<client>`) | Fiori/SP host | Short — hours | Authenticates OData calls |
-| IdP session | ADFS / Azure AD / Okta host | Long — days, or weeks with "remember me" | Lets the IdP re-issue a SAML assertion **without showing a login form** |
+| Cookie                                                    | Domain                      | Typical lifetime                         | Role                                                                    |
+| --------------------------------------------------------- | --------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| SAP session (`MYSAPSSO2`, `SAP_SESSIONID_<SID>_<client>`) | Fiori/SP host               | Short — hours                            | Authenticates OData calls                                               |
+| IdP session                                               | ADFS / Azure AD / Okta host | Long — days, or weeks with "remember me" | Lets the IdP re-issue a SAML assertion **without showing a login form** |
 
 When a tool looks instant, the full SP → IdP → SP redirect still runs. But at the IdP hop, the IdP recognises **its own** cookie and auto-POSTs a fresh `SAMLResponse` back with no form and no MFA prompt. The short-lived SAP cookie is silently regenerated each round-trip.
 
@@ -37,7 +37,7 @@ When a tool looks instant, the full SP → IdP → SP redirect still runs. But a
 
 ---
 
-## 3. Design decision: persist the browser *profile*, not the cookies
+## 3. Design decision: persist the browser _profile_, not the cookies
 
 Do **not** harvest cookies, serialise them to a file, and re-inject them. That pattern is where the previous attempt broke, for the usual reasons:
 
@@ -105,7 +105,7 @@ ensureSession():
 
 Interactive login is the only step the user ever sees, and it happens roughly once per IdP-session lifetime.
 
-> **Constraint — profile lock.** A `userDataDir` can be opened by **one** context at a time, and `headless` is fixed at launch. Switching headless → headed for interactive login therefore means *close then relaunch against the same dir*. The cookies persist on disk across the relaunch, so nothing is lost. Do **not** attempt to open two contexts on the same dir concurrently — the second will fail to acquire the lock. If the MCP can run in multiple host apps at once (e.g. Claude Desktop + an IDE), add a single-flight lock around `ensureSession()` and consider a per-instance `userDataDir`.
+> **Constraint — profile lock.** A `userDataDir` can be opened by **one** context at a time, and `headless` is fixed at launch. Switching headless → headed for interactive login therefore means _close then relaunch against the same dir_. The cookies persist on disk across the relaunch, so nothing is lost. Do **not** attempt to open two contexts on the same dir concurrently — the second will fail to acquire the lock. If the MCP can run in multiple host apps at once (e.g. Claude Desktop + an IDE), add a single-flight lock around `ensureSession()` and consider a per-instance `userDataDir`.
 
 ---
 
@@ -131,8 +131,8 @@ import path from "node:path";
 
 export const CFG = {
   userDataDir: path.join(os.homedir(), ".fiori-mcp", "profile"),
-  fioriBaseUrl: process.env.FIORI_BASE_URL,          // e.g. https://fiori.example.corp
-  idpHostRe:    /login\.microsoftonline\.com|adfs\.example\.corp/i, // hosts that mean "not logged in"
+  fioriBaseUrl: process.env.FIORI_BASE_URL, // e.g. https://fiori.example.corp
+  idpHostRe: /login\.microsoftonline\.com|adfs\.example\.corp/i, // hosts that mean "not logged in"
   // A cheap authenticated endpoint used purely to test the session:
   pingUrl: (base) => `${base}/sap/opu/odata/sap/<SERVICE>/$metadata`,
   landingTimeoutMs: 15_000,
@@ -146,32 +146,35 @@ export const CFG = {
 import { chromium } from "playwright";
 import { CFG } from "./config.js";
 
-let ctx = null;          // current BrowserContext
-let headless = true;     // mode of the current ctx
+let ctx = null; // current BrowserContext
+let headless = true; // mode of the current ctx
 
 async function launch(mode) {
   headless = mode;
   ctx = await chromium.launchPersistentContext(CFG.userDataDir, {
     headless: mode,
-    channel: "chrome",        // real Chrome; fall back to omitting this if not installed
-    viewport: null,           // real window size when headed
+    channel: "chrome", // real Chrome; fall back to omitting this if not installed
+    viewport: null, // real window size when headed
     args: ["--no-first-run", "--no-default-browser-check"],
   });
   return ctx;
 }
 
 async function relaunch(mode) {
-  if (ctx) { await ctx.close(); ctx = null; }   // release the profile lock
+  if (ctx) {
+    await ctx.close();
+    ctx = null;
+  } // release the profile lock
   return launch(mode);
 }
 
 /** True iff a context.request response looks like a live OData reply (not a login redirect). */
 function isAuthenticated(res) {
-  if (!res.ok()) return false;                             // 401/403/5xx
+  if (!res.ok()) return false; // 401/403/5xx
   const url = new URL(res.url());
-  if (CFG.idpHostRe.test(url.host)) return false;          // bounced to IdP
+  if (CFG.idpHostRe.test(url.host)) return false; // bounced to IdP
   const ct = (res.headers()["content-type"] || "").toLowerCase();
-  return ct.includes("json") || ct.includes("xml");        // OData, not an HTML login page
+  return ct.includes("json") || ct.includes("xml"); // OData, not an HTML login page
 }
 
 async function probe() {
@@ -190,13 +193,10 @@ async function navigateForSession() {
   try {
     await page.goto(CFG.fioriBaseUrl, { waitUntil: "domcontentloaded" });
     // Success = we ended up on the Fiori host, not the IdP host.
-    await page.waitForURL(
-      (u) => !CFG.idpHostRe.test(new URL(u).host),
-      { timeout: CFG.landingTimeoutMs }
-    );
+    await page.waitForURL((u) => !CFG.idpHostRe.test(new URL(u).host), { timeout: CFG.landingTimeoutMs });
     return true;
   } catch {
-    return false;             // timed out sitting on the IdP login form
+    return false; // timed out sitting on the IdP login form
   } finally {
     await page.close();
   }
@@ -209,12 +209,12 @@ export async function ensureSession() {
   if (await probe()) return ctx;
 
   // 2) Silent refresh (IdP cookie may still be alive → auto-POST, no form)
-  if (await navigateForSession() && (await probe())) return ctx;
+  if ((await navigateForSession()) && (await probe())) return ctx;
 
   // 3) Interactive login — the only user-visible step
-  await relaunch(false);                          // headed, same profile dir
-  const ok = await navigateForSession();          // user logs in + MFA on the genuine IdP page
-  await relaunch(true);                           // back to headless for normal ops
+  await relaunch(false); // headed, same profile dir
+  const ok = await navigateForSession(); // user logs in + MFA on the genuine IdP page
+  await relaunch(true); // back to headless for normal ops
   if (ok && (await probe())) return ctx;
 
   throw new Error("Fiori SSO failed: could not establish an authenticated session.");
@@ -226,7 +226,10 @@ export function requestContext() {
 }
 
 export async function dispose() {
-  if (ctx) { await ctx.close(); ctx = null; }
+  if (ctx) {
+    await ctx.close();
+    ctx = null;
+  }
 }
 ```
 
@@ -237,9 +240,10 @@ import { ensureSession, requestContext } from "./session.js";
 
 export async function readEntries(dateFrom, dateTo) {
   await ensureSession();
-  const req = requestContext();                   // shares the persisted cookie jar
-  const url = `${CFG.fioriBaseUrl}/sap/opu/odata/sap/<SERVICE>/TimeEntries`
-            + `?$filter=Date ge datetime'${dateFrom}' and Date le datetime'${dateTo}'&$format=json`;
+  const req = requestContext(); // shares the persisted cookie jar
+  const url =
+    `${CFG.fioriBaseUrl}/sap/opu/odata/sap/<SERVICE>/TimeEntries` +
+    `?$filter=Date ge datetime'${dateFrom}' and Date le datetime'${dateTo}'&$format=json`;
   const res = await req.get(url, { headers: { Accept: "application/json" } });
   if (!res.ok()) throw new Error(`OData read failed: ${res.status()}`);
   return (await res.json()).d.results;
@@ -318,6 +322,6 @@ This single predicate drives the whole state machine and is robust to per-ICF-no
 
 If the SAML IdP is **ADFS** and the machines are **domain-joined**, ADFS may do Windows Integrated Auth (SPNEGO/Kerberos), which removes the browser entirely — no form, ever. On the Node side this means sending a `Negotiate` header from the existing Kerberos ticket (e.g. `kerberos`/`node-expose-sspi` bindings) rather than driving Playwright.
 
-This is strictly a *nice-to-have* and entirely contingent on IT's config. Recommendation: **ship the persistent-context design as the reliable baseline**, and probe whether SPNEGO is enabled as a later optimisation. The two can coexist — try Kerberos first, fall back to the browser flow.
+This is strictly a _nice-to-have_ and entirely contingent on IT's config. Recommendation: **ship the persistent-context design as the reliable baseline**, and probe whether SPNEGO is enabled as a later optimisation. The two can coexist — try Kerberos first, fall back to the browser flow.
 
 **Decision needed from IT:** is the IdP ADFS specifically, and are target machines domain-joined? That single answer decides whether the Kerberos path is worth building.

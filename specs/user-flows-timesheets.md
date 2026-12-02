@@ -10,7 +10,6 @@ As a user, I want:
 - To toggle the "retrieve staffing" option
 - To enable quick actions like "fill the entire open period with jobcode XXX", "fill the entire open period with admin code 0077",
 
-
 ## Multi-project timesheet
 
 As a user, I want:

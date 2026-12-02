@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 /**
  * Builds the MCPB bundle with esbuild only (`--no-install`: no network, ~1s) and drives the
@@ -37,14 +37,22 @@ describe("MCPB bundle", () => {
     child.stdout.on("data", (d) => (stdout += d));
     child.stderr.on("data", (d) => (stderr += d));
 
-    const send = (msg: unknown) => child.stdin.write(JSON.stringify(msg) + "\n");
-    send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "t", version: "0" } } });
+    const send = (msg: unknown) => child.stdin.write(`${JSON.stringify(msg)}\n`);
+    send({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "t", version: "0" } },
+    });
     send({ jsonrpc: "2.0", method: "notifications/initialized" });
     send({ jsonrpc: "2.0", id: 2, method: "tools/list" });
 
     // Wait until we have seen the response to id:2, or the child dies, or we time out.
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`timeout; stdout=${JSON.stringify(stdout)} stderr=${stderr}`)), 20_000);
+      const timer = setTimeout(
+        () => reject(new Error(`timeout; stdout=${JSON.stringify(stdout)} stderr=${stderr}`)),
+        20_000,
+      );
       child.on("exit", (code) => {
         clearTimeout(timer);
         reject(new Error(`server exited early (code ${code}); stderr=${stderr}`));

@@ -67,7 +67,10 @@ export function describeExpiry(d: Partial<SessionExpiryDetails>): string {
 export class SessionExpiredError extends Error {
   override readonly name = "SessionExpiredError";
   readonly details: SessionExpiryDetails;
-  constructor(message = `The SAP session has expired or is missing. ${LOGIN_HINT}`, details: Partial<SessionExpiryDetails> = {}) {
+  constructor(
+    message = `The SAP session has expired or is missing. ${LOGIN_HINT}`,
+    details: Partial<SessionExpiryDetails> = {},
+  ) {
     super(message);
     this.details = { kind: "unknown", ...details };
   }
@@ -188,7 +191,12 @@ export class SapClient {
   }
 
   /** Raw request with an already-serialized body (used for $batch). Handles CSRF. */
-  async mutateRaw(method: Method, path: string, body: string | undefined, headers: Record<string, string>): Promise<Response> {
+  async mutateRaw(
+    method: Method,
+    path: string,
+    body: string | undefined,
+    headers: Record<string, string>,
+  ): Promise<Response> {
     return this.mutate(method, path, body, headers, true);
   }
 
@@ -225,10 +233,17 @@ export class SapClient {
     // Fetch the token from the service root (or the path itself when it isn't under /sap/opu/odata).
     const m = /^(\/sap\/opu\/odata\/[^/]+\/[^/]+\/)/.exec(path);
     const tokenPath = m ? m[1] : path;
-    const res = await this.request("GET", tokenPath, { headers: { "x-csrf-token": "Fetch", accept: "application/json" } });
+    const res = await this.request("GET", tokenPath, {
+      headers: { "x-csrf-token": "Fetch", accept: "application/json" },
+    });
     const token = res.headers.get("x-csrf-token");
     if (!token) {
-      throw new SapError(res.status, `SAP did not return a CSRF token for GET ${res.url || this.url(tokenPath)} (${res.status} ${res.statusText}; x-csrf-token header absent)`, undefined, { method: "GET", url: res.url });
+      throw new SapError(
+        res.status,
+        `SAP did not return a CSRF token for GET ${res.url || this.url(tokenPath)} (${res.status} ${res.statusText}; x-csrf-token header absent)`,
+        undefined,
+        { method: "GET", url: res.url },
+      );
     }
     this.csrfToken = token;
     return token;
@@ -246,7 +261,10 @@ export class SapClient {
     const cookiesSent = cookieNamesIn(cookie);
     if (!cookie) {
       const d: SessionExpiryDetails = { kind: "no_cookies", method, url, cookiesSent, cookiesStored };
-      throw new SessionExpiredError(`No stored cookie applies to ${method} ${url} (host ${host}); ${describeExpiry({ cookiesStored })}. ${LOGIN_HINT}`, d);
+      throw new SessionExpiredError(
+        `No stored cookie applies to ${method} ${url} (host ${host}); ${describeExpiry({ cookiesStored })}. ${LOGIN_HINT}`,
+        d,
+      );
     }
     const res = await this.fetchImpl(url, {
       method,
@@ -279,8 +297,16 @@ export class SapClient {
     if (res.ok && ct.includes("text/html")) {
       const text = await res.clone().text();
       if (/loginfmt|saml|logon/i.test(text)) {
-        const d: SessionExpiryDetails = { kind: "login_page", ...base, contentType: ct, bodyExcerpt: bodyExcerpt(text) };
-        throw new SessionExpiredError(`SAP answered with a sign-in page instead of data: ${describeExpiry(d)}. ${LOGIN_HINT}`, d);
+        const d: SessionExpiryDetails = {
+          kind: "login_page",
+          ...base,
+          contentType: ct,
+          bodyExcerpt: bodyExcerpt(text),
+        };
+        throw new SessionExpiredError(
+          `SAP answered with a sign-in page instead of data: ${describeExpiry(d)}. ${LOGIN_HINT}`,
+          d,
+        );
       }
     }
     if (!res.ok && !(init.allowStatus ?? []).includes(res.status)) throw await this.toError(res, method);
@@ -294,7 +320,12 @@ export class SapClient {
     try {
       return JSON.parse(txt);
     } catch {
-      throw new SapError(res.status, `Expected JSON from ${method} ${res.url} (${res.status}, ${res.headers.get("content-type") ?? "no content-type"}) but got: ${bodyExcerpt(txt, 200)}`, txt, { method, url: res.url });
+      throw new SapError(
+        res.status,
+        `Expected JSON from ${method} ${res.url} (${res.status}, ${res.headers.get("content-type") ?? "no content-type"}) but got: ${bodyExcerpt(txt, 200)}`,
+        txt,
+        { method, url: res.url },
+      );
     }
   }
 

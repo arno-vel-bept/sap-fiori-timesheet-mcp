@@ -153,10 +153,17 @@ export function validateItem(item: EntryItem): void {
   }
 }
 
-export function itemLabel(parts: { attendanceType?: CodeText; order?: CodeText; salesOrder?: CodeText; salesOrderItem?: CodeText; shortText?: string }): string {
+export function itemLabel(parts: {
+  attendanceType?: CodeText;
+  order?: CodeText;
+  salesOrder?: CodeText;
+  salesOrderItem?: CodeText;
+  shortText?: string;
+}): string {
   const bits: string[] = [];
   const ct = (c?: CodeText) => (c ? (c.text && c.text !== c.code ? `${c.text} (${c.code})` : c.code) : "");
-  if (parts.salesOrder) bits.push(ct(parts.salesOrder) + (parts.salesOrderItem ? ` / ${ct(parts.salesOrderItem)}` : ""));
+  if (parts.salesOrder)
+    bits.push(ct(parts.salesOrder) + (parts.salesOrderItem ? ` / ${ct(parts.salesOrderItem)}` : ""));
   if (parts.order) bits.push(ct(parts.order));
   if (parts.attendanceType) bits.push(ct(parts.attendanceType));
   if (parts.shortText) bits.push(`"${parts.shortText}"`);

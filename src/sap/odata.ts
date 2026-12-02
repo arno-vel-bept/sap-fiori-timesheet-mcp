@@ -100,7 +100,7 @@ export function buildBatch(
       );
     }
   }
-  return { body: parts.join("") + `--${boundary}--${CRLF}`, contentType: `multipart/mixed; boundary=${boundary}` };
+  return { body: `${parts.join("")}--${boundary}--${CRLF}`, contentType: `multipart/mixed; boundary=${boundary}` };
 }
 
 export interface BatchPart {

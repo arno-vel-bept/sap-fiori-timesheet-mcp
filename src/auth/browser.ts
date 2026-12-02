@@ -1,12 +1,14 @@
 import { spawn } from "node:child_process";
-import { mkdir, chmod } from "node:fs/promises";
+import { chmod, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { chromium, type BrowserContext } from "playwright";
+import { type BrowserContext, chromium } from "playwright";
 
 /** Playwright's error when the browser binary was never downloaded. */
 export function isMissingBrowserError(err: unknown): boolean {
   const msg = (err as Error)?.message ?? String(err);
-  return /Executable doesn't exist|browserType\.launch.*(?:install|doesn't exist)|Please run the following command to download new browsers/i.test(msg);
+  return /Executable doesn't exist|browserType\.launch.*(?:install|doesn't exist)|Please run the following command to download new browsers/i.test(
+    msg,
+  );
 }
 
 /** Chromium's refusal to open a user-data-dir that another browser process already holds. */
@@ -34,16 +36,23 @@ export async function installChromium(onStatus?: (m: string) => void): Promise<v
     // Playwright's installer prints a progress bar to stdout. When this runs inside the MCP
     // server, stdout IS the JSON-RPC channel, so send the child's stdout to our stderr instead
     // (harmless for the CLI, essential for the bundle). Stderr passes through untouched.
-    const child = spawn(process.execPath, [cli, "install", "chromium"], { stdio: ["ignore", process.stderr, "inherit"] });
+    const child = spawn(process.execPath, [cli, "install", "chromium"], {
+      stdio: ["ignore", process.stderr, "inherit"],
+    });
     child.on("error", reject);
-    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`playwright install chromium exited with code ${code}`))));
+    child.on("exit", (code) =>
+      code === 0 ? resolve() : reject(new Error(`playwright install chromium exited with code ${code}`)),
+    );
   });
 }
 
 /**
  * Runs `fn`; if it fails because the Playwright browser is missing, installs it once and retries.
  */
-export async function withBrowserInstalled<T>(fn: () => Promise<T>, opts: { install?: (onStatus?: (m: string) => void) => Promise<void>; onStatus?: (m: string) => void } = {}): Promise<T> {
+export async function withBrowserInstalled<T>(
+  fn: () => Promise<T>,
+  opts: { install?: (onStatus?: (m: string) => void) => Promise<void>; onStatus?: (m: string) => void } = {},
+): Promise<T> {
   try {
     return await fn();
   } catch (err) {

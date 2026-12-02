@@ -12,19 +12,23 @@
  * package's build. The supported path is: clone, `npm install && npm run build`,
  * `npm link` (documented in the README).
  */
-import { describe, expect, it } from "vitest";
+
 import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { mkdtempSync, existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { describe, expect, it } from "vitest";
 
 const run = promisify(execFile);
 const enabled = process.env.XFLOW_INSTALL_E2E === "1";
 /** vitest runs under pnpm, which exports npm_config_* that would leak into the npm we drive here. */
-const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^npm_/i.test(k))) as Record<string, string>;
+const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^npm_/i.test(k))) as Record<
+  string,
+  string
+>;
 
 async function checkInstalled(prefix: string, home: string) {
   const bin = join(prefix, "bin", "xflow-timesheet");

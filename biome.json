@@ -1,0 +1,255 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!website",
+      "!test/__contract__",
+      "!assets",
+      "!**/pnpm-lock.yaml",
+      "!**/*.md"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "trailingCommas": "all"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "suspicious": {
+        "noImportCycles": "error"
+      }
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "test/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off"
+          },
+          "suspicious": {
+            "noExplicitAny": "off",
+            "noTemplateCurlyInString": "off"
+          }
+        }
+      }
+    },
+    {
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/mcp/*"
+                    ],
+                    "message": "The CLI and the MCP server are separate entry points: share code through a lower layer, not through each other. (see the Code boundaries section of the Architecture docs page)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "includes": [
+        "src/cli/**"
+      ]
+    },
+    {
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/cli/*",
+                      "**/install/*"
+                    ],
+                    "message": "The MCP server must not depend on the CLI or its install helpers. (see the Code boundaries section of the Architecture docs page)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "includes": [
+        "src/mcp/**"
+      ]
+    },
+    {
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/cli/*",
+                      "**/mcp/*",
+                      "**/timesheet/*",
+                      "**/sap/*",
+                      "**/auth/*"
+                    ],
+                    "message": "install/ edits MCP client config files and depends on nothing else in src. (see the Code boundaries section of the Architecture docs page)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "includes": [
+        "src/install/**"
+      ]
+    },
+    {
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/cli/*",
+                      "**/mcp/*",
+                      "**/install/*",
+                      "**/auth/*"
+                    ],
+                    "message": "timesheet/ is the domain layer: it talks to SAP through SapClient and knows nothing of sign-in or the entry points. (see the Code boundaries section of the Architecture docs page)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "includes": [
+        "src/timesheet/**"
+      ]
+    },
+    {
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/cli/*",
+                      "**/mcp/*",
+                      "**/install/*",
+                      "**/timesheet/*"
+                    ],
+                    "message": "auth/ establishes SAP sessions and must not depend on the domain layer or the entry points. (see the Code boundaries section of the Architecture docs page)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "includes": [
+        "src/auth/**"
+      ]
+    },
+    {
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/cli/*",
+                      "**/mcp/*",
+                      "**/install/*",
+                      "**/timesheet/*",
+                      "**/auth/*",
+                      "!**/auth/session-store.js"
+                    ],
+                    "message": "sap/ is the HTTP/OData layer; from auth/ it may use only the Session type in session-store. (see the Code boundaries section of the Architecture docs page)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "includes": [
+        "src/sap/**"
+      ]
+    },
+    {
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "./*/**"
+                    ],
+                    "message": "config.ts and version.ts are leaves: they import nothing from src. (see the Code boundaries section of the Architecture docs page)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "includes": [
+        "src/config.ts",
+        "src/version.ts"
+      ]
+    }
+  ],
+  "json": {
+    "formatter": {
+      "expand": "always"
+    }
+  }
+}

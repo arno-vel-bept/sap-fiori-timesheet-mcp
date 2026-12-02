@@ -1,41 +1,83 @@
-import { describe, expect, it } from "vitest";
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { CLIENTS, clientConfigPath, mcpServerEntry, npxServerEntry, mergeMcpConfig, writeMcpConfig } from "../src/install/mcp-config.js";
+import { describe, expect, it } from "vitest";
 import { runCli } from "../src/cli/main.js";
+import {
+  CLIENTS,
+  clientConfigPath,
+  mcpServerEntry,
+  mergeMcpConfig,
+  npxServerEntry,
+  writeMcpConfig,
+} from "../src/install/mcp-config.js";
 
 describe("MCP install helpers", () => {
   it("knows the config file of each supported client", () => {
     const home = "/Users/me";
-    expect(clientConfigPath("claude-desktop", { home, platform: "darwin" })).toBe(join(home, "Library/Application Support/Claude/claude_desktop_config.json"));
-    expect(clientConfigPath("claude-desktop", { home: "C:\\Users\\me", platform: "win32", appData: "C:\\Users\\me\\AppData\\Roaming" })).toMatch(/AppData[\\/]Roaming[\\/]Claude[\\/]claude_desktop_config\.json$/);
+    expect(clientConfigPath("claude-desktop", { home, platform: "darwin" })).toBe(
+      join(home, "Library/Application Support/Claude/claude_desktop_config.json"),
+    );
+    expect(
+      clientConfigPath("claude-desktop", {
+        home: "C:\\Users\\me",
+        platform: "win32",
+        appData: "C:\\Users\\me\\AppData\\Roaming",
+      }),
+    ).toMatch(/AppData[\\/]Roaming[\\/]Claude[\\/]claude_desktop_config\.json$/);
     expect(clientConfigPath("claude-code", { home, platform: "darwin" })).toBe(join(home, ".claude.json"));
     expect(clientConfigPath("cursor", { home, platform: "darwin" })).toBe(join(home, ".cursor/mcp.json"));
-    expect(clientConfigPath("vscode", { home, platform: "darwin" })).toBe(join(home, "Library/Application Support/Code/User/mcp.json"));
+    expect(clientConfigPath("vscode", { home, platform: "darwin" })).toBe(
+      join(home, "Library/Application Support/Code/User/mcp.json"),
+    );
     expect(CLIENTS).toEqual(["claude-code", "claude-desktop", "cursor", "vscode"]);
   });
 
   it("builds a server entry that runs the installed binary (or node + dist for a checkout)", () => {
-    expect(mcpServerEntry({ binPath: "/usr/local/bin/xflow-timesheet-mcp" })).toEqual({ command: "/usr/local/bin/xflow-timesheet-mcp", args: [] });
-    expect(mcpServerEntry({ binPath: "/repo/bin/xflow-timesheet-mcp.js", nodePath: "/usr/bin/node" })).toEqual({ command: "/usr/bin/node", args: ["/repo/bin/xflow-timesheet-mcp.js"] });
-    expect(mcpServerEntry({ binPath: "/x", env: { XFLOW_SESSION_FILE: "/s.json" } })).toMatchObject({ env: { XFLOW_SESSION_FILE: "/s.json" } });
+    expect(mcpServerEntry({ binPath: "/usr/local/bin/xflow-timesheet-mcp" })).toEqual({
+      command: "/usr/local/bin/xflow-timesheet-mcp",
+      args: [],
+    });
+    expect(mcpServerEntry({ binPath: "/repo/bin/xflow-timesheet-mcp.js", nodePath: "/usr/bin/node" })).toEqual({
+      command: "/usr/bin/node",
+      args: ["/repo/bin/xflow-timesheet-mcp.js"],
+    });
+    expect(mcpServerEntry({ binPath: "/x", env: { XFLOW_SESSION_FILE: "/s.json" } })).toMatchObject({
+      env: { XFLOW_SESSION_FILE: "/s.json" },
+    });
   });
 
   it("builds a server entry that runs the package via npx (no local install needed)", () => {
-    expect(npxServerEntry({ packageName: "sap-fiori-timesheet-mcp" })).toEqual({ command: "npx", args: ["-y", "sap-fiori-timesheet-mcp@latest"] });
-    expect(npxServerEntry({ packageName: "sap-fiori-timesheet-mcp", version: "1.2.3" })).toEqual({ command: "npx", args: ["-y", "sap-fiori-timesheet-mcp@1.2.3"] });
-    expect(npxServerEntry({ packageName: "x", env: { XFLOW_SESSION_FILE: "/s.json" } })).toMatchObject({ env: { XFLOW_SESSION_FILE: "/s.json" } });
+    expect(npxServerEntry({ packageName: "sap-fiori-timesheet-mcp" })).toEqual({
+      command: "npx",
+      args: ["-y", "sap-fiori-timesheet-mcp@latest"],
+    });
+    expect(npxServerEntry({ packageName: "sap-fiori-timesheet-mcp", version: "1.2.3" })).toEqual({
+      command: "npx",
+      args: ["-y", "sap-fiori-timesheet-mcp@1.2.3"],
+    });
+    expect(npxServerEntry({ packageName: "x", env: { XFLOW_SESSION_FILE: "/s.json" } })).toMatchObject({
+      env: { XFLOW_SESSION_FILE: "/s.json" },
+    });
   });
 
   it("merges into mcpServers (Claude / Cursor) or servers (VS Code) without touching other keys, idempotently", () => {
     const entry = { command: "xflow-timesheet-mcp", args: [] };
-    const merged = mergeMcpConfig({ other: 1, mcpServers: { foo: { command: "foo" } } }, "xflow-timesheet", entry, "cursor");
+    const merged = mergeMcpConfig(
+      { other: 1, mcpServers: { foo: { command: "foo" } } },
+      "xflow-timesheet",
+      entry,
+      "cursor",
+    );
     expect(merged).toEqual({ other: 1, mcpServers: { foo: { command: "foo" }, "xflow-timesheet": entry } });
     expect(mergeMcpConfig(merged, "xflow-timesheet", entry, "cursor")).toEqual(merged);
-    expect(mergeMcpConfig({}, "xflow-timesheet", entry, "vscode")).toEqual({ servers: { "xflow-timesheet": { type: "stdio", ...entry } } });
-    expect(mergeMcpConfig(undefined, "xflow-timesheet", entry, "claude-code")).toEqual({ mcpServers: { "xflow-timesheet": entry } });
+    expect(mergeMcpConfig({}, "xflow-timesheet", entry, "vscode")).toEqual({
+      servers: { "xflow-timesheet": { type: "stdio", ...entry } },
+    });
+    expect(mergeMcpConfig(undefined, "xflow-timesheet", entry, "claude-code")).toEqual({
+      mcpServers: { "xflow-timesheet": entry },
+    });
   });
 
   it("writes the config file, creating it or preserving existing content", () => {
@@ -51,14 +93,16 @@ describe("MCP install helpers", () => {
     expect(j.theme).toBe("dark");
     expect(j.mcpServers.keep.command).toBe("k");
     expect(j.mcpServers["xflow-timesheet"].command).toBe("y");
-    expect(existsSync(file + ".bak")).toBe(true);
+    expect(existsSync(`${file}.bak`)).toBe(true);
   });
 
   it("refuses to overwrite a config file that is not valid JSON", () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-install-"));
     const file = join(dir, "mcp.json");
     writeFileSync(file, "{ not json");
-    expect(() => writeMcpConfig(file, "xflow-timesheet", { command: "x", args: [] }, "cursor")).toThrow(/not valid JSON/);
+    expect(() => writeMcpConfig(file, "xflow-timesheet", { command: "x", args: [] }, "cursor")).toThrow(
+      /not valid JSON/,
+    );
   });
 });
 
@@ -78,7 +122,10 @@ describe("xflow-timesheet install-mcp", () => {
     const r = await cli(["install-mcp", "--client", "claude-desktop", "--npx", "--print"]);
     expect(r.code, r.err).toBe(0);
     const cfg = JSON.parse(r.out);
-    expect(cfg.mcpServers["xflow-timesheet"]).toEqual({ command: "npx", args: ["-y", "sap-fiori-timesheet-mcp@latest"] });
+    expect(cfg.mcpServers["xflow-timesheet"]).toEqual({
+      command: "npx",
+      args: ["-y", "sap-fiori-timesheet-mcp@latest"],
+    });
   });
 
   it("--print shows the JSON snippet for a client without writing anything", async () => {

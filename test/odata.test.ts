@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { odataFilter, sapDate, isoDate, buildBatch, parseBatchResponse, unwrapResults, monthRange } from "../src/sap/odata.js";
+import {
+  buildBatch,
+  isoDate,
+  monthRange,
+  odataFilter,
+  parseBatchResponse,
+  sapDate,
+  unwrapResults,
+} from "../src/sap/odata.js";
 
 describe("OData v2 helpers", () => {
   it("builds $filter strings with quoted values and escaped quotes", () => {
-    expect(odataFilter({ Pernr: "08765432", StartDate: "20260901" })).toBe("Pernr eq '08765432' and StartDate eq '20260901'");
+    expect(odataFilter({ Pernr: "08765432", StartDate: "20260901" })).toBe(
+      "Pernr eq '08765432' and StartDate eq '20260901'",
+    );
     expect(odataFilter({ FieldValue: "O'Brien" })).toBe("FieldValue eq 'O''Brien'");
   });
 
@@ -15,7 +25,12 @@ describe("OData v2 helpers", () => {
   });
 
   it("computes a month range", () => {
-    expect(monthRange(2026, 9)).toEqual({ start: "20260901", end: "20260930", startIso: "2026-09-01", endIso: "2026-09-30" });
+    expect(monthRange(2026, 9)).toEqual({
+      start: "20260901",
+      end: "20260930",
+      startIso: "2026-09-01",
+      endIso: "2026-09-30",
+    });
     expect(monthRange(2024, 2).end).toBe("20240229");
   });
 
