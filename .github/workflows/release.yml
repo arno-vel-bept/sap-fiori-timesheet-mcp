@@ -1,0 +1,140 @@
+name: Release
+
+# One pipeline for every release artifact: the GitHub release, the .mcpb bundle attached to it,
+# and the npm package. release-please decides whether a release happens (by merging its release
+# PR); everything else hangs off its single `release_created` output, so the three can't diverge.
+#
+# How releases work, and the one-time setup this workflow needs, is in CONTRIBUTING.md and on
+# the docs site (reference/releases).
+on:
+  push:
+    branches: [main]
+
+# Nothing by default; each job asks for what it needs.
+permissions: {}
+
+# Never run two release pipelines at once, and never cancel one half-way through a publish.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and the GitHub release, push the release PR branch
+      pull-requests: write # open / update the release PR
+      issues: write # create and apply the "autorelease: …" labels
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      # Opens or updates the release PR on every push to main. When the push *is* the merge of
+      # that PR, it instead tags the merge commit and creates the GitHub release (notes taken
+      # from CHANGELOG.md). Configuration: release-please-config.json and
+      # .release-please-manifest.json.
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          # A PR opened with the default GITHUB_TOKEN does not trigger other workflows, so the
+          # required CI checks never run on the release PR. Setting the optional
+          # RELEASE_PLEASE_TOKEN secret (a fine-grained PAT or GitHub App token with contents +
+          # pull-requests write on this repo) fixes that; without it, close and reopen the
+          # release PR to start CI. See CONTRIBUTING.md.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    name: publish ${{ needs.release-please.outputs.tag_name }}
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # upload the .mcpb to the release and flag pre-releases
+      id-token: write # npm trusted publishing (OIDC) and the provenance attestation
+    env:
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+      VERSION: ${{ needs.release-please.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    # Every step below skips work that is already done, so "Re-run failed jobs" on this run is
+    # safe: it finishes a half-done release instead of failing on the parts that succeeded.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+
+      # Node 24 ships npm >= 11.5.1, which trusted publishing needs. No dependency cache here:
+      # a release build should not restore anything another workflow could have written.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # CI's tests run in parallel with this job on the same merge commit rather than before it,
+      # so at least make sure the tag, the version files and release-please agree.
+      - name: Check the tag matches the version files
+        run: |
+          set -euo pipefail
+          node scripts/check-versions.mjs
+          pkg_version="$(node -p "require('./package.json').version")"
+          if [ "${TAG}" != "v${pkg_version}" ] || [ "${VERSION}" != "${pkg_version}" ]; then
+            echo "::error::tag ${TAG} / release-please version ${VERSION} do not match package.json ${pkg_version}"
+            exit 1
+          fi
+
+      - run: pnpm install --frozen-lockfile
+
+      # dist/ for the npm package (built explicitly rather than relying on `prepare` under npm
+      # publish), then the .mcpb bundle for the GitHub release.
+      - run: pnpm build
+
+      - run: pnpm build:mcpb
+
+      - name: Attach the .mcpb to the GitHub release
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          bundles=(build/*.mcpb)
+          if [ "${#bundles[@]}" -ne 1 ]; then
+            echo "::error::expected exactly one build/*.mcpb, found ${#bundles[@]}"
+            exit 1
+          fi
+          bundle="${bundles[0]}"
+          name="$(basename "${bundle}")"
+          if gh release view "${TAG}" --json assets --jq '.assets[].name' | grep -Fxq "${name}"; then
+            echo "${name} is already attached to ${TAG}; leaving it as is."
+          else
+            gh release upload "${TAG}" "${bundle}"
+            echo "Attached ${name} ($(du -h "${bundle}" | cut -f1)) to ${TAG}."
+          fi
+
+      # A version with a pre-release suffix (e.g. 0.6.0-rc.1, cut with a Release-As footer) is
+      # flagged as a pre-release on GitHub. release-please's own `prerelease` option is not used
+      # because it would also flag every 0.x release.
+      - name: Flag pre-releases on GitHub
+        if: contains(env.VERSION, '-')
+        run: gh release edit "${TAG}" --prerelease
+
+      # Authenticates with npm trusted publishing (OIDC): no NPM_TOKEN secret is involved. The
+      # npm-side setup is described in CONTRIBUTING.md. Pre-releases go to the "next" dist-tag
+      # so `npm install sap-fiori-timesheet-mcp` keeps resolving to the latest stable version.
+      - name: Publish to npm
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./package.json').name")"
+          if npm view "${name}@${VERSION}" version >/dev/null 2>&1; then
+            echo "${name}@${VERSION} is already on npm; nothing to publish."
+            exit 0
+          fi
+          dist_tag=latest
+          case "${VERSION}" in *-*) dist_tag=next ;; esac
+          echo "Publishing ${name}@${VERSION} with dist-tag '${dist_tag}' (npm $(npm --version))."
+          npm publish --provenance --access public --tag "${dist_tag}"
