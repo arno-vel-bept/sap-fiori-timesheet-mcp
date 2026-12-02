@@ -7,8 +7,8 @@ Das Repository kennt drei Arten von Tests. Jede hat ihren eigenen Befehl, und nu
 
 | Befehl | Was ausgeführt wird | Voraussetzungen | In der CI |
 | --- | --- | --- | --- |
-| `pnpm test` (oder `pnpm test:unit`) | Unit- und Integrationstests in `test/*.test.ts`. Sie importieren die Quellen direkt und laufen gegen die In-Process-Fakes. | Das Chromium von Playwright für die Anmeldetests | `ci.yml`, unter Linux, macOS und Windows |
-| `pnpm test:e2e` | Black-Box-End-to-End-Suites in `test/e2e/` (Konfiguration: `vitest.e2e.config.ts`). Sie laufen gegen die ausgelieferten Artefakte. | npm; Chromium für die SSO-Suite; ein gebautes `.mcpb` für die Bundle-Suite | `e2e.yml` |
+| `pnpm test` (oder `pnpm test:unit`) | Unit- und Integrationstests in `test/*.test.ts`. Sie importieren die Quellen direkt und laufen gegen die In-Process-Fakes. | Das Chromium von Playwright für die Anmeldetests | `ci.yml`, unter Linux und Windows (macOS: siehe unten) |
+| `pnpm test:e2e` | Black-Box-End-to-End-Suites in `test/e2e/` (Konfiguration: `vitest.e2e.config.ts`). Sie laufen gegen die ausgelieferten Artefakte. | npm; Chromium für die SSO-Suite; ein gebautes `.mcpb` für die Bundle-Suite | `ci.yml` |
 | `pnpm test:e2e:real` | `test/e2e/real-xflow.test.ts` gegen das echte SAP-System (Konfiguration: `vitest.e2e-real.config.ts`) | Eine gespeicherte Sitzung aus einer Anmeldung durch einen Menschen | Nie |
 
 Ein einfaches `pnpm test` führt keine der beiden End-to-End-Suites aus.
@@ -56,7 +56,15 @@ XFLOW_INSTALL_E2E=0 XFLOW_MCPB_E2E=0 pnpm test:e2e test/e2e/user-flows.test.ts
 
 ### In der CI
 
-`.github/workflows/e2e.yml` läuft bei Pull Requests und bei Pushes auf `main`. Unter Linux führt der Workflow `pnpm build`, dann `pnpm build:mcpb` und dann `pnpm test:e2e` mit allen Suites aus. Unter macOS und Windows laufen die Installation über das gepackte npm-Paket und die User-Flows, ohne Bundle und ohne Browser. Der Chromium-Download wird genauso gecacht wie in `ci.yml`.
+`.github/workflows/ci.yml` bündelt alle Code-Prüfungen in einem Workflow: Lint und Typprüfung, die Unit-Tests und die End-to-End-Suites. Unter Linux führt der E2E-Job `pnpm build`, dann `pnpm build:mcpb` und dann `pnpm test:e2e` mit allen Suites aus und lädt die `.mcpb` als Build-Artefakt hoch. Unter Windows laufen die Installation über das gepackte npm-Paket und die User-Flows, ohne Bundle und ohne Browser.
+
+Was läuft, hängt davon ab, was sich geändert hat:
+
+- Ein Pull Request, der nur die Dokumentation ändert (`website/`, `docs/`, Markdown-Dateien), überspringt alle Jobs.
+- Linux und Windows laufen bei jedem anderen Pull Request.
+- macOS (Unit-Tests plus die E2E-Suites für das gepackte npm-Paket, in einem Job) läuft bei Pushes auf `main`, jeden Montag, bei manuellen Läufen und bei Pull Requests, die plattformabhängige Dateien ändern: `src/install/`, `scripts/`, `bin/`, `test/e2e/helpers/`, `package.json` oder `pnpm-lock.yaml`. Auf einem beliebigen Branch starten Sie ihn mit `gh workflow run ci.yml --ref <branch>`.
+
+Der Branch-Schutz verlangt nur einen einzigen Check, `ci-ok`. Er ist grün, wenn jeder Job erfolgreich war oder übersprungen wurde, und schlägt fehl, sobald ein Job fehlgeschlagen ist oder abgebrochen wurde.
 
 ## Die real-xflow-Suite
 

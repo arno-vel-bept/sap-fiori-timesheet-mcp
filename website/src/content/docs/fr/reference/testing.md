@@ -7,8 +7,8 @@ Le dépôt contient trois sortes de tests. Chacune a sa propre commande, et seul
 
 | Commande | Ce qu'elle lance | Prérequis | En CI |
 | --- | --- | --- | --- |
-| `pnpm test` (ou `pnpm test:unit`) | Les tests unitaires et d'intégration de `test/*.test.ts`. Ils importent directement les sources et s'exécutent contre les fakes intégrés au processus. | Le Chromium de Playwright pour les tests de connexion | `ci.yml`, sous Linux, macOS et Windows |
-| `pnpm test:e2e` | Les suites de bout en bout en boîte noire de `test/e2e/` (configuration : `vitest.e2e.config.ts`). Elles s'exécutent contre les artefacts livrés. | npm ; Chromium pour la suite SSO ; un `.mcpb` construit pour la suite du bundle | `e2e.yml` |
+| `pnpm test` (ou `pnpm test:unit`) | Les tests unitaires et d'intégration de `test/*.test.ts`. Ils importent directement les sources et s'exécutent contre les fakes intégrés au processus. | Le Chromium de Playwright pour les tests de connexion | `ci.yml`, sous Linux et Windows (macOS : voir plus bas) |
+| `pnpm test:e2e` | Les suites de bout en bout en boîte noire de `test/e2e/` (configuration : `vitest.e2e.config.ts`). Elles s'exécutent contre les artefacts livrés. | npm ; Chromium pour la suite SSO ; un `.mcpb` construit pour la suite du bundle | `ci.yml` |
 | `pnpm test:e2e:real` | `test/e2e/real-xflow.test.ts` contre le système SAP réel (configuration : `vitest.e2e-real.config.ts`) | Une session enregistrée à la suite d'une connexion faite par une personne | Jamais |
 
 Un simple `pnpm test` ne lance aucune des suites de bout en bout.
@@ -56,7 +56,15 @@ XFLOW_INSTALL_E2E=0 XFLOW_MCPB_E2E=0 pnpm test:e2e test/e2e/user-flows.test.ts
 
 ### En CI
 
-`.github/workflows/e2e.yml` s'exécute sur les pull requests et sur les push vers `main`. Sous Linux, il lance `pnpm build`, puis `pnpm build:mcpb`, puis `pnpm test:e2e` avec toutes les suites activées. Sous macOS et Windows, il lance l'installation du paquet npm et les parcours utilisateur, sans le bundle ni navigateur. Le téléchargement de Chromium est mis en cache de la même façon que dans `ci.yml`.
+`.github/workflows/ci.yml` regroupe toutes les vérifications du code dans un seul workflow : lint et vérification des types, tests unitaires et suites de bout en bout. Sous Linux, le job de bout en bout lance `pnpm build`, puis `pnpm build:mcpb`, puis `pnpm test:e2e` avec toutes les suites activées, et publie le `.mcpb` comme artefact de build. Sous Windows, il lance l'installation du paquet npm et les parcours utilisateur, sans le bundle ni navigateur.
+
+Ce qui s'exécute dépend de ce qui a changé :
+
+- Une pull request qui ne touche que la documentation (`website/`, `docs/`, fichiers Markdown) saute tous les jobs.
+- Linux et Windows s'exécutent sur toutes les autres pull requests.
+- macOS (tests unitaires et suites de bout en bout sur le paquet npm, dans un seul job) s'exécute sur les push vers `main`, chaque lundi, lors des lancements manuels et sur les pull requests qui touchent des fichiers sensibles à la plateforme : `src/install/`, `scripts/`, `bin/`, `test/e2e/helpers/`, `package.json` ou `pnpm-lock.yaml`. Pour le lancer sur n'importe quelle branche : `gh workflow run ci.yml --ref <branch>`.
+
+La protection de branche n'exige qu'une seule vérification, `ci-ok`. Elle réussit quand chaque job a réussi ou a été sauté, et échoue si un job a échoué ou a été annulé.
 
 ## La suite real-xflow
 

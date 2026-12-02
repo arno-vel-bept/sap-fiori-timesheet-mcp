@@ -50,7 +50,7 @@ Les commits sur `main` suivent les [Conventional Commits](https://www.convention
 
 Chaque étape de publication saute le travail déjà fait : un bundle déjà joint n'est pas renvoyé et une version déjà présente sur npm n'est pas republiée. Relancer une exécution de publication n'a donc aucun effet sur les parties qui ont réussi.
 
-`.github/workflows/ci.yml` (vérification des types, tests unitaires sous Linux, macOS et Windows, et construction de test du bundle) s'exécute à chaque pull request et à chaque push. Il ne publie rien.
+`.github/workflows/ci.yml` (lint, vérification des types, tests unitaires et de bout en bout, et construction de test du bundle) s'exécute sur les pull requests et les push qui modifient du code. Il ne publie rien, et `publish` ne l'attend pas : sur le commit de merge, les deux s'exécutent en parallèle.
 
 ## Préversions et versions forcées
 

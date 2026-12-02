@@ -50,7 +50,7 @@ Commits auf `main` folgen den [Conventional Commits](https://www.conventionalcom
 
 Jeder Veröffentlichungsschritt überspringt bereits erledigte Arbeit: Ein schon angehängtes Bundle wird nicht erneut hochgeladen, und eine Version, die schon auf npm liegt, wird nicht noch einmal veröffentlicht. Einen Release-Lauf erneut zu starten, ändert an den bereits erfolgreichen Teilen also nichts.
 
-`.github/workflows/ci.yml` (Typprüfung, Unit-Tests unter Linux, macOS und Windows sowie ein Testbuild des Bundles) läuft bei jedem Pull Request und jedem Push. Dieser Workflow veröffentlicht nichts.
+`.github/workflows/ci.yml` (Lint, Typprüfung, Unit- und End-to-End-Tests sowie ein Testbuild des Bundles) läuft bei Pull Requests und Pushes, die Code ändern. Dieser Workflow veröffentlicht nichts, und `publish` wartet nicht auf ihn: Auf dem Merge-Commit laufen beide parallel.
 
 ## Vorabversionen und erzwungene Versionen
 

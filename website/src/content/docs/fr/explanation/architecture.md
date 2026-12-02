@@ -61,7 +61,7 @@ Le bundle ne dépend pas de la plateforme (du JavaScript pur, plus le paquet Pla
 
 ## CI et publication des versions
 
-`.github/workflows/ci.yml` exécute la vérification des types et les tests unitaires sous Ubuntu, macOS et Windows (les tests de connexion pilotent un vrai Chromium headless), construit le bundle et, lors d'un push sur `main` qui modifie la version de `package.json`, crée une release GitHub à laquelle le `.mcpb` est joint et publie le paquet sur npm avec provenance. Publier une version revient donc à incrémenter la version dans les trois fichiers, à faire un commit et un push.
+`.github/workflows/ci.yml` exécute le lint et la vérification des types, les tests unitaires (les tests de connexion pilotent un vrai Chromium headless) et les suites de bout en bout sous Linux et Windows, puis construit le bundle ; macOS s'exécute après le merge, ainsi que sur les pull requests qui touchent des fichiers sensibles à la plateforme. `.github/workflows/release.yml` s'appuie sur release-please : le merge de sa PR de release crée le tag de la version, publie la release GitHub avec le `.mcpb` joint et publie le paquet sur npm avec provenance. Voir [Tests](/sap-fiori-timesheet-mcp/fr/reference/testing/) et [Publication des versions](/sap-fiori-timesheet-mcp/fr/reference/releases/).
 
 ## Tests
 
