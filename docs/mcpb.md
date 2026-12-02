@@ -74,26 +74,23 @@ esbuild step (used by the test suite).
 
 ## Releases (CI)
 
-`.github/workflows/ci.yml`:
+`.github/workflows/ci.yml` (pull requests and pushes; it never releases anything):
 
-- **test** — runs `pnpm typecheck` + `pnpm test:unit` on `ubuntu-latest`, `macos-latest` and
+- **test**: checks that the version files agree (`scripts/check-versions.mjs`), then runs
+  `pnpm typecheck` + `pnpm test:unit` on `ubuntu-latest`, `macos-latest` and
   `windows-latest` (the SSO-login unit tests drive a real headless Chromium, so the workflow
   runs `playwright install chromium` first).
-- **bundle** — builds the `.mcpb` once on Linux and uploads it as a workflow artifact. The
+- **bundle**: builds the `.mcpb` once on Linux and uploads it as a workflow artifact. The
   bundle is platform-independent (plain-JS server, pure-JS `playwright` package, no packed
   browser), so there is nothing per-OS to build.
-- **release** — on a push to `main`, if `package.json`'s `"version"` changed in that push
-  (checked with `git diff <before>..HEAD -- package.json`) and no `v<version>` release exists
-  yet, it creates a GitHub release `v<version>` with the `.mcpb` attached and auto-generated
-  notes. `workflow_dispatch` with **force_release** cuts one from the current version on demand.
 
-So the release step of shipping a new bundle is just the usual version bump:
-
-```bash
-# edit package.json, src/version.ts, manifest.json to the new version (a test enforces parity)
-git commit -am "chore: bump version to X.Y.Z"
-git push               # -> CI builds and publishes the vX.Y.Z release with the .mcpb
-```
+`.github/workflows/release.yml` (pushes to `main`) is driven by
+[release-please](https://github.com/googleapis/release-please). It keeps a release PR open
+that bumps `package.json`, `manifest.json`, `src/version.ts` and `CHANGELOG.md` from the
+Conventional Commits on `main`. Merging that PR tags `v<version>` and creates the GitHub
+release. In the same run, the **publish** job builds the `.mcpb` from the tag, attaches it to
+the release, and publishes the npm package. Nobody bumps the version by hand; see
+[CONTRIBUTING.md](../CONTRIBUTING.md) for commit types, pre-releases and `Release-As:`.
 
 ## Signing
 

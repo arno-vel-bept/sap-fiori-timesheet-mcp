@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!website", "!test/__contract__", "!assets", "!**/pnpm-lock.yaml"]
+    "includes": [
+      "**",
+      "!website",
+      "!test/__contract__",
+      "!assets",
+      "!**/pnpm-lock.yaml",
+      "!**/*.md"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -39,7 +46,9 @@
   },
   "overrides": [
     {
-      "includes": ["test/**"],
+      "includes": [
+        "test/**"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -61,7 +70,9 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/mcp/*"],
+                    "group": [
+                      "**/mcp/*"
+                    ],
                     "message": "The CLI and the MCP server are separate entry points: share code through a lower layer, not through each other. (see the Code boundaries section of the Architecture docs page)"
                   }
                 ]
@@ -70,7 +81,9 @@
           }
         }
       },
-      "includes": ["src/cli/**"]
+      "includes": [
+        "src/cli/**"
+      ]
     },
     {
       "linter": {
@@ -81,7 +94,10 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/cli/*", "**/install/*"],
+                    "group": [
+                      "**/cli/*",
+                      "**/install/*"
+                    ],
                     "message": "The MCP server must not depend on the CLI or its install helpers. (see the Code boundaries section of the Architecture docs page)"
                   }
                 ]
@@ -90,7 +106,9 @@
           }
         }
       },
-      "includes": ["src/mcp/**"]
+      "includes": [
+        "src/mcp/**"
+      ]
     },
     {
       "linter": {
@@ -101,7 +119,13 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/cli/*", "**/mcp/*", "**/timesheet/*", "**/sap/*", "**/auth/*"],
+                    "group": [
+                      "**/cli/*",
+                      "**/mcp/*",
+                      "**/timesheet/*",
+                      "**/sap/*",
+                      "**/auth/*"
+                    ],
                     "message": "install/ edits MCP client config files and depends on nothing else in src. (see the Code boundaries section of the Architecture docs page)"
                   }
                 ]
@@ -110,7 +134,9 @@
           }
         }
       },
-      "includes": ["src/install/**"]
+      "includes": [
+        "src/install/**"
+      ]
     },
     {
       "linter": {
@@ -121,7 +147,12 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/cli/*", "**/mcp/*", "**/install/*", "**/auth/*"],
+                    "group": [
+                      "**/cli/*",
+                      "**/mcp/*",
+                      "**/install/*",
+                      "**/auth/*"
+                    ],
                     "message": "timesheet/ is the domain layer: it talks to SAP through SapClient and knows nothing of sign-in or the entry points. (see the Code boundaries section of the Architecture docs page)"
                   }
                 ]
@@ -130,7 +161,9 @@
           }
         }
       },
-      "includes": ["src/timesheet/**"]
+      "includes": [
+        "src/timesheet/**"
+      ]
     },
     {
       "linter": {
@@ -141,7 +174,12 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/cli/*", "**/mcp/*", "**/install/*", "**/timesheet/*"],
+                    "group": [
+                      "**/cli/*",
+                      "**/mcp/*",
+                      "**/install/*",
+                      "**/timesheet/*"
+                    ],
                     "message": "auth/ establishes SAP sessions and must not depend on the domain layer or the entry points. (see the Code boundaries section of the Architecture docs page)"
                   }
                 ]
@@ -150,7 +188,9 @@
           }
         }
       },
-      "includes": ["src/auth/**"]
+      "includes": [
+        "src/auth/**"
+      ]
     },
     {
       "linter": {
@@ -177,7 +217,9 @@
           }
         }
       },
-      "includes": ["src/sap/**"]
+      "includes": [
+        "src/sap/**"
+      ]
     },
     {
       "linter": {
@@ -188,7 +230,9 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["./*/**"],
+                    "group": [
+                      "./*/**"
+                    ],
                     "message": "config.ts and version.ts are leaves: they import nothing from src. (see the Code boundaries section of the Architecture docs page)"
                   }
                 ]
@@ -197,7 +241,15 @@
           }
         }
       },
-      "includes": ["src/config.ts", "src/version.ts"]
+      "includes": [
+        "src/config.ts",
+        "src/version.ts"
+      ]
     }
-  ]
+  ],
+  "json": {
+    "formatter": {
+      "expand": "always"
+    }
+  }
 }

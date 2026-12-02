@@ -19,13 +19,23 @@
   "support": "https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/issues",
   "icon": "icon.png",
   "license": "MIT",
-  "keywords": ["sap", "fiori", "timesheet", "bearingpoint", "xflow", "cats", "odata"],
+  "keywords": [
+    "sap",
+    "fiori",
+    "timesheet",
+    "bearingpoint",
+    "xflow",
+    "cats",
+    "odata"
+  ],
   "server": {
     "type": "node",
     "entry_point": "server/index.js",
     "mcp_config": {
       "command": "node",
-      "args": ["${__dirname}/server/index.js"],
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
       "env": {
         "XFLOW_LAUNCHPAD_URL": "${user_config.launchpad_url}",
         "XFLOW_EMAIL": "${user_config.email}",
@@ -83,8 +93,14 @@
       "name": "login_start",
       "description": "Compatibility login with credentials (prefer sso_login): drives the Microsoft SSO form headlessly in the persistent profile. Returns done, otp_required, or number_match."
     },
-    { "name": "login_submit_otp", "description": "Provide the one-time verification code requested by login_start." },
-    { "name": "login_wait", "description": "Wait for the login to progress after a number_match step." },
+    {
+      "name": "login_submit_otp",
+      "description": "Provide the one-time verification code requested by login_start."
+    },
+    {
+      "name": "login_wait",
+      "description": "Wait for the login to progress after a number_match step."
+    },
     {
       "name": "logout",
       "description": "Delete the stored SAP session; with forgetIdentity also delete the browser profile that remembers the sign-in."
@@ -101,8 +117,14 @@
       "name": "std_open_days",
       "description": "Working days in open periods that still have missing hours, with the entries already booked on each."
     },
-    { "name": "std_calendar", "description": "Calendar days with target hours, working-day flag and period status." },
-    { "name": "std_entries", "description": "List time entries (counter, date, hours, status, item) in a date range." },
+    {
+      "name": "std_calendar",
+      "description": "Calendar days with target hours, working-day flag and period status."
+    },
+    {
+      "name": "std_entries",
+      "description": "List time entries (counter, date, hours, status, item) in a date range."
+    },
     {
       "name": "std_jobcodes",
       "description": "Which jobcodes (orders, sales orders, attendance types) a range contains, with days, hours, dates and share."
@@ -115,17 +137,38 @@
       "name": "std_staffing_apply",
       "description": "Book the staffing plan on open days that still miss the planned hours; returns created + skipped."
     },
-    { "name": "std_favorites", "description": "List favorite entries (name, default hours, item)." },
-    { "name": "std_favorite_add", "description": "Create a favorite." },
-    { "name": "std_favorite_remove", "description": "Delete a favorite by id." },
-    { "name": "std_attendance_types", "description": "Attendance / absence types (AWART codes)." },
+    {
+      "name": "std_favorites",
+      "description": "List favorite entries (name, default hours, item)."
+    },
+    {
+      "name": "std_favorite_add",
+      "description": "Create a favorite."
+    },
+    {
+      "name": "std_favorite_remove",
+      "description": "Delete a favorite by id."
+    },
+    {
+      "name": "std_attendance_types",
+      "description": "Attendance / absence types (AWART codes)."
+    },
     {
       "name": "std_chargeable_orders",
       "description": "Chargeable sales orders (RKDAUF) with client, partner and manager; resolves a numeric query by order code."
     },
-    { "name": "std_non_chargeable_orders", "description": "Non-chargeable receiver orders (RAUFNR)." },
-    { "name": "std_sales_order_items", "description": "Items (RKDPOS) of a chargeable sales order." },
-    { "name": "std_worklist", "description": "Worklist (assigned orders) for a date range." },
+    {
+      "name": "std_non_chargeable_orders",
+      "description": "Non-chargeable receiver orders (RAUFNR)."
+    },
+    {
+      "name": "std_sales_order_items",
+      "description": "Items (RKDPOS) of a chargeable sales order."
+    },
+    {
+      "name": "std_worklist",
+      "description": "Worklist (assigned orders) for a date range."
+    },
     {
       "name": "std_fill",
       "description": "Book the same item on several days (one entry per day). Give an item or a favorite."
@@ -138,8 +181,14 @@
       "name": "std_fill_open",
       "description": "Book one item on every open day of the range, each with that day's missing hours (optionally capped)."
     },
-    { "name": "std_update", "description": "Change the hours / item of an existing entry." },
-    { "name": "std_remove", "description": "Delete entries by counter (from std_entries / std_open_days)." },
+    {
+      "name": "std_update",
+      "description": "Change the hours / item of an existing entry."
+    },
+    {
+      "name": "std_remove",
+      "description": "Delete entries by counter (from std_entries / std_open_days)."
+    },
     {
       "name": "mp_months",
       "description": "Multiproject timesheet: months with status (open / PER_CLOSED) and totals."
@@ -148,7 +197,10 @@
       "name": "mp_month",
       "description": "Multiproject timesheet grid of a month: projects (columns) and days with hours per project."
     },
-    { "name": "mp_favorites", "description": "Favorites as listed by the multiproject app." },
+    {
+      "name": "mp_favorites",
+      "description": "Favorites as listed by the multiproject app."
+    },
     {
       "name": "mp_allocate",
       "description": "Allocate hours per day to a project in the multiproject timesheet (creates the column; 0 clears a day)."
@@ -172,7 +224,10 @@
   ],
   "compatibility": {
     "claude_desktop": ">=0.10.0",
-    "platforms": ["darwin", "win32"],
+    "platforms": [
+      "darwin",
+      "win32"
+    ],
     "runtimes": {
       "node": ">=20.0.0"
     }

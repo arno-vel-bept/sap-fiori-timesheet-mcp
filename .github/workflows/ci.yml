@@ -5,11 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      force_release:
-        description: "Cut a release from the current package.json version even if it did not change in the last push"
-        type: boolean
-        default: false
+
+# Nothing by default; each job asks for what it needs. Releases are cut by release.yml.
+permissions: {}
 
 # One in-flight run per branch/PR; new pushes cancel the old run (never cancel a push to main).
 concurrency:
@@ -28,20 +26,28 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
 
+      # package.json, manifest.json, src/version.ts and .release-please-manifest.json must
+      # carry the same version. Plain Node, no install: fails in seconds instead of after the
+      # test suite (test/mcpb-manifest.test.ts checks the same thing again).
+      - name: Check version files agree
+        run: node scripts/check-versions.mjs
+
       - run: pnpm install --frozen-lockfile
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -64,15 +70,17 @@ jobs:
     name: build .mcpb
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # The bundle is platform-independent: server/index.js is plain JS and the only shipped
     # dependency (the `playwright` npm package) is pure JS too — the Chromium binary is fetched
     # on the end user's machine at first login, never packed. So it is built once, on Linux.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -87,128 +95,9 @@ jobs:
           echo "Built $f ($(du -h "$f" | cut -f1))"
           unzip -l "$f"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mcpb-bundle
           path: build/*.mcpb
           if-no-files-found: error
           retention-days: 14
-
-  release:
-    name: release on version bump
-    needs: [test, bundle]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Decide whether to release
-        id: decide
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
-          FORCE: ${{ github.event.inputs.force_release }}
-        run: |
-          set -euo pipefail
-          version="$(node -p "require('./package.json').version")"
-          tag="v${version}"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
-
-          if gh release view "${tag}" >/dev/null 2>&1; then
-            echo "Release ${tag} already exists — nothing to do."
-            echo "release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [ "${FORCE:-false}" = "true" ]; then
-            echo "force_release requested."
-            echo "release=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Compare package.json between the commit before this push and now.
-          before="${BEFORE:-}"
-          if [ -z "${before}" ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
-            before="$(git rev-parse HEAD~1 2>/dev/null || true)"
-          fi
-          if [ -z "${before}" ]; then
-            echo "No previous commit to diff against — treating as a version change."
-            echo "release=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if git diff "${before}" HEAD -- package.json | grep -Eq '^[+-][[:space:]]*"version":'; then
-            echo "package.json \"version\" changed in ${before}..HEAD."
-            echo "release=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "package.json \"version\" unchanged — skipping release."
-            echo "release=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Download the bundle
-        if: steps.decide.outputs.release == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: mcpb-bundle
-          path: release-assets
-
-      - name: Create the GitHub release
-        if: steps.decide.outputs.release == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          ls -l release-assets
-          gh release create "${{ steps.decide.outputs.tag }}" \
-            release-assets/*.mcpb \
-            --title "${{ steps.decide.outputs.tag }}" \
-            --generate-notes \
-            --target "${{ github.sha }}"
-
-  publish-npm:
-    name: publish to npm
-    needs: [test, bundle]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      # Provenance attestation for the published package (npm publish --provenance).
-      id-token: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      # Publish the dist the package ships; build it explicitly so it does not depend on the
-      # "prepare" lifecycle hook running under npm publish.
-      - run: pnpm build
-
-      # Publishes only when this package.json "version" is not already on npm, so a push to main
-      # that did not bump the version is a no-op (matches the release job's version-bump gate).
-      # Needs NPM_TOKEN to be a Granular Access Token scoped to this package with 2FA bypass.
-      - name: Publish to npm if this version is new
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -euo pipefail
-          name="$(node -p "require('./package.json').name")"
-          version="$(node -p "require('./package.json').version")"
-          if npm view "${name}@${version}" version >/dev/null 2>&1; then
-            echo "${name}@${version} is already published — skipping."
-          else
-            echo "Publishing ${name}@${version} to npm."
-            npm publish --provenance --access public
-          fi
