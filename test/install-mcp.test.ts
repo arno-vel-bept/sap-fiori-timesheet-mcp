@@ -93,7 +93,7 @@ describe("MCP install helpers", () => {
     expect(j.theme).toBe("dark");
     expect(j.mcpServers.keep.command).toBe("k");
     expect(j.mcpServers["xflow-timesheet"].command).toBe("y");
-    expect(existsSync(file + ".bak")).toBe(true);
+    expect(existsSync(`${file}.bak`)).toBe(true);
   });
 
   it("refuses to overwrite a config file that is not valid JSON", () => {

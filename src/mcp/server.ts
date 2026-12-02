@@ -23,6 +23,9 @@ export interface McpServerOptions {
   log?: (line: string) => void;
 }
 
+/** The part of a tool result the call log reads. */
+type LoggedToolResult = { isError?: boolean; content?: { type: string; text?: string }[] } | undefined;
+
 const stderrLog = (line: string) => process.stderr.write(`${new Date().toISOString()} [xflow-timesheet] ${line}\n`);
 
 const itemSchema = z
@@ -110,11 +113,10 @@ export function createMcpServer(opts: McpServerOptions = {}): McpServer {
   const tool: McpServer["registerTool"] = (name, def, handler) =>
     server.registerTool(name, def, (async (...args: unknown[]) => {
       const started = Date.now();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const result = await (handler as (...a: unknown[]) => Promise<any>)(...args);
+      const result = await (handler as (...a: unknown[]) => Promise<LoggedToolResult>)(...args);
       const ms = Date.now() - started;
       if (result?.isError) {
-        const text: string = result.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
+        const text = result.content?.find((c) => c.type === "text")?.text ?? "";
         log(`tool ${name} failed (${ms}ms): ${text.split("\n")[0]}`);
       } else log(`tool ${name} ok (${ms}ms)`);
       return result;

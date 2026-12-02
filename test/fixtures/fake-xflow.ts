@@ -9,7 +9,7 @@
  *   /sap/opu/odata/sap/ZB_LOCK_SRV/                       CatsLock / CatsRelock / CatsUnlock
  */
 import http from "node:http";
-import { AddressInfo } from "node:net";
+import type { AddressInfo } from "node:net";
 
 export const PERNR = "08765432";
 const STD = "/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/";
@@ -299,12 +299,12 @@ export async function startFakeXflow(seed: Partial<FakeXflow["state"]> = {}): Pr
               "/IWBEP/CM_MGW_RT/032",
             );
           return results(
-            daysBetween(f.StartDate, f.EndDate).map((Date) => ({
+            daysBetween(f.StartDate, f.EndDate).map((date) => ({
               Pernr: "00000000",
-              Date,
-              Status: state.closedMonths.has(monthKey(Date)) ? "PER_CLOSED" : "YACTION",
-              TargetHours: isWeekend(Date) ? "0.00" : "8.00",
-              WorkingDay: isWeekend(Date) ? "FALSE" : "TRUE",
+              Date: date,
+              Status: state.closedMonths.has(monthKey(date)) ? "PER_CLOSED" : "YACTION",
+              TargetHours: isWeekend(date) ? "0.00" : "8.00",
+              WorkingDay: isWeekend(date) ? "FALSE" : "TRUE",
               EndDate: "",
               StartDate: "",
               FirstDayOfWeek: "MONDAY",
@@ -559,12 +559,12 @@ export async function startFakeXflow(seed: Partial<FakeXflow["state"]> = {}): Pr
               "/IWBEP/CM_MGW_RT/032",
             );
           return results(
-            daysBetween(f.StartDate, f.EndDate).map((Date) => ({
+            daysBetween(f.StartDate, f.EndDate).map((date) => ({
               Pernr: PERNR,
-              Date,
-              Status: state.closedMonths.has(monthKey(Date)) ? "PER_CLOSED" : "YACTION",
-              TargetHours: isWeekend(Date) ? "0.00" : "8.00",
-              WorkingDay: isWeekend(Date) ? "TRUE" : "TRUE",
+              Date: date,
+              Status: state.closedMonths.has(monthKey(date)) ? "PER_CLOSED" : "YACTION",
+              TargetHours: isWeekend(date) ? "0.00" : "8.00",
+              WorkingDay: isWeekend(date) ? "TRUE" : "TRUE",
               EndDate: f.EndDate,
               StartDate: f.StartDate,
             })),
@@ -848,7 +848,7 @@ export async function startFakeXflow(seed: Partial<FakeXflow["state"]> = {}): Pr
           }
         }
         res.writeHead(202, { "content-type": `multipart/mixed; boundary=${rb}` });
-        res.end(responses.join("") + `--${rb}--\r\n`);
+        res.end(`${responses.join("")}--${rb}--\r\n`);
       }
     });
   });

@@ -103,7 +103,7 @@ export function writeMcpConfig(
   }
   const config = mergeMcpConfig(existing, name, entry, client);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+  writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
   return { created, config };
 }
 

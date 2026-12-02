@@ -23,7 +23,7 @@ function io(answers: string[]) {
   stderr.on("data", (c) => {
     err += c.toString();
     const next = answers.shift();
-    if (next !== undefined) setImmediate(() => stdin.write(next + "\n"));
+    if (next !== undefined) setImmediate(() => stdin.write(`${next}\n`));
   });
   return { stdin, stdout, stderr, out: () => out, err: () => err };
 }

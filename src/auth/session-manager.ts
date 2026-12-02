@@ -3,7 +3,7 @@ import { rm } from "node:fs/promises";
 import type { BrowserContext, Page } from "playwright";
 import { describeExpiry, SapClient, SessionExpiredError, type SessionExpiryDetails } from "../sap/client.js";
 import { launchPersistentProfile } from "./browser.js";
-import { describeCookies, type SessionData, SessionStore } from "./session-store.js";
+import { describeCookies, type SessionData, type SessionStore } from "./session-store.js";
 import {
   type CredentialProvider,
   describeLaunchpadWait,

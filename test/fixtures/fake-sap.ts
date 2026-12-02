@@ -4,7 +4,7 @@
  * the IdP when the session is gone.
  */
 import http from "node:http";
-import { AddressInfo } from "node:net";
+import type { AddressInfo } from "node:net";
 
 export interface FakeSap {
   baseUrl: string;

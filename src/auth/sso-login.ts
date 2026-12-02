@@ -424,6 +424,7 @@ export async function runHandshake(
         (
           await page
             .locator("body")
+            // biome-ignore lint/performance/useDomNodeTextContent: quote the IdP page as the user sees it, not its hidden markup text
             .innerText()
             .catch(() => "")
         )
@@ -458,6 +459,7 @@ export async function runHandshake(
         otpError,
         await page
           .locator("body")
+          // biome-ignore lint/performance/useDomNodeTextContent: quote the IdP page as the user sees it, not its hidden markup text
           .innerText()
           .catch(() => ""),
       ]
@@ -542,7 +544,6 @@ export async function runHandshake(
       }
     }
     await sleep(poll);
-    continue;
   }
   const title = await page.title().catch(() => "");
   throw new LoginError("timeout", `Timed out during SSO login on "${title}" (${page.url()})`);

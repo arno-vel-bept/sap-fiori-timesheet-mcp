@@ -383,14 +383,12 @@ export class StandardTimesheet {
     }));
     const results = await this.submit([...deletes, ...creates]);
     return {
-      removed: results
-        .slice(0, deletes.length)
-        .map((r, i) => ({
-          ok: r.ok,
-          counter: deletes[i].counter,
-          date: deletes[i].date,
-          ...(r.error ? { error: r.error } : {}),
-        })),
+      removed: results.slice(0, deletes.length).map((r, i) => ({
+        ok: r.ok,
+        counter: deletes[i].counter,
+        date: deletes[i].date,
+        ...(r.error ? { error: r.error } : {}),
+      })),
       created: results.slice(deletes.length),
     };
   }
@@ -616,25 +614,27 @@ export class StandardTimesheet {
   async remove(counters: string[], range: { from: string; to: string }): Promise<SubmitResult[]> {
     const existing = await this.entries(range.from, range.to);
     const byCounter = new Map(existing.map((e) => [e.counter, e]));
-    const known = counters.filter((c) => byCounter.has(c));
+    const notFound = (counter: string): SubmitResult => ({
+      ok: false,
+      counter,
+      error: `Entry ${counter} not found between ${range.from} and ${range.to}`,
+    });
+    const known = counters.flatMap((c) => byCounter.get(c) ?? []);
     const results = new Map<string, SubmitResult>();
-    for (const c of counters)
-      if (!byCounter.has(c))
-        results.set(c, { ok: false, counter: c, error: `Entry ${c} not found between ${range.from} and ${range.to}` });
     if (known.length) {
       const res = await this.submit(
-        known.map((c) => ({
+        known.map((e) => ({
           op: "D" as const,
-          date: byCounter.get(c)!.date,
-          counter: c,
-          item: byCounter.get(c)!.item,
-          hours: byCounter.get(c)!.hours,
+          date: e.date,
+          counter: e.counter,
+          item: e.item,
+          hours: e.hours,
           release: false,
         })),
       );
-      res.forEach((r, i) => results.set(known[i], { ...r, counter: known[i] }));
+      for (const [i, r] of res.entries()) results.set(known[i].counter, { ...r, counter: known[i].counter });
     }
-    return counters.map((c) => results.get(c)!);
+    return counters.map((c) => results.get(c) ?? notFound(c));
   }
 
   /** Low-level: posts C/U/D operations as the app does (POST TimeEntries inside a $batch). */

@@ -37,7 +37,7 @@ describe("MCPB bundle", () => {
     child.stdout.on("data", (d) => (stdout += d));
     child.stderr.on("data", (d) => (stderr += d));
 
-    const send = (msg: unknown) => child.stdin.write(JSON.stringify(msg) + "\n");
+    const send = (msg: unknown) => child.stdin.write(`${JSON.stringify(msg)}\n`);
     send({
       jsonrpc: "2.0",
       id: 1,

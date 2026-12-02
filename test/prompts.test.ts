@@ -10,7 +10,7 @@ function fakeTty(answers: string[]) {
   // Feed answers lazily: each time something is written to output (a prompt), push the next line.
   output.on("data", () => {
     const next = answers.shift();
-    if (next !== undefined) setImmediate(() => input.write(next + "\n"));
+    if (next !== undefined) setImmediate(() => input.write(`${next}\n`));
   });
   return { input, output, text: () => written };
 }

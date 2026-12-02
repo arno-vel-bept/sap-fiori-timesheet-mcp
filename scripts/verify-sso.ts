@@ -49,9 +49,12 @@ const store = new SessionStore(sessionFile);
 if (argv.includes("--clean")) rmSync(profileDir, { recursive: true, force: true });
 mkdirSync(dirname(profileDir), { recursive: true });
 
-const line = (s = "") => process.stdout.write(s + "\n");
+const line = (s = "") => process.stdout.write(`${s}\n`);
 let allOk = true;
-const record = (ok: boolean, label: string) => (line(`  ${ok ? "PASS" : "FAIL"}  ${label}`), (allOk = allOk && ok));
+function record(ok: boolean, label: string) {
+  line(`  ${ok ? "PASS" : "FAIL"}  ${label}`);
+  allOk = allOk && ok;
+}
 
 function manager() {
   return new SessionManager({

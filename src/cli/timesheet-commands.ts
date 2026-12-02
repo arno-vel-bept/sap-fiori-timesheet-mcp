@@ -59,7 +59,7 @@ function planTable(plan: AllocationPlan): string {
     table(
       plan.days.map((d) => {
         const row: Record<string, unknown> = { date: d.date, target: fmtHours(d.targetHours) };
-        header.forEach((h, i) => (row[h] = fmtHours(d.hours[i])));
+        for (const [i, h] of header.entries()) row[h] = fmtHours(d.hours[i]);
         row.total = fmtHours(d.hours.reduce((a, b) => a + b, 0));
         return row;
       }),
@@ -85,7 +85,8 @@ async function resolveItem(
   let hours = o.hours ? Number(o.hours) : undefined;
   if (o.favorite) {
     const favs = await ts.favorites();
-    const f = favs.find((x) => x.id === o.favorite || x.name.toLowerCase() === o.favorite!.toLowerCase());
+    const wanted = o.favorite.toLowerCase();
+    const f = favs.find((x) => x.id === o.favorite || x.name.toLowerCase() === wanted);
     if (!f) throw new TimesheetError(`No favorite "${o.favorite}". Known: ${favs.map((x) => x.name).join(", ")}`);
     item = { ...f.item, ...item };
     hours ??= f.hours;
@@ -307,7 +308,8 @@ export function registerTimesheetCommands(program: Command, ctx: CommandContext)
       let hours = o.hours ? Number(o.hours) : undefined;
       if (o.favorite) {
         const favs = await ts.favorites();
-        const f = favs.find((x) => x.id === o.favorite || x.name.toLowerCase() === o.favorite!.toLowerCase());
+        const wanted = o.favorite.toLowerCase();
+        const f = favs.find((x) => x.id === o.favorite || x.name.toLowerCase() === wanted);
         if (!f) throw new TimesheetError(`No favorite "${o.favorite}". Known: ${favs.map((x) => x.name).join(", ")}`);
         item = { ...f.item, ...item };
         hours ??= f.hours;
@@ -520,7 +522,7 @@ export function registerTimesheetCommands(program: Command, ctx: CommandContext)
             `Dry run — nothing written. Would book ${plan.toBook.length} planned entr${plan.toBook.length === 1 ? "y" : "ies"}:`,
           );
           ctx.out(table(plan.toBook.map((b) => ({ date: b.date, hours: fmtHours(b.hours), planned: b.label }))));
-          if (plan.skipped.length) ctx.out("\nSkipped:\n" + table(plan.skipped));
+          if (plan.skipped.length) ctx.out(`\nSkipped:\n${table(plan.skipped)}`);
           return;
         }
         if (!o.apply) {
@@ -545,7 +547,7 @@ export function registerTimesheetCommands(program: Command, ctx: CommandContext)
               })),
             ),
           );
-          if (res.skipped.length) ctx.out("\nSkipped:\n" + table(res.skipped));
+          if (res.skipped.length) ctx.out(`\nSkipped:\n${table(res.skipped)}`);
         }
         if (res.created.some((r) => !r.ok)) ctx.fail();
       },

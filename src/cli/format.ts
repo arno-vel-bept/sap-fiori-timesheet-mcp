@@ -29,8 +29,8 @@ export function expandDates(args: string[], opts: { includeWeekends?: boolean } 
   for (const arg of args.flatMap((a) => a.split(","))) {
     const range = /^(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/.exec(arg.trim());
     if (range) {
-      const d = new Date(range[1] + "T00:00:00");
-      const end = new Date(range[2] + "T00:00:00");
+      const d = new Date(`${range[1]}T00:00:00`);
+      const end = new Date(`${range[2]}T00:00:00`);
       if (Number.isNaN(d.getTime()) || Number.isNaN(end.getTime())) throw new Error(`Invalid date range "${arg}"`);
       while (d <= end) {
         const dow = d.getDay();

@@ -86,7 +86,7 @@ if (result.errors.length) die(`esbuild reported ${result.errors.length} error(s)
 // ---------------------------------------------------------------- static files
 writeFileSync(
   join(stage, "package.json"),
-  JSON.stringify(
+  `${JSON.stringify(
     {
       name: `${pkg.name}-bundle`,
       version: pkg.version,
@@ -97,7 +97,7 @@ writeFileSync(
     },
     null,
     2,
-  ) + "\n",
+  )}\n`,
 );
 cpSync(manifestPath, join(stage, "manifest.json"));
 for (const f of ["icon.png", "LICENSE", ".mcpbignore"]) {

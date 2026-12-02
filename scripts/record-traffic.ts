@@ -44,7 +44,7 @@ page.on("response", async (res) => {
     ]),
     requestBody: req.postData(),
     responseHeaders: pick(res.headers(), ["content-type", "x-csrf-token", "dataserviceversion", "sap-contextid"]),
-    body: body && body.length > 200_000 ? body.slice(0, 200_000) + "…[truncated]" : body,
+    body: body && body.length > 200_000 ? `${body.slice(0, 200_000)}…[truncated]` : body,
   });
 });
 const base = cfg.launchpadUrl.split("#")[0];

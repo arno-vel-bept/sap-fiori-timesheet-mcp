@@ -29,8 +29,8 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
   const stdout = io.stdout ?? process.stdout;
   const stderr = io.stderr ?? process.stderr;
   const stdin = io.stdin ?? process.stdin;
-  const out = (s: string) => stdout.write(s + "\n");
-  const err = (s: string) => stderr.write(s + "\n");
+  const out = (s: string) => stdout.write(`${s}\n`);
+  const err = (s: string) => stderr.write(`${s}\n`);
 
   let exitCode = 0;
   const program = new Command("xflow-timesheet")

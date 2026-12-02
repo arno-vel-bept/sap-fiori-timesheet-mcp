@@ -23,7 +23,7 @@
  *   expireIdpSession()  -> every idp_session issued so far stops being accepted
  */
 import http from "node:http";
-import { AddressInfo } from "node:net";
+import type { AddressInfo } from "node:net";
 
 export interface FakeIdpOptions {
   email: string;
@@ -316,7 +316,9 @@ export async function startFakeIdp(opts: FakeIdpOptions): Promise<FakeIdp> {
     kmsiBodies,
     expireSapSession: () => void sapGen++,
     expireIdpSession: () => void idpGen++,
-    rejectOData: (on) => void (odataRejects = on),
+    rejectOData: (on) => {
+      odataRejects = on;
+    },
     close: () =>
       new Promise((r) => {
         // A persistent browser (login_start tests) may still hold a keep-alive socket; drop it so

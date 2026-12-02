@@ -1,6 +1,6 @@
 import { type Browser, chromium } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { type CredentialProvider, LoginError, ssoLogin } from "../src/auth/sso-login.js";
+import { type CredentialProvider, type LoginError, ssoLogin } from "../src/auth/sso-login.js";
 import { type FakeIdp, startFakeIdp } from "./fixtures/fake-idp.js";
 
 let browser: Browser;

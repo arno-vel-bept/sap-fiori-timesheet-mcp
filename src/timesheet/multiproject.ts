@@ -392,7 +392,7 @@ export class MultiprojectTimesheet {
               slots.map((s) => s.share),
             );
         p.hours = parts;
-        parts.forEach((h, i) => (given[i] = round2(given[i] + h)));
+        for (const [i, h] of parts.entries()) given[i] = round2(given[i] + h);
       });
     } else {
       let slotIdx = 0;
@@ -447,9 +447,12 @@ export class MultiprojectTimesheet {
       for (const r of rows) if (dates.has(r.DATE)) for (const c of columns) (r[c.COLNAME] as RawCell).HOURS = "";
       plan.slots.forEach((slot, i) => {
         const col = ensureColumn(columns, rows, slot.project);
-        for (const d of plan.days)
-          if (d.hours[i] > 0)
-            (rows.find((r) => r.DATE === d.date)![col.COLNAME] as RawCell).HOURS = d.hours[i].toFixed(2);
+        for (const d of plan.days) {
+          if (d.hours[i] <= 0) continue;
+          const row = rows.find((r) => r.DATE === d.date);
+          if (!row) throw new Error(`The month sheet has no row for ${d.date}`);
+          (row[col.COLNAME] as RawCell).HOURS = d.hours[i].toFixed(2);
+        }
       });
     });
   }
