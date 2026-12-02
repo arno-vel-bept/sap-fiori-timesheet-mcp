@@ -1,0 +1,656 @@
+$ xflow-timesheet --help
+Usage: xflow-timesheet [options] [command]
+
+CLI for the BearingPoint xflow (SAP Fiori) timesheet apps
+
+Options:
+  -v, --version          print the version
+  --launchpad-url <url>  Fiori launchpad URL (env XFLOW_LAUNCHPAD_URL)
+  --session-file <path>  where the login session is stored (env
+                         XFLOW_SESSION_FILE)
+  --profile-dir <path>   persistent browser profile that remembers the
+                         identity-provider sign-in (env XFLOW_PROFILE_DIR)
+  -h, --help             display help for command
+
+Commands:
+  sso [options]          Establish a session through the persistent browser
+                         profile: silently when the identity provider still
+                         remembers this browser, otherwise in a browser window
+                         where you sign in yourself (no password passes through
+                         the tool)
+  login [options]        Sign in through the Microsoft SSO with credentials
+                         (email, password, 2FA) and store the session cookies
+                         locally; the identity-provider sign-in is remembered in
+                         the browser profile so `sso` can renew sessions
+                         silently later
+  logout [options]       Delete the stored SAP session (the identity-provider
+                         sign-in stays remembered unless --forget-identity is
+                         given)
+  session                Inspect the stored session
+  whoami                 Show the SAP user behind the stored session (checks
+                         that the session still works)
+  http                   Raw authenticated HTTP access to the SAP host
+                         (exploration / debugging)
+  std                    Standard timesheet (#StandardTimesheet-manage)
+  mp                     Multiproject timesheet (#MultiprojectTimesheet-manage)
+  install-mcp [options]  Register the MCP server with a client (claude-code,
+                         claude-desktop, cursor, vscode) by editing its config
+                         file
+  doctor                 Check the local setup: Node, stored session, login
+                         browser, MCP registrations
+  help [command]         display help for command
+
+$ xflow-timesheet sso --help
+Usage: xflow-timesheet sso [options]
+
+Establish a session through the persistent browser profile: silently when the
+identity provider still remembers this browser, otherwise in a browser window
+where you sign in yourself (no password passes through the tool)
+
+Options:
+  --no-interactive     never open a window; fail with exit code 3 when a sign-in
+                       would be needed
+  --timeout <seconds>  how long to wait for the sign-in in the window (default:
+                       "240")
+  -h, --help           display help for command
+
+$ xflow-timesheet login --help
+Usage: xflow-timesheet login [options]
+
+Sign in through the Microsoft SSO with credentials (email, password, 2FA) and
+store the session cookies locally; the identity-provider sign-in is remembered
+in the browser profile so `sso` can renew sessions silently later
+
+Options:
+  -e, --email <email>        account email (env XFLOW_EMAIL); prompted if
+                             missing
+  -p, --password <password>  account password (env XFLOW_PASSWORD); prompted
+                             (hidden) if missing. Prefer the env var or the
+                             prompt.
+  -o, --otp <code>           one-time code to use if 2FA asks for one; prompted
+                             if missing
+  --headed                   show the browser window while logging in (default:
+                             false)
+  --timeout <seconds>        give up after this many seconds (default: "240")
+  --debug-dir <dir>          on failure, save a screenshot + HTML of the IdP
+                             page here
+  -h, --help                 display help for command
+
+$ xflow-timesheet logout --help
+Usage: xflow-timesheet logout [options]
+
+Delete the stored SAP session (the identity-provider sign-in stays remembered
+unless --forget-identity is given)
+
+Options:
+  --forget-identity  also delete the browser profile, so the identity provider
+                     asks for a full sign-in next time (default: false)
+  -h, --help         display help for command
+
+$ xflow-timesheet session --help
+Usage: xflow-timesheet session [options] [command]
+
+Inspect the stored session
+
+Options:
+  -h, --help      display help for command
+
+Commands:
+  status          Show whether a session is stored and which cookies it holds
+  help [command]  display help for command
+
+$ xflow-timesheet session status --help
+Usage: xflow-timesheet session status [options]
+
+Show whether a session is stored and which cookies it holds
+
+Options:
+  -h, --help  display help for command
+
+$ xflow-timesheet whoami --help
+Usage: xflow-timesheet whoami [options]
+
+Show the SAP user behind the stored session (checks that the session still
+works)
+
+Options:
+  -h, --help  display help for command
+
+$ xflow-timesheet http --help
+Usage: xflow-timesheet http [options] [command]
+
+Raw authenticated HTTP access to the SAP host (exploration / debugging)
+
+Options:
+  -h, --help            display help for command
+
+Commands:
+  get [options] <path>  GET a path (e.g. /sap/opu/odata/sap/SERVICE/$metadata)
+                        and print the response
+  help [command]        display help for command
+
+$ xflow-timesheet http get --help
+Usage: xflow-timesheet http get [options] <path>
+
+GET a path (e.g. /sap/opu/odata/sap/SERVICE/$metadata) and print the response
+
+Options:
+  -H, --header <header...>  extra request header(s) as Name:Value
+  -h, --help                display help for command
+
+$ xflow-timesheet std --help
+Usage: xflow-timesheet std [options] [command]
+
+Standard timesheet (#StandardTimesheet-manage)
+
+Options:
+  -h, --help                                display help for command
+
+Commands:
+  open-days [options]                       Working days in open periods that still miss hours, with what is already booked
+  entries [options]                         List time entries in a date range
+  calendar [options]                        Calendar days with target hours and period status
+  info [options]                            Profile info (personnel number, data entry profile, release settings)
+  favorites [options]                       List favorite entries
+  favorite                                  Manage favorites
+  attendance-types [options] [query]        Attendance / absence types (AWART). Query matches the text (case-sensitive); a numeric query is treated as a code and resolved even if it is off the first page.
+  chargeable-orders [options] [query]       Chargeable sales orders (RKDAUF). Query matches the text (case-sensitive); a numeric query is treated as a code and resolved even if it is off the first page.
+  non-chargeable-orders [options] [query]   Non-chargeable receiver orders (RAUFNR). Query matches the text (case-sensitive); a numeric query is treated as a code and resolved even if it is off the first page.
+  sales-order-items [options] <salesOrder>  Items (RKDPOS) of a chargeable sales order
+  worklist [options]                        Worklist (assignments) for a date range
+  fill [options] <dates...>                 Book the same item on several days. Dates: YYYY-MM-DD, or YYYY-MM-DD..YYYY-MM-DD (working days only), comma-separated allowed
+  remove [options] <counters...>            Delete entries by counter (the entries must lie in --from/--to, default this month)
+  update [options] <counter> <date>         Change hours/item of an existing entry
+  days [options]                            Every working day of the range: filled or missing, with hours and entries
+  set [options] <dates...>                  Make the given days contain exactly this item: existing entries on those days are deleted first
+  jobcodes [options] [codes...]             Which jobcodes (orders / sales orders / attendance types) the range contains, with day counts, hours and share; optional codes filter
+  staffing [options]                        Staffing plan (MDS) for the range — what the app's 'Retrieve staffing' loads. --apply books it on open days that still miss the hours
+  fill-open [options]                       Quick action: book the item on every open day of the range, with each day's missing hours
+  help [command]                            display help for command
+
+$ xflow-timesheet std open-days --help
+Usage: xflow-timesheet std open-days [options]
+
+Working days in open periods that still miss hours, with what is already booked
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std entries --help
+Usage: xflow-timesheet std entries [options]
+
+List time entries in a date range
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std calendar --help
+Usage: xflow-timesheet std calendar [options]
+
+Calendar days with target hours and period status
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std info --help
+Usage: xflow-timesheet std info [options]
+
+Profile info (personnel number, data entry profile, release settings)
+
+Options:
+  --json      print JSON (default: false)
+  -h, --help  display help for command
+
+$ xflow-timesheet std favorites --help
+Usage: xflow-timesheet std favorites [options]
+
+List favorite entries
+
+Options:
+  --json      print JSON (default: false)
+  -h, --help  display help for command
+
+$ xflow-timesheet std favorite --help
+Usage: xflow-timesheet std favorite [options] [command]
+
+Manage favorites
+
+Options:
+  -h, --help            display help for command
+
+Commands:
+  add [options] <name>  Create a favorite
+  remove <id>           Delete a favorite by id
+  help [command]        display help for command
+
+$ xflow-timesheet std favorite add --help
+Usage: xflow-timesheet std favorite add [options] <name>
+
+Create a favorite
+
+Options:
+  -a, --attendance-type <code>   jobcode: attendance/absence type, e.g. 0010
+                                 holiday, 0077 admin, 0800 chargeable, 0081 NCH
+                                 order
+  -o, --order <code>             jobcode: non-chargeable order, e.g. 900140
+                                 (usually with -a 0081)
+  -s, --sales-order <code>       jobcode: chargeable sales order, e.g. 3141993
+                                 (usually with -a 0800)
+  -i, --sales-order-item <code>  item of the sales order, e.g. 000401; required
+                                 with --sales-order
+  -h, --hours <n>                default hours
+  --json                         print JSON (default: false)
+  --help                         display help for command
+
+$ xflow-timesheet std favorite remove --help
+Usage: xflow-timesheet std favorite remove [options] <id>
+
+Delete a favorite by id
+
+Options:
+  -h, --help  display help for command
+
+$ xflow-timesheet std attendance-types --help
+Usage: xflow-timesheet std attendance-types [options] [query]
+
+Attendance / absence types (AWART). Query matches the text (case-sensitive); a
+numeric query is treated as a code and resolved even if it is off the first
+page.
+
+Options:
+  --top <n>      max results
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std chargeable-orders --help
+Usage: xflow-timesheet std chargeable-orders [options] [query]
+
+Chargeable sales orders (RKDAUF). Query matches the text (case-sensitive); a
+numeric query is treated as a code and resolved even if it is off the first
+page.
+
+Options:
+  --top <n>      max results
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std non-chargeable-orders --help
+Usage: xflow-timesheet std non-chargeable-orders [options] [query]
+
+Non-chargeable receiver orders (RAUFNR). Query matches the text
+(case-sensitive); a numeric query is treated as a code and resolved even if it
+is off the first page.
+
+Options:
+  --top <n>      max results
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std sales-order-items --help
+Usage: xflow-timesheet std sales-order-items [options] <salesOrder>
+
+Items (RKDPOS) of a chargeable sales order
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std worklist --help
+Usage: xflow-timesheet std worklist [options]
+
+Worklist (assignments) for a date range
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std fill --help
+Usage: xflow-timesheet std fill [options] <dates...>
+
+Book the same item on several days. Dates: YYYY-MM-DD, or YYYY-MM-DD..YYYY-MM-DD
+(working days only), comma-separated allowed
+
+Options:
+  -a, --attendance-type <code>   jobcode: attendance/absence type, e.g. 0010
+                                 holiday, 0077 admin, 0800 chargeable, 0081 NCH
+                                 order
+  -o, --order <code>             jobcode: non-chargeable order, e.g. 900140
+                                 (usually with -a 0081)
+  -s, --sales-order <code>       jobcode: chargeable sales order, e.g. 3141993
+                                 (usually with -a 0800)
+  -i, --sales-order-item <code>  item of the sales order, e.g. 000401; required
+                                 with --sales-order
+  -f, --favorite <name-or-id>    use a favorite instead of item options
+  -h, --hours <n>                hours per day (default: favorite's hours, else
+                                 8)
+  -t, --short-text <text>        short text (LTXA1)
+  -n, --notes <text>             long text / notes
+  --include-weekends             also fill Saturdays/Sundays in ranges (default:
+                                 false)
+  --no-release                   omit the release flag (no effect on
+                                 auto-approving profiles such as MA-FACHL)
+  --json                         print JSON (default: false)
+  --help                         display help for command
+
+$ xflow-timesheet std remove --help
+Usage: xflow-timesheet std remove [options] <counters...>
+
+Delete entries by counter (the entries must lie in --from/--to, default this
+month)
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std update --help
+Usage: xflow-timesheet std update [options] <counter> <date>
+
+Change hours/item of an existing entry
+
+Options:
+  -a, --attendance-type <code>   jobcode: attendance/absence type, e.g. 0010
+                                 holiday, 0077 admin, 0800 chargeable, 0081 NCH
+                                 order
+  -o, --order <code>             jobcode: non-chargeable order, e.g. 900140
+                                 (usually with -a 0081)
+  -s, --sales-order <code>       jobcode: chargeable sales order, e.g. 3141993
+                                 (usually with -a 0800)
+  -i, --sales-order-item <code>  item of the sales order, e.g. 000401; required
+                                 with --sales-order
+  -h, --hours <n>                new hours
+  -t, --short-text <text>        short text (LTXA1)
+  --no-release                   save only
+  --json                         print JSON (default: false)
+  --help                         display help for command
+
+$ xflow-timesheet std days --help
+Usage: xflow-timesheet std days [options]
+
+Every working day of the range: filled or missing, with hours and entries
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std set --help
+Usage: xflow-timesheet std set [options] <dates...>
+
+Make the given days contain exactly this item: existing entries on those days
+are deleted first
+
+Options:
+  -a, --attendance-type <code>   jobcode: attendance/absence type, e.g. 0010
+                                 holiday, 0077 admin, 0800 chargeable, 0081 NCH
+                                 order
+  -o, --order <code>             jobcode: non-chargeable order, e.g. 900140
+                                 (usually with -a 0081)
+  -s, --sales-order <code>       jobcode: chargeable sales order, e.g. 3141993
+                                 (usually with -a 0800)
+  -i, --sales-order-item <code>  item of the sales order, e.g. 000401; required
+                                 with --sales-order
+  -f, --favorite <name-or-id>    use a favorite instead of item options
+  -h, --hours <n>                hours per day (default: favorite's hours, else
+                                 8)
+  -t, --short-text <text>        short text (LTXA1)
+  --include-weekends             also include Saturdays/Sundays in ranges
+                                 (default: false)
+  --no-release                   omit the release flag
+  --dry-run                      show what would be booked, write nothing
+                                 (default: false)
+  --json                         print JSON (default: false)
+  --help                         display help for command
+
+$ xflow-timesheet std jobcodes --help
+Usage: xflow-timesheet std jobcodes [options] [codes...]
+
+Which jobcodes (orders / sales orders / attendance types) the range contains,
+with day counts, hours and share; optional codes filter
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet std staffing --help
+Usage: xflow-timesheet std staffing [options]
+
+Staffing plan (MDS) for the range — what the app's 'Retrieve staffing' loads.
+--apply books it on open days that still miss the hours
+
+Options:
+  --from <date>    start date YYYY-MM-DD (default: first day of this month)
+  --to <date>      end date YYYY-MM-DD (default: last day of this month)
+  --json           print JSON (default: false)
+  --apply          create the planned entries (default: false)
+  --dates <dates>  with --apply: only these comma-separated days
+  --no-release     with --apply: omit the release flag
+  --dry-run        with --apply: show what would be booked, write nothing
+                   (default: false)
+  -h, --help       display help for command
+
+$ xflow-timesheet std fill-open --help
+Usage: xflow-timesheet std fill-open [options]
+
+Quick action: book the item on every open day of the range, with each day's
+missing hours
+
+Options:
+  --from <date>                  start date YYYY-MM-DD (default: first day of
+                                 this month)
+  --to <date>                    end date YYYY-MM-DD (default: last day of this
+                                 month)
+  -a, --attendance-type <code>   jobcode: attendance/absence type, e.g. 0010
+                                 holiday, 0077 admin, 0800 chargeable, 0081 NCH
+                                 order
+  -o, --order <code>             jobcode: non-chargeable order, e.g. 900140
+                                 (usually with -a 0081)
+  -s, --sales-order <code>       jobcode: chargeable sales order, e.g. 3141993
+                                 (usually with -a 0800)
+  -i, --sales-order-item <code>  item of the sales order, e.g. 000401; required
+                                 with --sales-order
+  -f, --favorite <name-or-id>    use a favorite instead of item options
+  --max-hours <n>                cap hours per day
+  -t, --short-text <text>        short text (LTXA1)
+  --no-release                   omit the release flag
+  --dry-run                      show what would be booked, write nothing
+                                 (default: false)
+  --json                         print JSON (default: false)
+  -h, --help                     display help for command
+
+$ xflow-timesheet mp --help
+Usage: xflow-timesheet mp [options] [command]
+
+Multiproject timesheet (#MultiprojectTimesheet-manage)
+
+Options:
+  -h, --help                    display help for command
+
+Commands:
+  months [options]              Months with status and hour totals
+  month [options] <yyyy-mm>     Project x day grid of a month
+  favorites [options]           Favorites as seen by the multiproject app
+  allocate [options] <yyyy-mm>  Allocate hours per day to a project (creates the
+                                project column if needed)
+  plan [options] <yyyy-mm>      Several projects per day over a range in one
+                                save, e.g. every day 2h on X and 6h on Y
+  stats [options] <yyyy-mm>     Which projects a day / range / month contains,
+                                with hours, days and proportion
+  balance [options] <yyyy-mm>   Rewrite the working days of a range so the
+                                jobcodes hold the given shares of the target
+                                hours (e.g. 60% X / 40% Y). --mode whole-days
+                                (default): consecutive whole days per jobcode;
+                                --mode every-day: each day split by the shares.
+                                Use --dry-run to preview.
+  clear [options] <yyyy-mm>     Remove a project's hours on given days (or the
+                                whole month)
+  help [command]                display help for command
+
+$ xflow-timesheet mp months --help
+Usage: xflow-timesheet mp months [options]
+
+Months with status and hour totals
+
+Options:
+  --json      print JSON (default: false)
+  -h, --help  display help for command
+
+$ xflow-timesheet mp month --help
+Usage: xflow-timesheet mp month [options] <yyyy-mm>
+
+Project x day grid of a month
+
+Options:
+  --json      print JSON (default: false)
+  -h, --help  display help for command
+
+$ xflow-timesheet mp favorites --help
+Usage: xflow-timesheet mp favorites [options]
+
+Favorites as seen by the multiproject app
+
+Options:
+  --json      print JSON (default: false)
+  -h, --help  display help for command
+
+$ xflow-timesheet mp allocate --help
+Usage: xflow-timesheet mp allocate [options] <yyyy-mm>
+
+Allocate hours per day to a project (creates the project column if needed)
+
+Options:
+  -a, --attendance-type <code>   jobcode: attendance/absence type, e.g. 0010
+                                 holiday, 0077 admin, 0800 chargeable, 0081 NCH
+                                 order
+  -o, --order <code>             jobcode: non-chargeable order, e.g. 900140
+                                 (usually with -a 0081)
+  -s, --sales-order <code>       jobcode: chargeable sales order, e.g. 3141993
+                                 (usually with -a 0800)
+  -i, --sales-order-item <code>  item of the sales order, e.g. 000401; required
+                                 with --sales-order
+  -d, --day <date=hours...>      e.g. --day 2026-09-03=4 --day 2026-09-04=8 (0
+                                 clears the day)
+  -r, --range <from..to>         every working day of the range, with --hours
+                                 per day
+  -h, --hours <n>                hours per day for --range
+  -t, --text <text>              short text stored on each cell
+  --json                         print JSON (default: false)
+  --help                         display help for command
+
+$ xflow-timesheet mp plan --help
+Usage: xflow-timesheet mp plan [options] <yyyy-mm>
+
+Several projects per day over a range in one save, e.g. every day 2h on X and 6h
+on Y
+
+Options:
+  -r, --range <from..to>  working days of the range
+  -s, --slot <spec...>    jobcode:hours-per-day, e.g. --slot
+                          order=900140,attendance=0081:2 --slot
+                          attendance=0077:6 --slot
+                          salesOrder=3141993/000401,attendance=0800:4
+  -t, --text <text>       short text stored on each cell
+  --dry-run               show what would be booked, write nothing (default:
+                          false)
+  --json                  print JSON (default: false)
+  -h, --help              display help for command
+
+$ xflow-timesheet mp stats --help
+Usage: xflow-timesheet mp stats [options] <yyyy-mm>
+
+Which projects a day / range / month contains, with hours, days and proportion
+
+Options:
+  --from <date>  start date YYYY-MM-DD (default: first day of this month)
+  --to <date>    end date YYYY-MM-DD (default: last day of this month)
+  --json         print JSON (default: false)
+  -h, --help     display help for command
+
+$ xflow-timesheet mp balance --help
+Usage: xflow-timesheet mp balance [options] <yyyy-mm>
+
+Rewrite the working days of a range so the jobcodes hold the given shares of the
+target hours (e.g. 60% X / 40% Y). --mode whole-days (default): consecutive
+whole days per jobcode; --mode every-day: each day split by the shares. Use
+--dry-run to preview.
+
+Options:
+  -r, --range <from..to>  working days of the range, e.g. 2026-09-01..2026-09-12
+  -s, --slot <spec...>    jobcode:share%, e.g. --slot
+                          order=900140,attendance=0081:60% --slot
+                          attendance=0077:40%
+  -m, --mode <mode>       whole-days | every-day (default: "whole-days")
+  --dry-run               show what would be booked, write nothing (default:
+                          false)
+  --json                  print JSON (default: false)
+  -h, --help              display help for command
+
+$ xflow-timesheet mp clear --help
+Usage: xflow-timesheet mp clear [options] <yyyy-mm>
+
+Remove a project's hours on given days (or the whole month)
+
+Options:
+  -a, --attendance-type <code>   jobcode: attendance/absence type, e.g. 0010
+                                 holiday, 0077 admin, 0800 chargeable, 0081 NCH
+                                 order
+  -o, --order <code>             jobcode: non-chargeable order, e.g. 900140
+                                 (usually with -a 0081)
+  -s, --sales-order <code>       jobcode: chargeable sales order, e.g. 3141993
+                                 (usually with -a 0800)
+  -i, --sales-order-item <code>  item of the sales order, e.g. 000401; required
+                                 with --sales-order
+  --dates <dates>                comma-separated YYYY-MM-DD; default: all days
+  --json                         print JSON (default: false)
+  -h, --help                     display help for command
+
+$ xflow-timesheet install-mcp --help
+Usage: xflow-timesheet install-mcp [options]
+
+Register the MCP server with a client (claude-code, claude-desktop, cursor,
+vscode) by editing its config file
+
+Options:
+  -c, --client <client>  one of claude-code, claude-desktop, cursor, vscode
+  --config-path <file>   write to this file instead of the client's default
+                         location
+  --print                only print the JSON snippet, do not write (default:
+                         false)
+  --session-file-env     pin XFLOW_SESSION_FILE in the entry to the current
+                         session path (default: false)
+  --npx                  run via "npx -y sap-fiori-timesheet-mcp" instead of a
+                         local binary path (works from anywhere, always fetches
+                         the latest published version; needs no prior install)
+                         (default: false)
+  -h, --help             display help for command
+
+$ xflow-timesheet doctor --help
+Usage: xflow-timesheet doctor [options]
+
+Check the local setup: Node, stored session, login browser, MCP registrations
+
+Options:
+  -h, --help  display help for command
