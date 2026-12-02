@@ -1,28 +1,36 @@
 ---
 title: Fill the whole open period with one code
 description: Book one item on every open day of a range, each day with exactly its missing hours.
-sidebar:
-  order: 6
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-<span class="doc-kind">How-to guide</span>
-
 The "quick action" for the end of the month: put one code on everything that is still open. Each day receives its own missing hours, so a day that already has 4 hours booked gets 4 more, and a full day gets nothing.
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Fill every open day of this month with administration (0077). Dry run first.
 
-    `std_fill_open {item: {attendanceType: "0077"}, dryRun: true}` lists the days and hours that would be booked. Confirm, and the assistant repeats the call without `dryRun`.
+    The assistant lists the days and hours it would book. Confirm, and it books them.
 
-    Variants:
+    Variations you can ask for:
 
-    - a jobcode: `std_fill_open {item: {order: "900140", attendanceType: "0081"}, shortText: "NovaLabs"}`
-    - a favorite, capped at 2 hours per day, in a sub-range: `std_fill_open {from: "2026-09-15", to: "2026-09-30", favorite: "Admin Day", maxHours: 2}`
+    > Fill the rest of the month with the NovaLabs order, short text "NovaLabs".
+
+    > From the 15th on, add at most 2 hours a day from my "Admin Day" favorite.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `std_fill_open {item: {attendanceType: "0077"}, dryRun: true}`, then the same call without `dryRun`.
+
+    A jobcode: `std_fill_open {item: {order: "900140", attendanceType: "0081"}, shortText: "NovaLabs"}`
+
+    A favorite, capped at 2 hours per day, in a sub-range: `std_fill_open {from: "2026-09-15", to: "2026-09-30", favorite: "Admin Day", maxHours: 2}`
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     # preview, then fill everything still open this month with admin code 0077
     xflow-timesheet std fill-open --attendance-type 0077 --dry-run

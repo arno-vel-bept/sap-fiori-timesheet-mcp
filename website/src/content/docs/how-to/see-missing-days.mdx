@@ -1,25 +1,32 @@
 ---
 title: See which days are filled or missing
 description: List every working day of a range with its booked and missing hours, or only the days that still need something.
-sidebar:
-  order: 2
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-<span class="doc-kind">How-to guide</span>
+The first thing to ask, usually: where do I stand this month?
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Which days of this month are filled, and which are missing?
 
-    `std_days {from?, to?}` returns every working day of the range with `filled`, `targetHours`, `bookedHours`, `missingHours` and the `entries` already booked. Both dates default to the current month.
+    You get every working day with its target hours, the hours already booked, what is still missing, and the entries already there.
 
     > What is still open in the first half of September?
 
+    Only the working days that still miss hours are listed.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `std_days {from?, to?}` returns every working day of the range with `filled`, `targetHours`, `bookedHours`, `missingHours` and the `entries` already booked. Both dates default to the current month.
+
     `std_open_days {from: "2026-09-01", to: "2026-09-15"}` returns only the working days in open periods that still miss hours.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet std days                                   # this month
     xflow-timesheet std days --from 2026-09-01 --to 2026-09-15

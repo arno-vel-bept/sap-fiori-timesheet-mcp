@@ -1,11 +1,7 @@
 ---
 title: What is supported today
 description: The environment the tool was built against, what is generic, what is BearingPoint-specific, and what would need to change for another identity provider.
-sidebar:
-  order: 3
 ---
-
-<span class="doc-kind">Explanation</span>
 
 The tool was built for BearingPoint's "xflow" portal and verified there. This page separates what is generic to the SAP Fiori timesheet apps from what is specific to that deployment, so that anyone bringing it to another system knows what to expect.
 

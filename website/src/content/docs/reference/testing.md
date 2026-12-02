@@ -1,11 +1,7 @@
 ---
 title: Testing
 description: The test suites, what each one covers, and how to run them locally and in CI.
-sidebar:
-  order: 7
 ---
-
-<span class="doc-kind">Reference</span>
 
 The repository has three kinds of tests. Each has its own command, and only the first two run in CI.
 

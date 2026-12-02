@@ -1,0 +1,21 @@
+---
+import { clientById, type ClientId } from "./clients";
+
+interface Props {
+  client: ClientId;
+  size?: string;
+}
+const { client, size = "1.5rem" } = Astro.props;
+const c = clientById(client);
+const svg = c.svg.replace("<svg ", `<svg fill="currentColor" aria-hidden="true" focusable="false" width="${size}" height="${size}" `);
+---
+
+<span class="client-icon" style={c.color ? `color:${c.color}` : undefined} set:html={svg} />
+
+<style>
+  .client-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+</style>

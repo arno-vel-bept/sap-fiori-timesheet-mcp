@@ -1,11 +1,7 @@
 ---
 title: Jobcodes and codes
 description: The CATS fields behind an entry, how an item is written on the CLI and in MCP calls, and how dates and ranges are spelled.
-sidebar:
-  order: 4
 ---
-
-<span class="doc-kind">Reference</span>
 
 ## The fields behind an entry
 

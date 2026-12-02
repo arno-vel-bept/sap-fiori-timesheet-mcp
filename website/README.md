@@ -21,7 +21,15 @@ Conventions:
   GitHub Pages both allow. `starlightLinksValidator({ errorOnRelativeLinks: true })` fails the build on any
   relative internal link, and on any broken one. If `base` ever changes, update it in `astro.config.mjs` and in
   the content links (a find-and-replace of the old base string).
-- Each page opens with a `<span class="doc-kind">` badge naming its Diátaxis kind.
+- The folders still follow Diátaxis, but the reader never sees those words: sidebar groups and labels are
+  task-oriented and set in `astro.config.mjs` (short `label`s; page titles can stay descriptive).
+- How-to pages show what to *ask* first. Blockquotes render as chat bubbles (every blockquote is a prompt), and
+  the raw MCP tool call goes in a collapsed `<details class="under-the-hood">` block below the prompts.
+- Assistants ("clients") are listed once in `src/components/clients.ts`, with their marks in
+  `src/assets/clients/` (simple-icons, CC0, plus Starlight's VS Code icon). `<ClientGrid>`, `<ClientHeader>` and
+  the sidebar icons (`client(...)` in `astro.config.mjs` + `.client-*` in `custom.css`) all read from there. To add
+  an assistant: add its SVG, an entry in `clients.ts`, a `.client-<id>` rule in `custom.css`, a setup page under
+  `install/`, and a `client(...)` sidebar entry. Use each product's own casing (Claude Code, VS Code, OpenCode).
 - `cookie` is a direct dependency on purpose: Astro's prerender entry imports it as an external, and without a
   copy in `website/node_modules` Node walks up into the repository's own `node_modules`, where the MCP SDK's
   Express dependency provides an old CommonJS `cookie` that breaks the build.
