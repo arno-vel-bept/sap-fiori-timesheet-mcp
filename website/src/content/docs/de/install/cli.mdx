@@ -8,7 +8,7 @@ import ClientHeader from "../../../../components/ClientHeader.astro";
 
 <ClientHeader client="terminal" time="Etwa 5 Minuten" needs="Node.js 20 oder neuer" />
 
-Der Befehl `xflow-timesheet` kann alles, was die Assistenten können, aus einer Shell oder einem Skript heraus. Prüfen Sie Ihre Node-Version mit `node --version`. Der Browser für die Anmeldung wird bei Ihrer ersten Anmeldung automatisch heruntergeladen.
+Mit dem Befehl `xflow-timesheet` erledigen Sie alles, was die Assistenten können, auch in einer Shell oder einem Skript. Prüfen Sie Ihre Node-Version mit `node --version`. Der Browser für die Anmeldung wird bei Ihrer ersten Anmeldung automatisch heruntergeladen.
 
 <Tabs>
   <TabItem label="npx (ohne Installation)">
@@ -38,7 +38,7 @@ Der Befehl `xflow-timesheet` kann alles, was die Assistenten können, aus einer 
 </Tabs>
 
 <Aside type="caution" title="Warum nicht npm install -g git+https://…">
-Die globale Installation einer Git-Abhängigkeit mit npm hat ein bekanntes Problem (npm/cli#2919 und verwandte Meldungen): Das installierte Paket endet als verwaister symbolischer Link in ein temporäres Verzeichnis, das npm direkt danach löscht. Klonen und `npm link` ist der zuverlässige Weg und braucht ebenfalls nur zwei Befehle.
+Die globale Installation einer Git-Abhängigkeit mit npm hat ein bekanntes Problem (npm/cli#2919 und verwandte Meldungen): Am Ende ist das installierte Paket nur ein verwaister symbolischer Link auf ein temporäres Verzeichnis, das npm direkt danach löscht. Klonen und `npm link` ist der zuverlässige Weg und braucht ebenfalls nur zwei Befehle.
 </Aside>
 
 ## Danach, einmalig

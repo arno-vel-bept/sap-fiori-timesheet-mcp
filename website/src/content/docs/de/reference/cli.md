@@ -21,22 +21,22 @@ Für alle folgenden Befehle gelten diese Konventionen:
 - `--json` gibt dieselbe Struktur aus, die das entsprechende MCP-Tool zurückliefert.
 - `--dry-run` zeigt, was gebucht würde, und schreibt nichts. Verfügbar bei `std set`, `std fill-open`, `std staffing --apply`, `mp plan` und `mp balance`.
 - Kontierungsoptionen (bei jedem Befehl, der bucht): `-a, --attendance-type <code>`, `-o, --order <code>`, `-s, --sales-order <code>`, `-i, --sales-order-item <code>`; wo angegeben zusätzlich `-f, --favorite <name-or-id>`. Siehe [Jobcodes und Codes](/sap-fiori-timesheet-mcp/de/reference/jobcodes/).
-- Jeder Befehl, der mit SAP spricht, verlängert eine abgelaufene Sitzung zuerst still im Hintergrund und bricht mit Exit-Code 3 ab, wenn dafür ein Anmeldefenster nötig wäre. Siehe [Dateien und Exit-Codes](/sap-fiori-timesheet-mcp/de/reference/files-and-exit-codes/).
+- Jeder Befehl, der mit SAP spricht, verlängert eine abgelaufene Sitzung zuerst im Hintergrund und bricht mit Exit-Code 3 ab, wenn dafür ein Anmeldefenster nötig wäre. Siehe [Dateien und Exit-Codes](/sap-fiori-timesheet-mcp/de/reference/files-and-exit-codes/).
 
 ## Sitzung
 
 | Befehl | Optionen | Beschreibung |
 | --- | --- | --- |
-| `sso` | `--no-interactive`, `--timeout <seconds>` (240) | Baut über das Browserprofil eine Sitzung auf: still im Hintergrund, wenn der Identitätsanbieter den Browser noch kennt, sonst in einem Fenster, in dem Sie sich selbst anmelden. Mit `--no-interactive` öffnet sich nie ein Fenster; stattdessen endet der Befehl mit Exit-Code 3. |
-| `login` | `-e, --email <email>`, `-p, --password <password>`, `-o, --otp <code>`, `--headed`, `--timeout <seconds>` (240), `--debug-dir <dir>` | Kompatibilitätsanmeldung mit Zugangsdaten (Umgebungsvariablen `XFLOW_EMAIL` / `XFLOW_PASSWORD`, sonst wird abgefragt; die Passworteingabe bleibt verborgen). Fragt bei Bedarf nach dem 2FA-Code. `--headed` zeigt den Browser an; `--debug-dir` speichert bei einem Fehler einen Screenshot und das HTML der Seite des Identitätsanbieters. |
-| `logout` | `--forget-identity` | Löscht die gespeicherte SAP-Sitzung, mit dem Flag zusätzlich das Browserprofil. |
+| `sso` | `--no-interactive`, `--timeout <seconds>` (240) | Baut über das Browserprofil eine Sitzung auf: im Hintergrund, wenn der Identitätsanbieter den Browser noch kennt, sonst in einem Fenster, in dem Sie sich selbst anmelden. Mit `--no-interactive` öffnet sich nie ein Fenster; stattdessen endet der Befehl mit Exit-Code 3. |
+| `login` | `-e, --email <email>`, `-p, --password <password>`, `-o, --otp <code>`, `--headed`, `--timeout <seconds>` (240), `--debug-dir <dir>` | Kompatibilitätsanmeldung mit Zugangsdaten (Umgebungsvariablen `XFLOW_EMAIL` / `XFLOW_PASSWORD`, sonst werden sie abgefragt; die Passworteingabe bleibt verborgen). Fragt bei Bedarf nach dem 2FA-Code. `--headed` zeigt den Browser an; `--debug-dir` speichert bei einem Fehler einen Screenshot und das HTML der Seite des Identitätsanbieters. |
+| `logout` | `--forget-identity` | Löscht die gespeicherte SAP-Sitzung, mit der Option zusätzlich das Browserprofil. |
 | `session status` | | Ob eine Sitzung gespeichert ist, welche Cookies sie enthält und wann sie ablaufen, und ob die Identität gespeichert ist. Exit-Code 1, wenn keine Sitzung vorhanden ist. |
 | `whoami` | | Fragt SAP, wer Sie sind (Benutzer, Name, Mandant, Sprache, Host). Prüft so, ob die Sitzung funktioniert. |
 | `doctor` | | Prüft Node, die Sitzung, die Identität, den Browser, den MCP-Launcher und die Registrierung in jedem Client. Exit-Code 1, wenn etwas nicht stimmt. |
 | `install-mcp` | `-c, --client <client>` (Pflicht: `claude-code`, `claude-desktop`, `cursor`, `vscode`, `opencode`), `--config-path <file>`, `--print`, `--session-file-env`, `--npx` | Registriert den MCP-Server in der Konfigurationsdatei des Clients (eine `.bak`-Kopie bleibt erhalten). Siehe [Andere MCP-Clients](/sap-fiori-timesheet-mcp/de/install/other-mcp-clients/). |
 | `http get <path>` | `-H, --header <Name:Value...>` | Authentifizierter `GET` auf den SAP-Host, zum Erkunden. |
 
-## Standard-Arbeitszeitblatt: `std`
+## Standard Timesheet: `std`
 
 ### Lesen
 
@@ -72,7 +72,7 @@ Die Suchanfrage der drei Wertehilfe-Befehle wird mit dem Beschreibungstext vergl
 
 Schreibende Befehle geben pro Tag eine Zeile mit dem Ergebnis und dem neuen Zähler aus. Exit-Code 4, wenn SAP mindestens einen Tag abgelehnt hat.
 
-## Multiprojekt-Arbeitszeitblatt: `mp`
+## Multiproject Timesheet: `mp`
 
 Monate werden als `YYYY-MM` geschrieben.
 
@@ -80,7 +80,7 @@ Monate werden als `YYYY-MM` geschrieben.
 | --- | --- | --- |
 | `mp months` | `--json` | Monate mit Status und Stundensummen. |
 | `mp month <yyyy-mm>` | `--json` | Das Raster Projekt × Tag eines Monats. |
-| `mp favorites` | `--json` | Favoriten, wie die Multiprojekt-App sie sieht. |
+| `mp favorites` | `--json` | Favoriten, wie die App Multiproject Timesheet sie sieht. |
 | `mp stats <yyyy-mm>` | Zeitraum, `--json` | Projekte, die ein Tag, ein Zeitraum oder ein Monat enthält, mit Stunden, Tagen und Anteil. |
 | `mp allocate <yyyy-mm>` | Kontierungsoptionen, `-d, --day <date=hours...>`, `-r, --range <from..to>`, `-h, --hours <n>`, `-t, --text <text>`, `--json` | Setzt die Stunden pro Tag für ein Projekt (die Spalte wird bei Bedarf angelegt; `=0` leert einen Tag). `--range` bucht jeden Arbeitstag mit `--hours`. |
 | `mp plan <yyyy-mm>` | `-r, --range <from..to>` (Pflicht), `-s, --slot <spec...>` (Pflicht), `-t, --text <text>`, `--dry-run`, `--json` | Mehrere Projekte pro Tag über einen Zeitraum in einem einzigen Speichervorgang. Slot: `key=value[,key=value]:hours`, Schlüssel `attendance` / `att`, `order`, `salesOrder[/item]`. |

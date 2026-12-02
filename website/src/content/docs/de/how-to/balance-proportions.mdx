@@ -7,7 +7,7 @@ import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
 `mp balance` schreibt die Arbeitstage eines Zeitraums so neu, dass die angegebenen Projekte die gewünschten Anteile an den **Sollstunden** des Zeitraums erhalten. Jeder Tag landet am Ende genau bei seinen Sollstunden; die Stunden aller anderen Projekte an diesen Tagen werden geleert. Die Anteile müssen zusammen 100 ergeben.
 
-Zwei Aufteilungen:
+Es gibt zwei Modi:
 
 - **whole-days** (Standard): aufeinanderfolgende ganze Tage pro Projekt, zuerst X, dann Y; nur der Tag, an dem ein Kontingent endet, wird aufgeteilt.
 - **every-day**: Jeder einzelne Tag wird nach den Anteilen aufgeteilt (4,8 h / 3,2 h bei 60/40, auf Viertelstunden gerundet, damit die Summen exakt stimmen).
@@ -18,7 +18,7 @@ Zwei Aufteilungen:
   <TabItem label="Ihren Assistenten fragen" icon="comment">
     > Für die ersten beiden Septemberwochen möchte ich 60 % NovaLabs und 40 % Administration. Zeig mir den Plan.
 
-    Der Assistent zeigt die Aufteilung jedes Tages und die sich ergebenden Summen. Bestätigen Sie, und er schreibt den Zeitraum neu. Bitten Sie um *„jeden Tag 60/40 aufteilen“*, wenn jeder Tag aufgeteilt werden soll statt ganze Tage zu verwenden.
+    Der Assistent zeigt die Aufteilung jedes Tages und die sich ergebenden Summen. Nach Ihrer Bestätigung schreibt er den Zeitraum neu. Sagen Sie *„jeden Tag 60/40 aufteilen“*, wenn jeder einzelne Tag aufgeteilt werden soll statt ganzer Tage.
 
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>

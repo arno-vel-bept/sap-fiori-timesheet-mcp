@@ -5,7 +5,7 @@ description: Den MDS-Staffing-Plan laden, den die Schaltfläche „Retrieve staf
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-In der App für das Standard-Arbeitszeitblatt lädt **Retrieve staffing** Ihren Staffing-Plan als *Planned*-Einträge, die Sie anschließend absenden. Das Tool teilt das in einen Leseschritt und einen Schreibschritt auf.
+In der App Standard Timesheet lädt **Retrieve staffing** Ihren Staffing-Plan als *Planned*-Einträge, die Sie anschließend absenden. Das Tool teilt das in einen Leseschritt und einen Schreibschritt auf.
 
 ## Den Plan ansehen
 
@@ -38,14 +38,14 @@ In der App für das Standard-Arbeitszeitblatt lädt **Retrieve staffing** Ihren 
 
 <Tabs syncKey="interface">
   <TabItem label="Ihren Assistenten fragen" icon="comment">
-    > Buche meinen Staffing-Plan, zuerst als Probelauf.
+    > Buch meinen Staffing-Plan, zuerst als Probelauf.
 
-    Der Assistent zeigt, was angelegt würde und welche Tage übersprungen würden – und warum. Bestätigen Sie, und er bucht es. Sie können das auf einzelne Tage beschränken: *„Nur den 3. und den 4.“*
+    Der Assistent zeigt, was angelegt würde und welche Tage übersprungen würden – und warum. Nach Ihrer Bestätigung bucht er ihn. Sie können das auf einzelne Tage beschränken: *„Nur den 3. und den 4.“*
 
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>
 
-    `std_staffing_apply {from?, to?, dryRun: true}` liefert, was angelegt und was übersprungen würde, jeweils mit Begründung. Derselbe Aufruf ohne `dryRun` bucht es dann. Mit `dates: ["2026-09-03", "2026-09-04"]` beschränken Sie ihn auf einzelne Tage.
+    `std_staffing_apply {from?, to?, dryRun: true}` liefert, was angelegt und was übersprungen würde, jeweils mit Begründung. Derselbe Aufruf ohne `dryRun` bucht ihn dann. Mit `dates: ["2026-09-03", "2026-09-04"]` beschränken Sie ihn auf einzelne Tage.
 
     </details>
   </TabItem>

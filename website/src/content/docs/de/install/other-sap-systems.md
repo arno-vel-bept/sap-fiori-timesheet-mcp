@@ -3,7 +3,7 @@ title: Mit einem anderen SAP-System nutzen
 description: Richten Sie das Tool auf Ihr eigenes SAP-Fiori-Launchpad statt auf das Portal von BearingPoint aus, und erfahren Sie, welche Voraussetzungen dafür gelten müssen.
 ---
 
-Standardmäßig arbeitet das Tool mit dem Portal „xflow“ von BearingPoint, aber alles, was für dieses System spezifisch ist, ist eine Einstellung. So nutzen Sie es mit einer anderen SAP-Fiori-Installation:
+Standardmäßig arbeitet das Tool mit dem Portal „xflow“ von BearingPoint, aber alles, was für dieses System spezifisch ist, lässt sich einstellen. So nutzen Sie es mit einer anderen SAP-Fiori-Installation:
 
 ## 1. Launchpad-URL festlegen
 
@@ -27,13 +27,13 @@ xflow-timesheet whoami
 xflow-timesheet std info
 ```
 
-`whoami` gibt den Host aus, mit dem der Befehl gesprochen hat; `std info` zeigt die Personalnummer und das Datenerfassungsprofil, das SAP Ihnen zugewiesen hat.
+`whoami` gibt den Host aus, mit dem der Befehl verbunden war; `std info` zeigt die Personalnummer und das Datenerfassungsprofil, das SAP Ihnen zugewiesen hat.
 
 ## Was gegeben sein muss
 
-Das Tool ist generisch in Bezug auf die *Apps*, nicht in Bezug auf jedes beliebige SAP-System. Es setzt voraus:
+Das Tool funktioniert überall, wo die *Apps* laufen – nicht auf jedem beliebigen SAP-System. Es setzt voraus:
 
-- Das Fiori-Launchpad stellt das **Standard-Arbeitszeitblatt** bereit (`#StandardTimesheet-manage`, OData-Service `ZHCM_TIMESHEET_MAN_SRV`) und, für die `mp`-Befehle, das **Multiprojekt-Arbeitszeitblatt** (`#MultiprojectTimesheet-manage`, Service `ZHCM_TIMESHEET_MAN_V2_SRV_01` plus den Sperrservice `ZB_LOCK_SRV`). Das sind kundeneigene Services (`Z`), ein System ohne sie funktioniert also nicht. Siehe die [OData-Referenz](/sap-fiori-timesheet-mcp/de/reference/sap-odata/).
-- Die Anmeldung läuft über eine Browserseite, die das Tool erkennen kann. Der interaktive `sso`-Ablauf funktioniert mit **jedem** Identitätsanbieter, weil Sie selbst tippen. Die automatische Verlängerung im Hintergrund und der Befehl `login` mit Zugangsdaten erkennen Microsoft Entra ID und Formulare im ADFS-Stil. Was das für andere Identitätsanbieter bedeutet, wird unter [Was unterstützt wird](/sap-fiori-timesheet-mcp/de/explanation/supported-today/) erläutert.
+- Das Fiori-Launchpad stellt die App **Standard Timesheet** bereit (`#StandardTimesheet-manage`, OData-Service `ZHCM_TIMESHEET_MAN_SRV`) und, für die `mp`-Befehle, die App **Multiproject Timesheet** (`#MultiprojectTimesheet-manage`, Service `ZHCM_TIMESHEET_MAN_V2_SRV_01` samt Sperrservice `ZB_LOCK_SRV`). Das sind kundeneigene Services (`Z`), ein System ohne sie funktioniert also nicht. Siehe die [OData-Referenz](/sap-fiori-timesheet-mcp/de/reference/sap-odata/).
+- Die Anmeldung läuft über eine Browserseite, die das Tool erkennen kann. Der interaktive `sso`-Ablauf funktioniert mit **jedem** Identitätsanbieter, weil Sie selbst tippen. Die Verlängerung im Hintergrund und der Befehl `login` mit Zugangsdaten erkennen Microsoft Entra ID und Formulare im ADFS-Stil. Was das für andere Identitätsanbieter bedeutet, wird unter [Was heute unterstützt wird](/sap-fiori-timesheet-mcp/de/explanation/supported-today/) erläutert.
 
 Die Codes für Anwesenheitsarten und Aufträge sind Ihre eigenen, nicht die aus den Beispielen auf diesen Seiten. Sie finden sie mit `std attendance-types`, `std chargeable-orders` und `std non-chargeable-orders` (siehe [Jobcodes und Codes](/sap-fiori-timesheet-mcp/de/reference/jobcodes/)).

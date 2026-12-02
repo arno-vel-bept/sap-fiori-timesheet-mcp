@@ -20,7 +20,7 @@ Praktisch, bevor Sie einen Bericht oder eine Rechnung verschicken: Welche Jobcod
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>
 
-    `std_jobcodes {from?, to?}` liefert pro unterschiedlichem Kontierungsobjekt eine Zeile mit der Anzahl der Tage, den Stunden, den Daten und dem Anteil an den im Zeitraum gebuchten Stunden.
+    `std_jobcodes {from?, to?}` liefert pro Kontierungsobjekt eine Zeile mit der Anzahl der Tage, den Stunden, den Daten und dem Anteil an den im Zeitraum gebuchten Stunden.
 
     `std_jobcodes {from: "2026-08-01", to: "2026-08-31", codes: ["900140", "0010"]}`. Ein leeres Ergebnis bedeutet, dass keiner der Codes vorhanden ist.
 
@@ -42,4 +42,4 @@ Praktisch, bevor Sie einen Bericht oder eine Rechnung verschicken: Welche Jobcod
 
 Ein Code passt auf einen nicht abrechenbaren Auftrag, einen abrechenbaren Kundenauftrag, eine Kundenauftragsposition oder eine Anwesenheitsart. Führende Nullen spielen keine Rolle (`900140` passt auf das gespeicherte `000000900140`).
 
-Für das Multiprojekt-Arbeitszeitblatt beantwortet `mp stats` / `mp_stats` die entsprechende Frage; siehe [Projektanteile](/sap-fiori-timesheet-mcp/de/how-to/project-proportions/).
+Für Multiproject Timesheet beantwortet `mp stats` / `mp_stats` die entsprechende Frage; siehe [Anteil je Projekt ansehen](/sap-fiori-timesheet-mcp/de/how-to/project-proportions/).

@@ -3,7 +3,7 @@ title: MCP-Tools
 description: Alle Tools, die der MCP-Server bereitstellt, mit ihren Parametern und Rückgabewerten.
 ---
 
-Der Server heißt `xflow-timesheet` und spricht MCP über stdio. Gestartet wird er mit `npx sap-fiori-timesheet-mcp`, über das Binary `xflow-timesheet-mcp` oder durch die Claude-Desktop-Erweiterung. Jedes Tool liefert JSON als Textinhalt zurück; Fehler kommen mit `isError: true` und einer Meldung zurück.
+Der Server heißt `xflow-timesheet` und spricht MCP über stdio. Gestartet wird er mit `npx sap-fiori-timesheet-mcp`, über das Programm `xflow-timesheet-mcp` oder durch die Claude-Desktop-Erweiterung. Jedes Tool liefert JSON als Textinhalt zurück; Fehler kommen mit `isError: true` und einer Meldung zurück.
 
 ## Konventionen
 
@@ -13,11 +13,11 @@ Der Server heißt `xflow-timesheet` und spricht MCP über stdio. Gestartet wird 
 | `dates` | Array aus `YYYY-MM-DD`. |
 | `year`, `month` | Ganzzahlen, für die Multiprojekt-Tools (`2026`, `9`). |
 | `item` / `project` | Objekt `{attendanceType?, order?, salesOrder?, salesOrderItem?, shortText?}`. Mindestens eines von `attendanceType`, `order`, `salesOrder`. Siehe [Jobcodes und Codes](/sap-fiori-timesheet-mcp/de/reference/jobcodes/). |
-| `favorite` | Name des Favoriten (Groß- und Kleinschreibung egal) oder seine ID; wird anstelle von `item` verwendet. Es gelten die Standardstunden des Favoriten, sofern `hours` nicht angegeben ist. |
+| `favorite` | Name des Favoriten (ohne Beachtung der Groß- und Kleinschreibung) oder seine ID; wird anstelle von `item` verwendet. Es gelten die Standardstunden des Favoriten, sofern `hours` nicht angegeben ist. |
 | `dryRun` | `true` liefert zurück, was gebucht würde, und schreibt nichts. |
 | `release` | Standardwert `true`. `false` lässt das Freigabekennzeichen weg; Profile mit automatischer Genehmigung ignorieren es. |
 
-Sitzungsverwaltung: Vor jedem Tool wird die gespeicherte SAP-Sitzung geprüft und, falls abgelaufen, still über das Browserprofil verlängert. **Lesende** Tools versuchen es nach einer solchen Verlängerung einmal erneut; **schreibende** Tools nicht. Ein Schreibvorgang, der auf eine abgelaufene Sitzung trifft, schlägt also mit einer Meldung fehl und muss erneut gesendet werden. Nur `sso_login` öffnet überhaupt ein Fenster.
+Sitzungsverwaltung: Vor jedem Tool wird die gespeicherte SAP-Sitzung geprüft und, falls abgelaufen, im Hintergrund über das Browserprofil verlängert. **Lesende** Tools versuchen es nach einer solchen Verlängerung einmal erneut; **schreibende** Tools nicht. Ein Schreibvorgang, der auf eine abgelaufene Sitzung trifft, schlägt also mit einer Meldung fehl und muss erneut gesendet werden. Nur `sso_login` öffnet überhaupt ein Fenster.
 
 ## Sitzung
 
@@ -30,7 +30,7 @@ Sitzungsverwaltung: Vor jedem Tool wird die gespeicherte SAP-Sitzung geprüft un
 | `login_wait` | keine | Setzt eine Anmeldung fort, die `number_match` zurückgegeben hat. |
 | `logout` | `forgetIdentity?` | Löscht die gespeicherte SAP-Sitzung, mit `forgetIdentity: true` zusätzlich das Browserprofil. `{loggedOut, identityForgotten}`. |
 
-## Standard-Arbeitszeitblatt: lesen
+## Standard Timesheet: lesen
 
 | Tool | Eingabe | Rückgabe |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Sitzungsverwaltung: Vor jedem Tool wird die gespeicherte SAP-Sitzung geprüft un
 
 `query` ist ein Teilstring des Beschreibungstexts; Groß- und Kleinschreibung werden beachtet. Eine numerische `query` wird als Code behandelt und aufgelöst, auch wenn der Treffer nicht auf der ersten Ergebnisseite steht.
 
-## Standard-Arbeitszeitblatt: schreiben
+## Standard Timesheet: schreiben
 
 | Tool | Eingabe | Wirkung |
 | --- | --- | --- |
@@ -63,13 +63,13 @@ Sitzungsverwaltung: Vor jedem Tool wird die gespeicherte SAP-Sitzung geprüft un
 | `std_favorite_add` | `name`, `item`, `hours?` | Legt einen Favoriten an. |
 | `std_favorite_remove` | `id` | Löscht einen Favoriten. |
 
-## Multiprojekt-Arbeitszeitblatt
+## Multiproject Timesheet
 
 | Tool | Eingabe | Wirkung |
 | --- | --- | --- |
 | `mp_months` | keine | Monate mit Status (`YACTION` offen, `PER_CLOSED`) und Summen. |
 | `mp_month` | `year`, `month` | Das Raster: Projekte (Spalten) und Tage mit den Stunden pro Projekt. |
-| `mp_favorites` | keine | Favoriten, wie die Multiprojekt-App sie auflistet. |
+| `mp_favorites` | keine | Favoriten, wie die App Multiproject Timesheet sie auflistet. |
 | `mp_stats` | `year`, `month`, `from?`, `to?` | `{totalHours, targetHours, projects: [{project, hours, days, share}], perDay}`. |
 | `mp_allocate` | `year`, `month`, `project`, `days: [{date, hours, text?}]` | Setzt die Stunden pro Tag für ein Projekt (die Spalte wird bei Bedarf angelegt; `hours: 0` leert den Tag). Liefert den aktualisierten Monat. |
 | `mp_allocate_many` | `year`, `month`, `slots: [{project, days?, range?: {from, to}, hours?, text?}]`, `dryRun?` | Mehrere Projekte in einem einzigen Speichervorgang; ein `range` deckt seine Arbeitstage mit `hours` pro Tag ab. |

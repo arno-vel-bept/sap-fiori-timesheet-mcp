@@ -1,9 +1,9 @@
 ---
 title: SAP-OData-Services
-description: Das aufgezeichnete Protokoll der beiden Arbeitszeitblatt-Apps – Entitätsmengen, Filter, das $batch-Schreibformat und der Sperr-Service.
+description: Das aufgezeichnete Protokoll der beiden Timesheet-Apps – Entitätsmengen, Filter, das $batch-Schreibformat und der Sperrservice.
 ---
 
-Feldnotizen, aufgezeichnet am 9. September 2026 auf dem System von BearingPoint mit `scripts/record-traffic.ts` und durch Lesen der Controller der beiden UI5-Apps. Host `https://xflow.bearingpoint.com`, SAP-Mandant `006`. Datumsangaben in OData-Filtern haben das Format `yyyymmdd`, Datumsangaben in der Nutzlast beim Anlegen von Einträgen das Format `YYYY-MM-DDT00:00:00`. Diese Seite richtet sich an alle, die das Tool verstehen oder erweitern wollen; um es zu benutzen, brauchen Sie nichts davon.
+Notizen, aufgezeichnet am 9. September 2026 auf dem System von BearingPoint mit `scripts/record-traffic.ts` und durch Lesen der Controller der beiden UI5-Apps. Host `https://xflow.bearingpoint.com`, SAP-Mandant `006`. Datumsangaben in OData-Filtern haben das Format `yyyymmdd`, Datumsangaben im Payload beim Anlegen von Einträgen das Format `YYYY-MM-DDT00:00:00`. Diese Seite richtet sich an alle, die das Tool verstehen oder erweitern wollen; um es zu benutzen, brauchen Sie nichts davon.
 
 ## Launchpad-Intents
 
@@ -11,11 +11,11 @@ Feldnotizen, aufgezeichnet am 9. September 2026 auf dem System von BearingPoint 
 | --- | --- | --- | --- |
 | Standard Timesheet | `#StandardTimesheet-manage` | `zhcm_tme_man` (`zhcm.mytimesheet`) | `/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_SRV/` |
 | Multiproject Timesheet | `#MultiprojectTimesheet-manage` | `zhcm_tme_man_v2` (`timesheet2ns`) | `/sap/opu/odata/sap/ZHCM_TIMESHEET_MAN_V2_SRV_01/` |
-| (Sperre, vom Multiprojekt-Arbeitszeitblatt genutzt) | | | `/sap/opu/odata/sap/ZB_LOCK_SRV/` |
+| (Sperre, von Multiproject Timesheet genutzt) | | | `/sap/opu/odata/sap/ZB_LOCK_SRV/` |
 
-`GET /sap/bc/ui2/start_up` liefert den Benutzer (`id`, `fullName`, `client`, `language`). Der Endpunkt authentifiziert allein anhand des SSO-Tickets; das Tool entscheidet deshalb **nicht** damit, ob eine Sitzung noch lebt, sondern prüft stattdessen die Stamm-URL des Service für das Standard-Arbeitszeitblatt.
+`GET /sap/bc/ui2/start_up` liefert den Benutzer (`id`, `fullName`, `client`, `language`). Der Endpunkt authentifiziert allein anhand des SSO-Tickets; das Tool entscheidet deshalb **nicht** damit, ob eine Sitzung noch gültig ist, sondern prüft stattdessen die Stamm-URL des Services von Standard Timesheet.
 
-## Standard-Arbeitszeitblatt (`ZHCM_TIMESHEET_MAN_SRV`)
+## Standard Timesheet (`ZHCM_TIMESHEET_MAN_SRV`)
 
 ### Lesen
 
@@ -50,7 +50,7 @@ Fehler zu einzelnen Einträgen kommen als OData-Fehlerbodys innerhalb des jeweil
 
 Favoriten: `POST Favorites {Name, Pernr, FavoriteDataFields{…}}`, `PUT|DELETE Favorites(ID='…',Pernr='…')`.
 
-## Multiprojekt-Arbeitszeitblatt (`ZHCM_TIMESHEET_MAN_V2_SRV_01`)
+## Multiproject Timesheet (`ZHCM_TIMESHEET_MAN_V2_SRV_01`)
 
 - `GetMasterListSet` → Monate: `Gjahr`, `Perio`, `Status`, `TotalHours`, `MissingHours`, `ChargeableHours`.
 - `InitialInfos`, `ConcurrentEmploymentSet`, `ProfileFields`, `Favorites`, `ValueHelpList` (kein `Pernr`-Filter nötig).
@@ -58,8 +58,8 @@ Favoriten: `POST Favorites {Name, Pernr, FavoriteDataFields{…}}`, `PUT|DELETE 
 - `GetTimeDataSet?$filter=Gjahr eq '2026' and Perio eq '09'` → eine Zeile mit zwei JSON-Strings:
   - `ColumnData`: `{"DATA":[{"COLNAME":"PROJECT1","COLINFO":{"RAUFNR","AWART","RKDAUF","RKDPOS","ZZTEXT","ZZLAND","ZZBLAND"}}]}`
   - `RowData`: `{"DATA":[{"DATE":"2026-08-01","PROJECT1":{"HOURS":"8.00","COUNTER":"0000…","TEXT":"","LONGTEXT":""},"TOTAL_HOURS":"8"}]}`
-- Sichern = `POST UpdateTimeDataSet {ColumnData, RowData}`, wobei beides JSON-**Strings mit nackten Arrays** sind (ohne `DATA`-Hülle): die Projektspalten (`ZZTEXT` geleert) und die Tageszeilen. Ein leeres `HOURS` in einer Zelle mit `COUNTER` löscht diesen Eintrag; eine neue Spalte heißt `PROJECT<n+1>`.
-- Sperren (`ZB_LOCK_SRV`): `GET CatsLock` → `LockObject: "X"`, wenn die Sperre gesetzt wurde (alles andere = anderswo gesperrt); `GET CatsRelock` alle 60 s während der Bearbeitung; `GET CatsUnlock` zum Abschluss. Das Tool sperrt vor dem Sichern und entsperrt danach, genau wie die App.
+- Speichern = `POST UpdateTimeDataSet {ColumnData, RowData}`, wobei beides JSON-**Strings mit nackten Arrays** sind (ohne `DATA`-Hülle): die Projektspalten (`ZZTEXT` geleert) und die Tageszeilen. Ein leeres `HOURS` in einer Zelle mit `COUNTER` löscht diesen Eintrag; eine neue Spalte heißt `PROJECT<n+1>`.
+- Sperren (`ZB_LOCK_SRV`): `GET CatsLock` → `LockObject: "X"`, wenn die Sperre gesetzt wurde (alles andere = anderswo gesperrt); `GET CatsRelock` alle 60 s während der Bearbeitung; `GET CatsUnlock` zum Abschluss. Das Tool sperrt vor dem Speichern und entsperrt danach, genau wie die App.
 
 ## Das eigene System aufzeichnen
 

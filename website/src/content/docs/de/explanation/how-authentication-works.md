@@ -1,5 +1,5 @@
 ---
-title: So funktioniert die Authentifizierung
+title: So funktioniert die Anmeldung
 description: Warum das Tool Ihr Passwort nie braucht, was „Verlängerung im Hintergrund“ bedeutet und wozu die beiden Dateien auf Ihrer Festplatte dienen.
 ---
 
@@ -12,11 +12,11 @@ Die spannende Frage ist nicht, wie man die Cookies einmal bekommt, sondern wie m
 | Cookie | Liegt auf | Typische Lebensdauer | Aufgabe |
 | --- | --- | --- | --- |
 | SAP-Sitzung (`SAP_SESSIONID_<SID>_<client>`) | dem SAP-Host | Stunden | authentifiziert OData-Aufrufe |
-| Sitzung beim Identitätsanbieter | dem Host des Identitätsanbieters | Tage bis Wochen, mit „Stay signed in?“ („Angemeldet bleiben?“) länger | erlaubt dem Identitätsanbieter, erneut eine SAML-Assertion auszustellen, **ohne ein Anmeldeformular anzuzeigen** |
+| Sitzung beim Identitätsanbieter | dem Host des Identitätsanbieters | Tage bis Wochen, mit „Angemeldet bleiben?“ (*Stay signed in?*) länger | erlaubt dem Identitätsanbieter, erneut eine SAML-Assertion auszustellen, **ohne ein Anmeldeformular anzuzeigen** |
 
 Läuft die SAP-Sitzung ab, kann ein Browser, der noch ein gültiges Cookie des Identitätsanbieters besitzt, die ganze Kette von Weiterleitungen erneut durchlaufen und mit frischen Cookies wieder bei SAP landen – ohne Formular und ohne zweiten Faktor. Genau das macht Ihr normaler Browser, wenn Sie morgens das Portal öffnen. Das Tool tut exakt dasselbe, in einem eigenen Browser.
 
-Aufbewahren sollte man also das Cookie des Identitätsanbieters, nicht das von SAP. Die SAP-Cookies sind ein Nebenprodukt, das sich jederzeit neu erzeugen lässt.
+Worauf es ankommt, ist also das Cookie des Identitätsanbieters, nicht das von SAP. Die SAP-Cookies sind ein Nebenprodukt, das sich jederzeit neu erzeugen lässt.
 
 ## Warum ein Browserprofil statt einer Cookie-Datei
 
@@ -30,7 +30,7 @@ Das Profil gehört ausschließlich diesem Tool. Es ist nie Ihr alltägliches Chr
 
 Jeder CLI-Befehl und jedes MCP-Tool durchläuft dieselben vier Schritte und hält beim ersten an, der funktioniert:
 
-1. **Aus dem Cache.** Die Cookies aus `session.json` werden an den OData-Service des Standard-Arbeitszeitblatts geschickt. Antwortet SAP mit Daten, ist der Vorgang abgeschlossen. Einer erfolgreichen Prüfung wird eine Minute lang vertraut, bevor sie wiederholt wird.
+1. **Aus dem Cache.** Die Cookies aus `session.json` werden an den OData-Service von Standard Timesheet geschickt. Antwortet SAP mit Daten, ist der Vorgang abgeschlossen. Eine erfolgreiche Prüfung gilt eine Minute lang, bevor sie wiederholt wird.
 2. **Im Hintergrund.** Das Profil wird headless geöffnet und ruft das Launchpad auf. Erkennt der Identitätsanbieter sein Cookie noch, schickt er automatisch eine frische Assertion, und die Seite landet innerhalb von etwa zwanzig Sekunden bei SAP. Die neuen SAP-Cookies werden nach `session.json` exportiert, fertig. Auf dem Bildschirm erscheint nichts. Taucht stattdessen ein Anmeldeformular auf, gibt dieser Schritt sofort auf.
 3. **Mit Zugangsdaten** (nur wenn Sie diesen Modus gewählt haben). Das Formular wird mit E-Mail-Adresse und Passwort aus der Umgebung ausgefüllt, und Sie werden live nach dem zweiten Faktor gefragt.
 4. **Interaktiv.** Dasselbe Profil wird mit sichtbarem Fenster auf der Launchpad-URL geöffnet. Sie melden sich auf der echten Seite des Identitätsanbieters an; das Tool tippt nichts ein. Sobald die Seite SAP erreicht, werden die Cookies exportiert und das Fenster schließt sich. Nur der CLI-Befehl `sso` und das MCP-Tool `sso_login` dürfen diesen Schritt auslösen; ein gewöhnlicher Datenbefehl schlägt stattdessen mit Exit-Code 3 fehl, damit mitten in einem Skript nichts aufpoppt.
@@ -39,9 +39,9 @@ Schritt 4 ist der einzige, den Sie je zu sehen bekommen, und er kommt etwa einma
 
 ## Zwei wichtige Details
 
-**Ob eine Sitzung lebt, wird auf der OData-Ebene gemessen.** Der SAP-Endpunkt `/sap/bc/ui2/start_up` akzeptiert eine Sitzung, die die OData-Services noch ablehnen, weil er allein anhand des SSO-Tickets authentifiziert. Das Tool prüft deshalb die Stamm-URL des Arbeitszeitblatt-Service und exportiert die Cookies nach einer frischen Anmeldung mehrmals erneut, bis sie einen echten Datenaufruf authentifizieren. So wird eine nur halb ausgestellte Sitzung nie als „angemeldet“ gespeichert.
+**Ob eine Sitzung gültig ist, wird auf der OData-Ebene geprüft.** Der SAP-Endpunkt `/sap/bc/ui2/start_up` akzeptiert eine Sitzung, die die OData-Services noch ablehnen, weil er allein anhand des SSO-Tickets authentifiziert. Das Tool prüft deshalb die Stamm-URL des Timesheet-Services und exportiert die Cookies nach einer frischen Anmeldung mehrmals erneut, bis sie einen echten Datenaufruf authentifizieren. So wird eine nur halb ausgestellte Sitzung nie als „angemeldet“ gespeichert.
 
-**„Stay signed in?“ wird mit *Ja* beantwortet.** Das Kontrollkästchen wird über seine Element-ID erkannt, die sich mit der Sprache der Seite nicht ändert, und erst das Anhaken verlängert das Cookie des Identitätsanbieters von einem Tag auf Wochen.
+**„Angemeldet bleiben?“ wird mit *Ja* beantwortet.** Das Kontrollkästchen wird über seine Element-ID erkannt, die sich mit der Sprache der Seite nicht ändert, und erst das Anhaken verlängert das Cookie des Identitätsanbieters von einem Tag auf Wochen.
 
 ## Was das für Sie bedeutet
 

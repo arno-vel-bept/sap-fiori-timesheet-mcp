@@ -7,24 +7,24 @@ import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
 Zwei Arten des Buchens decken fast alles ab:
 
-- Einen Tag **setzen**: Was bisher auf ihm gebucht war, wird durch das eine Kontierungsobjekt ersetzt, das Sie angeben. Verwenden Sie das, wenn ein Tag etwas Bestimmtes *sein* soll, etwa ein Urlaubstag oder ein Projekttag.
+- Einen Tag **setzen**: Alles, was bisher auf diesem Tag gebucht war, wird durch das eine Kontierungsobjekt ersetzt, das Sie angeben. Verwenden Sie das, wenn ein Tag etwas Bestimmtes *sein* soll, etwa ein Urlaubstag oder ein Projekttag.
 - Zu einem Tag **hinzufügen**: Ein neuer Eintrag kommt zu dem hinzu, was schon da ist. Verwenden Sie das, um einen Tag aufzufüllen.
 
-Beides funktioniert für einen Tag, mehrere Tage oder einen Datumsbereich (Wochenenden und Feiertage werden übersprungen). Statt eines Jobcodes können Sie einen Favoriten nennen. Die Stunden entsprechen standardmäßig denen des Favoriten, sonst 8.
+Beides funktioniert für einen Tag, mehrere Tage oder einen Zeitraum (Wochenenden und Feiertage werden übersprungen). Statt eines Jobcodes können Sie einen Favoriten nennen. Ohne Angabe gelten die Stunden des Favoriten, sonst 8.
 
 ## Tage setzen (Vorhandenes ersetzen)
 
 <Tabs syncKey="interface">
   <TabItem label="Ihren Assistenten fragen" icon="comment">
-    > Setz den 15. auf einen ganzen Urlaubstag. Zuerst als Probelauf.
+    > Trag am 15. einen ganzen Urlaubstag ein. Zuerst als Probelauf.
 
-    Der Assistent zeigt, was an diesem Tag entfernt und was angelegt würde. Bestätigen Sie, und er bucht es.
+    Der Assistent zeigt, was an diesem Tag entfernt und was angelegt würde. Nach Ihrer Bestätigung bucht er.
 
-    > Buche vom 8. bis 12. auf den NovaLabs-Auftrag, 8 Stunden pro Tag, Kurztext „NovaLabs“.
+    > Buch den 8. bis 12. auf den NovaLabs-Auftrag, 8 Stunden pro Tag, Kurztext „NovaLabs“.
 
-    > Buche den 16. und 17. auf den Globex-Kundenauftrag, abrechenbar.
+    > Buch den 16. und 17. abrechenbar auf den Globex-Kundenauftrag.
 
-    > Buche den 18. über meinen Favoriten Holiday.
+    > Buch den 18. mit meinem Favoriten Holiday.
 
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>
@@ -92,7 +92,7 @@ Sie brauchen dazu den Zähler des Eintrags, den `std entries` / `std_entries` un
   <TabItem label="Ihren Assistenten fragen" icon="comment">
     > Ändere meinen Eintrag am 19. auf vier Stunden Administration.
 
-    Hat der Tag mehrere Einträge, schlägt der Assistent sie nach und fragt, welchen Sie meinen.
+    Hat der Tag mehrere Einträge, ruft der Assistent sie ab und fragt, welchen Sie meinen.
 
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>
@@ -132,10 +132,10 @@ Sie brauchen dazu den Zähler des Eintrags, den `std entries` / `std_entries` un
   </TabItem>
 </Tabs>
 
-## Freigabe-Flag
+## Freigabekennzeichen
 
-Einträge werden beim Speichern freigegeben; `--no-release` / `release: false` lässt das Flag weg. Bei Profilen, die direkt genehmigen (bei BearingPoint `MA-FACHL`), wird der Eintrag beim Speichern ohnehin genehmigt, das Flag ändert dort also nichts Sichtbares. Siehe [Konzepte des Arbeitszeitblatts](/sap-fiori-timesheet-mcp/de/explanation/timesheet-concepts/#freigabe-und-genehmigung).
+Einträge werden beim Speichern freigegeben; `--no-release` / `release: false` lässt das Kennzeichen weg. Bei Profilen, die direkt genehmigen (bei BearingPoint `MA-FACHL`), wird der Eintrag beim Speichern ohnehin genehmigt, das Kennzeichen ändert dort also nichts Sichtbares. Siehe [Timesheet-Grundbegriffe](/sap-fiori-timesheet-mcp/de/explanation/timesheet-concepts/#freigabe-und-genehmigung).
 
-## Jeder Schreibvorgang meldet pro Tag
+## Jeder Schreibvorgang meldet das Ergebnis pro Tag
 
 Das Ergebnis listet jeden Tag mit `ok`, dem Zähler des angelegten Eintrags und bei einem Fehler der Begründung von SAP auf. Wurde ein Tag abgelehnt, endet die CLI mit Exit-Code 4 und das MCP-Tool liefert `isError` zurück; die erfolgreichen Tage bleiben aber gebucht. Abgeschlossene Perioden werden von vornherein abgelehnt.

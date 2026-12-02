@@ -1,29 +1,29 @@
 ---
-title: Was es ist
+title: Überblick
 description: Was sap-fiori-timesheet-mcp macht, für wen es gedacht ist und auf welche zwei Arten Sie es nutzen können.
 ---
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 import ClientGrid from "../../../../components/ClientGrid.astro";
 
-**SAP Fiori Timesheet** ist ein kleines Programm, das auf Ihrem Rechner läuft und Ihr SAP-Arbeitszeitblatt für Sie ausfüllt. Sie sagen Ihrem KI-Assistenten in ganz normaler Sprache, woran Sie gearbeitet haben, und er liest und bucht die Einträge. Dieselben Befehle können Sie auch selbst in einem Terminal ausführen.
+**SAP Fiori Timesheet** ist ein kleines Programm, das auf Ihrem Rechner läuft und Ihr SAP-Timesheet für Sie ausfüllt. Sie sagen Ihrem KI-Assistenten in ganz normaler Sprache, woran Sie gearbeitet haben, und er liest und bucht die Einträge. Dieselben Befehle können Sie auch selbst in einem Terminal ausführen.
 
-Entwickelt wurde es für das SAP-Portal von BearingPoint („xflow“). Es funktioniert aber mit jedem SAP-Fiori-System, auf dem dieselben zwei Arbeitszeitblatt-Apps laufen:
+Entwickelt wurde es für das SAP-Portal von BearingPoint („xflow“). Es funktioniert aber mit jedem SAP-Fiori-System, auf dem dieselben zwei Timesheet-Apps laufen:
 
-- das **Standard-Arbeitszeitblatt**: ein Eintrag pro Tag und Jobcode, und
-- das **Multiprojekt-Arbeitszeitblatt**: ein Monatsraster mit einer Spalte pro Projekt.
+- **Standard Timesheet**: ein Eintrag pro Tag und Jobcode, und
+- **Multiproject Timesheet**: ein Monatsraster mit einer Spalte pro Projekt.
 
 ## Was Sie damit tun können
 
 <CardGrid>
   <Card title="Sehen, wo Sie stehen" icon="magnifier">
-    Welche Arbeitstage gefüllt sind, bei welchen noch Stunden fehlen und wie viele Stunden im Monat noch offen sind.
+    Welche Arbeitstage schon erfasst sind, bei welchen noch Stunden fehlen und wie viele Stunden im Monat noch offen sind.
   </Card>
   <Card title="Tage in einem Rutsch buchen" icon="pencil">
     Einen Tag oder einen Zeitraum auf einen Jobcode oder eine Abwesenheitsart buchen, den Rest des Monats mit einem Code füllen oder Ihren Staffing-Plan buchen.
   </Card>
   <Card title="Zeit auf Projekte aufteilen" icon="list-format">
-    Mehrere Projekte pro Tag buchen, den Anteil jedes Projekts ansehen oder zwei Wochen auf eine Aufteilung von 60/40 ausgleichen.
+    Mehrere Projekte pro Tag buchen, den Anteil jedes Projekts ansehen oder zwei Wochen auf eine 60/40-Aufteilung bringen.
   </Card>
   <Card title="Erst die Vorschau" icon="approve-check-circle">
     Massenbuchungen haben einen Probelauf, der genau zeigt, was sich ändern würde. Erst wenn Sie bestätigen, wird etwas an SAP gesendet.
@@ -39,7 +39,7 @@ Entwickelt wurde es für das SAP-Portal von BearingPoint („xflow“). Es funkt
 
 ## Zwei Arten der Nutzung
 
-**Mit einem KI-Assistenten** (der MCP-Server). Sie fragen zum Beispiel *„Welche Tage sind diesen Monat noch leer?“* oder *„Buch Dienstag und Mittwoch auf den NovaLabs-Auftrag.“*, und der Assistent ruft das Tool für Sie auf.
+**Mit einem KI-Assistenten** (der MCP-Server). Sie fragen zum Beispiel *„Welche Tage in meinem Timesheet sind diesen Monat noch leer?“* oder *„Buch Dienstag und Mittwoch auf den NovaLabs-Auftrag.“*, und der Assistent ruft das Tool für Sie auf.
 
 **Im Terminal** (die CLI). Sie tippen `xflow-timesheet std days` oder `xflow-timesheet std set 2026-09-15 -a 0010`. Gut für Skripte und für alle, die gern mit einer Shell arbeiten.
 
@@ -49,4 +49,4 @@ Beide nutzen denselben Kern, deshalb funktioniert alles auf beiden Wegen gleich.
 
 <ClientGrid />
 
-Folgen Sie dann [Ihr erstes Arbeitszeitblatt](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/), um Ihren ersten Tag zu buchen.
+Folgen Sie dann [Ihr erstes Timesheet](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/), um Ihren ersten Tag zu buchen.

@@ -9,7 +9,7 @@ import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
 <Tabs syncKey="interface">
   <TabItem label="Ihren Assistenten fragen" icon="comment">
-    > Melde mich bei meinem Arbeitszeitblatt an.
+    > Melde mich bei meinem Timesheet an.
 
     Auf Ihrem Rechner öffnet sich ein Browserfenster mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihre E-Mail-Adresse und Ihr Passwort ein und bestätigen Sie den zweiten Faktor. Sobald das SAP-Launchpad geladen ist, schließt sich das Fenster und der Assistent bestätigt die Anmeldung. Er wartet bis zu vier Minuten auf Sie.
 
@@ -24,11 +24,11 @@ import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
     ```bash
     xflow-timesheet sso
     ```
-    Ein Browserfenster öffnet sich mit der Anmeldeseite Ihres Unternehmens. Melden Sie sich dort an. Der Befehl gibt aus, wie die Sitzung zustande kam und wo sie gespeichert wurde. Mit `--timeout <seconds>` brechen Sie früher oder später ab als nach den standardmäßigen 240 Sekunden.
+    Ein Browserfenster öffnet sich mit der Anmeldeseite Ihres Unternehmens. Melden Sie sich dort an. Der Befehl gibt aus, wie die Sitzung zustande kam und wo sie gespeichert wurde. Mit `--timeout <seconds>` wartet der Befehl kürzer oder länger als die standardmäßigen 240 Sekunden.
   </TabItem>
 </Tabs>
 
-Beantworten Sie die Frage „Stay signed in?“ (auf Deutsch „Angemeldet bleiben?“) mit *Ja*, wenn die Seite sie stellt: Ihr Identitätsanbieter merkt sich den Browser dann länger, und das Fenster erscheint seltener. Wenn das Tool die Seite selbst steuert, beantwortet es diese Frage von sich aus.
+Beantworten Sie die Frage „Angemeldet bleiben?“ (*Stay signed in?*) mit *Ja*, wenn die Seite sie stellt: Ihr Identitätsanbieter merkt sich den Browser dann länger, und das Fenster erscheint seltener. Wenn das Tool die Seite selbst steuert, beantwortet es diese Frage von sich aus.
 
 Bei der ersten Anmeldung wird außerdem der Headless-Browser heruntergeladen (etwa 150 MB). In Claude Desktop kann das länger dauern, als für einen einzelnen Tool-Aufruf vorgesehen ist. Fragen Sie in diesem Fall einfach eine Minute später noch einmal.
 
@@ -59,7 +59,7 @@ xflow-timesheet sso --no-interactive     # Exit-Code 3, wenn ein Fenster nötig 
   </TabItem>
   <TabItem label="Terminal" icon="seti:shell">
     ```bash
-    xflow-timesheet session status    # was gespeichert ist, welche Cookies, ob die Identität gespeichert ist
+    xflow-timesheet session status    # was gespeichert ist, welche Cookies, ob die Identität hinterlegt ist
     xflow-timesheet whoami            # fragt SAP, wer Sie sind (verlängert die Sitzung bei Bedarf)
     xflow-timesheet doctor            # Node, Sitzung, Browser, MCP-Registrierungen
     ```
@@ -136,4 +136,4 @@ Verwenden Sie lieber `sso`. Im Modus mit Zugangsdaten läuft Ihr Passwort durch 
   </TabItem>
 </Tabs>
 
-Was der Treiber auf den Microsoft-Seiten abdeckt: Code-Eingabe (Authenticator-App oder SMS; bei einem falschen Code wird erneut gefragt), Number Matching (Push über den Authenticator), die Methodenauswahl „Verify your identity“ (zuerst Code, sonst Push), Tenants mit passwortloser Anmeldung als Standard („Use your password instead“), föderierte Formulare im ADFS-Stil sowie „Stay signed in?“. Eine Seite, die er nicht kennt, wird nach drei Sekunden gemeldet (*Waiting on unrecognized page "…"*) und mit `--debug-dir` auf die Festplatte geschrieben.
+Was der Treiber auf den Microsoft-Seiten abdeckt: Code-Eingabe (Authenticator-App oder SMS; bei einem falschen Code wird erneut gefragt), Nummernabgleich (Push über den Authenticator), die Methodenauswahl „Verify your identity“ (zuerst Code, sonst Push), Tenants mit passwortloser Anmeldung als Standard („Use your password instead“), föderierte Formulare im ADFS-Stil sowie „Angemeldet bleiben?“. Eine Seite, die er nicht kennt, wird nach drei Sekunden gemeldet (*Waiting on unrecognized page "…"*) und mit `--debug-dir` auf die Festplatte geschrieben.

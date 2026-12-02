@@ -1,12 +1,12 @@
 ---
-title: Ihr erstes Arbeitszeitblatt
+title: Ihr erstes Timesheet
 description: Eine 15-minütige Anleitung, die Sie von der frischen Einrichtung bis zum ersten gebuchten Tag führt – im Chat mit Ihrem KI-Assistenten.
 ---
 
 import { Aside } from "@astrojs/starlight/components";
 import ClientGrid from "../../../../components/ClientGrid.astro";
 
-In etwa fünfzehn Minuten melden Sie sich mit Ihrem Firmenkonto an, finden heraus, welche Tage des Monats noch leer sind, und buchen einen davon – allein im Chat. Unterwegs eignen Sie sich die eine Gewohnheit an, auf die es ankommt: **nachsehen, Vorschau, dann schreiben**.
+In etwa fünfzehn Minuten melden Sie sich mit Ihrem Firmenkonto an, finden heraus, welche Tage des Monats noch leer sind, und buchen einen davon – allein im Chat. Unterwegs eignen Sie sich die eine Gewohnheit an, auf die es ankommt: **nachsehen, Vorschau prüfen, dann schreiben**.
 
 Sie brauchen ein Firmenkonto für das SAP-Portal und Ihr Smartphone für den zweiten Faktor. Ein Terminal brauchen Sie nicht.
 
@@ -16,17 +16,17 @@ Die Beispiele verwenden das Portal von BearingPoint und seine Codes (z. B. `0077
 
 ## 1. Assistenten einrichten
 
-Falls noch nicht geschehen, fügen Sie das Tool dem Assistenten hinzu, den Sie nutzen. Jede Seite dauert etwa zwei Minuten. Kommen Sie hierher zurück, sobald Ihr Assistent die Timesheet-Tools auflistet.
+Falls noch nicht geschehen, fügen Sie das Tool dem Assistenten hinzu, den Sie nutzen. Jede Anleitung dauert etwa zwei Minuten. Kommen Sie hierher zurück, sobald Ihr Assistent die Timesheet-Tools auflistet.
 
 <ClientGrid compact exclude={["terminal"]} />
 
-Lieber im Terminal? Folgen Sie stattdessen [Ihr erstes Arbeitszeitblatt (Terminal)](/sap-fiori-timesheet-mcp/de/start/first-timesheet-cli/).
+Lieber im Terminal? Folgen Sie stattdessen [Ihr erstes Timesheet (Terminal)](/sap-fiori-timesheet-mcp/de/start/first-timesheet-cli/).
 
 ## 2. Anmelden
 
 Beginnen Sie eine neue Unterhaltung und schreiben Sie:
 
-> Bin ich bei meinem Arbeitszeitblatt angemeldet?
+> Bin ich bei meinem Timesheet angemeldet?
 
 Der Assistent prüft das und antwortet, dass Sie noch nicht angemeldet sind. Bitten Sie ihn dann:
 
@@ -35,27 +35,27 @@ Der Assistent prüft das und antwortet, dass Sie noch nicht angemeldet sind. Bit
 Beim ersten Mal passieren zwei Dinge:
 
 - Das Tool lädt einen kleinen Headless-Browser herunter (etwa 150 MB). Das kann ein, zwei Minuten dauern. Meldet der Assistent, dass der Aufruf in ein Timeout gelaufen ist, warten Sie einen Moment und fragen Sie erneut; der Download läuft im Hintergrund weiter.
-- Ein **Browserfenster öffnet sich auf Ihrem Bildschirm** mit der normalen Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihre E-Mail-Adresse und Ihr Passwort ein, bestätigen Sie den zweiten Faktor auf Ihrem Smartphone und antworten Sie, falls gefragt, mit *Ja* auf „Angemeldet bleiben?“.
+- Ein **Browserfenster öffnet sich auf Ihrem Bildschirm** mit der normalen Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihre E-Mail-Adresse und Ihr Passwort ein, bestätigen Sie den zweiten Faktor auf Ihrem Smartphone und antworten Sie, falls gefragt, mit *Ja* auf „Angemeldet bleiben?“ (*Stay signed in?*).
 
 Sobald das SAP-Launchpad geladen ist, schließt sich das Fenster von selbst, und der Assistent meldet, dass Sie angemeldet sind. Fragen Sie noch einmal *„Bin ich angemeldet?“* – jetzt zeigt er Ihren Namen und Ihre Personalnummer.
 
 <Aside type="note">
-Ihr Passwort haben Sie in die echte Anmeldeseite Ihres Unternehmens eingegeben, nicht in den Assistenten und nicht in das Tool. Was das Tool behält, ist die daraus entstandene SAP-Sitzung, und zwar nur auf Ihrem Rechner. Wenn die Sitzung das nächste Mal abläuft, wird sie im Hintergrund verlängert. Das Fenster sehen Sie erst wieder, wenn Ihr Identitätsanbieter den Browser vergessen hat, typischerweise nach einigen Wochen. Siehe [So funktioniert die Anmeldung](/sap-fiori-timesheet-mcp/de/explanation/how-authentication-works/).
+Ihr Passwort haben Sie in die echte Anmeldeseite Ihres Unternehmens eingegeben, nicht in den Assistenten und nicht in das Tool. Was das Tool speichert, ist die daraus entstandene SAP-Sitzung, und zwar nur auf Ihrem Rechner. Wenn die Sitzung das nächste Mal abläuft, wird sie im Hintergrund verlängert. Das Fenster sehen Sie erst wieder, wenn Ihr Identitätsanbieter den Browser vergessen hat, typischerweise nach einigen Wochen. Siehe [So funktioniert die Anmeldung](/sap-fiori-timesheet-mcp/de/explanation/how-authentication-works/).
 </Aside>
 
 ## 3. Nachsehen, welche Tage fehlen
 
 Fragen Sie:
 
-> Bei welchen Arbeitstagen in diesem Monat fehlen noch Stunden?
+> An welchen Arbeitstagen fehlen diesen Monat noch Stunden?
 
-Der Assistent listet jeden Arbeitstag mit seinen Sollstunden, den bereits gebuchten Stunden, dem, was fehlt, und den bereits vorhandenen Einträgen auf. Wählen Sie für den nächsten Schritt einen Tag aus, der als fehlend markiert ist.
+Der Assistent listet jeden Arbeitstag auf: Sollstunden, bereits gebuchte Stunden, fehlende Stunden und die vorhandenen Einträge. Wählen Sie für den nächsten Schritt einen Tag aus, der als fehlend markiert ist.
 
 ## 4. Vorschau: ein Probelauf
 
-Fragen Sie und setzen Sie dabei den Tag ein, den Sie gewählt haben:
+Schreiben Sie Folgendes und setzen Sie Ihren Tag ein:
 
-> Buch 8 Stunden Administration (Anwesenheitsart 0077) auf den 2026-09-15, aber mach zuerst einen Probelauf.
+> Buch am 2026-09-15 8 Stunden Administration (Anwesenheitsart 0077), mach aber zuerst einen Probelauf.
 
 Der Assistent zeigt genau, was passieren würde: welche Einträge an diesem Tag entfernt würden (keine, wenn der Tag leer war) und welcher Eintrag angelegt würde. Geschrieben ist noch nichts.
 
@@ -65,7 +65,7 @@ Lesen Sie den Plan. Genau das ist die Gewohnheit, die Sie beibehalten sollten: E
 
 Wenn der Plan stimmt, sagen Sie:
 
-> Sieht gut aus, mach es.
+> Sieht gut aus, leg los.
 
 Der Assistent führt dieselbe Buchung jetzt wirklich aus. SAP legt den Eintrag an und antwortet mit seinem Zähler (einer zwölfstelligen ID) und seinem Status. Im BearingPoint-Profil werden Einträge beim Speichern sofort genehmigt.
 
@@ -79,7 +79,7 @@ Der gebuchte Tag erscheint jetzt als gefüllt, mit 8 Stunden Administration.
 
 ## Was Sie gelernt haben
 
-- Die Anmeldung erfolgt einmal, in einem echten Browserfenster; danach verlängert das Tool die Sitzung selbstständig.
+- Sie melden sich einmal in einem echten Browserfenster an; danach verlängert das Tool die Sitzung selbstständig.
 - Die Frage, welche Tage fehlen, zeigt Ihnen, wo Sie stehen.
 - Fordern Sie einen Probelauf an, lesen Sie ihn und bestätigen Sie dann.
 
@@ -89,4 +89,4 @@ Der gebuchte Tag erscheint jetzt als gefüllt, mit 8 Stunden Administration.
 - Ihren Staffing-Plan buchen, statt Codes einzutippen: [Staffing-Plan buchen](/sap-fiori-timesheet-mcp/de/how-to/apply-staffing/).
 - Die richtigen Codes für ein Projekt finden: [Jobcodes und Codes](/sap-fiori-timesheet-mcp/de/reference/jobcodes/).
 - Sie wissen nicht, was Sie fragen sollen? Die [Startseite](/sap-fiori-timesheet-mcp/de/#was-sie-fragen-können) listet alltägliche Anfragen auf.
-- Eine Buchung rückgängig machen: Fragen Sie *„Entfern den Eintrag, den ich gerade am 15. gebucht habe.“* Siehe [Buchen, ändern, löschen](/sap-fiori-timesheet-mcp/de/how-to/book-days/#einträge-löschen).
+- Eine Buchung rückgängig machen: Fragen Sie *„Lösch den Eintrag, den ich eben für den 15. gebucht habe.“* Siehe [Buchen, ändern, löschen](/sap-fiori-timesheet-mcp/de/how-to/book-days/#einträge-löschen).

@@ -8,7 +8,7 @@ description: Was das Tool auf die Festplatte schreibt, wohin, mit welchen Berech
 | Pfad (Standard) | Inhalt | Modus | Ändern mit |
 | --- | --- | --- | --- |
 | `~/.config/xflow-timesheet/session.json` | Die SAP-Sitzungscookies (`SAP_SESSIONID_<SID>_<client>` und zugehörige), die Launchpad-URL und der Erstellungszeitpunkt. | `0600` | `XFLOW_SESSION_FILE`, `--session-file` |
-| `~/.config/xflow-timesheet/profile/` | Ein eigenes Chromium-Profil. Sein Cookie-Speicher enthält das Sitzungscookie des Identitätsanbieters selbst – genau das ermöglicht die stille Verlängerung. | `0700` | `XFLOW_PROFILE_DIR`, `--profile-dir` |
+| `~/.config/xflow-timesheet/profile/` | Ein eigenes Chromium-Profil. Sein Cookie-Speicher enthält das Sitzungscookie des Identitätsanbieters selbst – genau das ermöglicht die Verlängerung im Hintergrund. | `0700` | `XFLOW_PROFILE_DIR`, `--profile-dir` |
 | Browser-Cache von Playwright (macOS `~/Library/Caches/ms-playwright`, Linux `~/.cache/ms-playwright`, Windows `%LOCALAPPDATA%\ms-playwright`) | Der bei der ersten Anmeldung heruntergeladene Chromium-Build; ihn teilen sich alle Installationen auf dem Rechner. | | `PLAYWRIGHT_BROWSERS_PATH` (eine Playwright-Variable) |
 | `sso-debug/` (nur mit `login --debug-dir`) | Screenshot und HTML der Seite des Identitätsanbieters, wenn eine Anmeldung mit Zugangsdaten fehlschlägt oder hängen bleibt. | | das Argument von `--debug-dir` |
 | Die Konfigurationsdatei des MCP-Clients plus eine `.bak`-Kopie (nur mit `install-mcp`) | Der Servereintrag. | | `--config-path` |
@@ -22,7 +22,7 @@ Sonst wird nichts geschrieben. Insbesondere erscheinen in der Ausgabe nie ein Pa
 | `0` | Erfolg. |
 | `1` | Falscher Aufruf oder keine Sitzung gespeichert. |
 | `2` | Der Identitätsanbieter hat die Anmeldung abgelehnt (falsche E-Mail-Adresse oder falsches Passwort, abgebrochen, Zeitüberschreitung). |
-| `3` | Die SAP-Sitzung ist abgelaufen und konnte nicht still verlängert werden: Eine Anmeldung im Fenster ist nötig (`xflow-timesheet sso`). Wird auch von `sso --no-interactive` zurückgegeben, wenn ein Fenster nötig gewesen wäre. |
+| `3` | Die SAP-Sitzung ist abgelaufen und konnte nicht im Hintergrund verlängert werden: Eine Anmeldung im Fenster ist nötig (`xflow-timesheet sso`). Wird auch von `sso --no-interactive` zurückgegeben, wenn ein Fenster nötig gewesen wäre. |
 | `4` | SAP hat etwas abgelehnt. Die Details werden ausgegeben; bei `std fill` und den anderen tageweisen Befehlen erscheinen die Ergebnisse der erfolgreichen Tage trotzdem. |
 
 ## MCP-Fehler

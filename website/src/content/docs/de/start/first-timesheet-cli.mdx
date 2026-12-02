@@ -1,5 +1,5 @@
 ---
-title: Ihr erstes Arbeitszeitblatt im Terminal
+title: Ihr erstes Timesheet im Terminal
 description: Ein Tutorial, das das Kommandozeilen-Tool installiert, Sie anmeldet und einen Tag bucht – alles aus einer Shell heraus.
 ---
 
@@ -19,7 +19,7 @@ Wir verwenden `npx`, das das veröffentlichte Paket herunterlädt und ausführt,
    npx -y -p sap-fiori-timesheet-mcp xflow-timesheet sso
    ```
 
-2. Beim ersten Aufruf wird ein Headless-Browser heruntergeladen (etwa 150 MB). Danach öffnet sich ein Browserfenster mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihre E-Mail-Adresse und Ihr Passwort ein, bestätigen Sie den zweiten Faktor und antworten Sie, falls gefragt, mit *Ja* auf „Angemeldet bleiben?“.
+2. Beim ersten Aufruf wird ein Headless-Browser heruntergeladen (etwa 150 MB). Danach öffnet sich ein Browserfenster mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihre E-Mail-Adresse und Ihr Passwort ein, bestätigen Sie den zweiten Faktor und antworten Sie, falls gefragt, mit *Ja* auf „Angemeldet bleiben?“ (*Stay signed in?*).
 
 3. Sobald das SAP-Launchpad geladen ist, schließt sich das Fenster, und der Befehl gibt etwa Folgendes aus:
 
@@ -35,7 +35,7 @@ Prüfen Sie, ob die Sitzung funktioniert:
 npx -y -p sap-fiori-timesheet-mcp xflow-timesheet whoami
 ```
 
-Der Befehl gibt Ihren SAP-Benutzer, Ihren Namen, den Mandanten und den Host aus, mit dem er gesprochen hat.
+Der Befehl gibt Ihren SAP-Benutzer, Ihren Namen, den Mandanten und den Host aus, mit dem er verbunden war.
 
 ## 2. Nachsehen
 

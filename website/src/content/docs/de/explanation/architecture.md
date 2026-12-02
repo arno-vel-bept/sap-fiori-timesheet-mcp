@@ -6,19 +6,19 @@ description: Wie der Code aufgebaut ist, wie sich CLI und MCP-Server eine gemein
 ## Eine Engine, zwei Frontends
 
 ```
-src/auth/sso-login.ts         Playwright state machine for the identity-provider handshake
-src/auth/session-manager.ts   cached → silent → credentials → interactive; single-flight, profile lock
-src/auth/browser.ts           persistent Chromium profile, first-run browser install
-src/auth/login-flow.ts        step-wise wrapper (start / submitOtp / wait) for the MCP login tools
-src/auth/session-store.ts     session.json (0600) and Cookie header building
-src/sap/client.ts             cookie-authenticated HTTP client: CSRF token, OData errors, expiry detection
-src/sap/odata.ts              OData v2 helpers ($filter, dates, $batch)
-src/timesheet/standard.ts     Standard timesheet domain client
-src/timesheet/multiproject.ts Multiproject domain client (+ lock.ts)
-src/cli/main.ts               Commander CLI; runCli() is testable in-process
-src/cli/timesheet-commands.ts std and mp commands
-src/mcp/server.ts             MCP tools (createMcpServer()); run.ts is the stdio entry
-src/config.ts                 environment and flag resolution
+src/auth/sso-login.ts         Playwright-Zustandsautomat für den Handshake mit dem Identitätsanbieter
+src/auth/session-manager.ts   cached → silent → credentials → interactive; Single-Flight, Profilsperre
+src/auth/browser.ts           persistentes Chromium-Profil, Browserinstallation beim ersten Start
+src/auth/login-flow.ts        schrittweiser Wrapper (start / submitOtp / wait) für die MCP-Anmelde-Tools
+src/auth/session-store.ts     session.json (0600) und Aufbau des Cookie-Headers
+src/sap/client.ts             Cookie-authentifizierter HTTP-Client: CSRF-Token, OData-Fehler, Ablauferkennung
+src/sap/odata.ts              OData-v2-Hilfsfunktionen ($filter, Datumswerte, $batch)
+src/timesheet/standard.ts     Domänen-Client für Standard Timesheet
+src/timesheet/multiproject.ts Domänen-Client für Multiproject Timesheet (+ lock.ts)
+src/cli/main.ts               Commander-CLI; runCli() ist im selben Prozess testbar
+src/cli/timesheet-commands.ts std- und mp-Befehle
+src/mcp/server.ts             MCP-Tools (createMcpServer()); run.ts ist der stdio-Einstiegspunkt
+src/config.ts                 Auflösung von Umgebungsvariablen und Optionen
 ```
 
 Die CLI und der MCP-Server sind bewusst schlank: Beide lösen die Konfiguration auf, holen sich eine Sitzung vom `SessionManager`, erzeugen einen `SapClient` und rufen dieselben Domänenklassen auf. Ein CLI-Befehl und das zugehörige MCP-Tool liefern deshalb dieselbe Struktur zurück (mit `--json` zeigt die CLI sie an). Der einzige gewollte Unterschied betrifft die Frage, wer ein Anmeldefenster öffnen darf: der `sso`-Befehl der CLI und das MCP-Tool `sso_login`, sonst nichts.
@@ -31,7 +31,7 @@ Die Ordner unter `src/` sind Schichten. Ein Modul darf aus seiner eigenen Schich
 |---|---|---|---|
 | Einstiegspunkte | `src/cli`, `src/mcp` | Argument-Parsing, Tool-Schemas, Ausgabeformatierung, Exit-Codes | Alles darunter, aber nicht voneinander. `src/mcp` importiert nicht aus `src/install`. |
 | Client-Konfiguration | `src/install` | Registrierung des MCP-Servers in der Konfigurationsdatei eines MCP-Clients | Nichts aus `src` |
-| Domäne | `src/timesheet` | Die Apps für das Standard- und das Multiprojekt-Arbeitszeitblatt: Abfragen, Buchungspläne, Validierung | `src/sap` |
+| Domäne | `src/timesheet` | Die Apps Standard Timesheet und Multiproject Timesheet: Abfragen, Buchungspläne, Validierung | `src/sap` |
 | Anmeldung | `src/auth` | Der SSO-Handshake, das Browserprofil, die Sitzungsdatei | `src/sap` |
 | SAP-Zugriff | `src/sap` | Cookie-authentifiziertes HTTP, CSRF, OData-Hilfsfunktionen, Erkennung abgelaufener Sitzungen | Nur den Typ `Session` aus `src/auth/session-store.ts` |
 | Blattmodule | `src/config.ts`, `src/version.ts` | Auflösung der Konfiguration und die Version | Nichts aus `src` |

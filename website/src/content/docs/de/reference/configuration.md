@@ -24,7 +24,7 @@ Das Verzeichnis `~/.config/xflow-timesheet/` wird auf jeder Plattform verwendet,
 
 ## Rangfolge
 
-CLI-Flags (`--launchpad-url`, `--session-file`, `--profile-dir`) haben Vorrang vor der Umgebung, die Umgebung hat Vorrang vor den Standardwerten.
+CLI-Optionen (`--launchpad-url`, `--session-file`, `--profile-dir`) haben Vorrang vor der Umgebung, die Umgebung hat Vorrang vor den Standardwerten.
 
 ## Wo Sie die Variablen setzen
 
@@ -58,4 +58,4 @@ Geschrieben von `xflow-timesheet install-mcp --client <client>` oder von Hand:
 | VS Code | macOS `~/Library/Application Support/Code/User/mcp.json`; Windows `%APPDATA%\Code\User\mcp.json`; Linux `$XDG_CONFIG_HOME/Code/User/mcp.json` | Map `servers`, die Einträge tragen `"type": "stdio"` |
 | opencode | `$XDG_CONFIG_HOME/opencode/opencode.json`, standardmäßig `~/.config/opencode/opencode.json` auf jeder Plattform | Map `mcp`, die Einträge haben die Form `{ "type": "local", "command": [command, ...args], "enabled": true }`, Variablen unter `environment` |
 
-Der Servereintrag heißt `xflow-timesheet`. Sein `command` ist entweder `npx` mit `["-y", "sap-fiori-timesheet-mcp@latest"]` (die `--npx`-Variante), das Binary `xflow-timesheet-mcp` im PATH oder `node` mit dem Pfad zu `bin/xflow-timesheet-mcp.js` in einem Checkout. Für OpenCode wird dieselbe Befehlszeile als ein einziges `command`-Array geschrieben.
+Der Servereintrag heißt `xflow-timesheet`. Sein `command` ist entweder `npx` mit `["-y", "sap-fiori-timesheet-mcp@latest"]` (die `--npx`-Variante), das Programm `xflow-timesheet-mcp` im PATH oder `node` mit dem Pfad zu `bin/xflow-timesheet-mcp.js` in einem Checkout. Für OpenCode wird dieselbe Befehlszeile als ein einziges `command`-Array geschrieben.

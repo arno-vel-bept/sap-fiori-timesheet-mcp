@@ -29,7 +29,7 @@ Claude Desktop installiert das Tool aus einer einzigen Datei, einem `.mcpb`-Erwe
 
 </Steps>
 
-Claude Desktop zeigt einen Hinweis „unverified“ an, weil das Bundle nicht codesigniert ist. Das ist zu erwarten; die Installation funktioniert trotzdem.
+Claude Desktop zeigt einen Hinweis „unverified“ an, weil das Bundle nicht codesigniert ist. Das ist normal; die Installation funktioniert trotzdem.
 
 ### Das Einstellungsformular
 
@@ -39,23 +39,23 @@ Claude Desktop zeigt einen Hinweis „unverified“ an, weil das Bundle nicht co
 | **SSO email** | nein | Leer lassen. Nur für das Tool `login_start` mit Zugangsdaten nötig, das die meisten nie verwenden. |
 | **SSO password** | nein | Leer lassen. Wenn Sie es doch ausfüllen, speichert Claude Desktop es im Schlüsselbund des Betriebssystems und übergibt es dem Server als Umgebungsvariable; der Server schreibt es nie auf die Festplatte. Lesen Sie vor der Entscheidung [Sicherheit](/sap-fiori-timesheet-mcp/de/explanation/security/). |
 | **SAP client** | nein | Zum Beispiel `006`, nur wenn Ihr System einen bestimmten Mandanten erfordert. |
-| **Logon language** | nein | Zweibuchstabiger Code, Standard `EN`. |
+| **Logon language** | nein | Zweistelliger Sprachcode, Standard `EN`. |
 
 ## 2. Anmelden
 
 Bitten Sie Claude in einem neuen Chat:
 
-> Melde mich bei meinem Arbeitszeitblatt an.
+> Melde mich bei meinem Timesheet an.
 
-Ein Browserfenster öffnet sich mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihr Passwort ein und bestätigen Sie den zweiten Faktor. Sobald SAP geladen ist, schließt sich das Fenster von selbst, und Claude bestätigt, dass Sie angemeldet sind. Das Tool behält nur die daraus entstandene SAP-Sitzung; Einzelheiten finden Sie unter [An- und abmelden](/sap-fiori-timesheet-mcp/de/how-to/sign-in/).
+Ein Browserfenster öffnet sich mit der Anmeldeseite Ihres Unternehmens. Geben Sie dort Ihr Passwort ein und bestätigen Sie den zweiten Faktor. Sobald SAP geladen ist, schließt sich das Fenster von selbst, und Claude bestätigt, dass Sie angemeldet sind. Das Tool speichert nur die daraus entstandene SAP-Sitzung; Einzelheiten finden Sie unter [An- und abmelden](/sap-fiori-timesheet-mcp/de/how-to/sign-in/).
 
 <Aside type="caution" title="Erste Anmeldung und Browser-Download">
-Bei der ersten Anmeldung wird Chromium (etwa 150 MB) in den Cache-Ordner von Playwright heruntergeladen. Das kann länger dauern, als Claude Desktop einem einzelnen Tool-Aufruf zugesteht. Dann schlägt der Aufruf mit einem Timeout fehl, während der Download weiterläuft. Bitten Sie Claude ein, zwei Minuten später erneut, Sie anzumelden; der zweite Versuch verwendet den heruntergeladenen Browser.
+Bei der ersten Anmeldung wird Chromium (etwa 150 MB) in den Cache-Ordner von Playwright heruntergeladen. Das kann länger dauern, als Claude Desktop einem einzelnen Tool-Aufruf zugesteht. Dann schlägt der Aufruf mit einem Timeout fehl, während der Download weiterläuft. Bitten Sie Claude ein, zwei Minuten später noch einmal, Sie anzumelden; der zweite Versuch verwendet den heruntergeladenen Browser.
 </Aside>
 
 ## Wie geht es weiter?
 
-- [Ihr erstes Arbeitszeitblatt](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/#3-nachsehen-welche-tage-fehlen): Sie sind bereits angemeldet, steigen Sie also bei Schritt 3 in die Anleitung ein und buchen Sie Ihren ersten Tag.
+- [Ihr erstes Timesheet](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/#3-nachsehen-welche-tage-fehlen): Sie sind bereits angemeldet, steigen Sie also bei Schritt 3 in die Anleitung ein und buchen Sie Ihren ersten Tag.
 - [Sehen, was fehlt](/sap-fiori-timesheet-mcp/de/how-to/see-missing-days/) und die anderen alltäglichen Aufgaben.
 
 ## Aktualisieren

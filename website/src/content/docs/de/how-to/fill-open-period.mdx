@@ -11,13 +11,13 @@ Die „Schnellaktion“ fürs Monatsende: ein Code auf alles, was noch offen ist
   <TabItem label="Ihren Assistenten fragen" icon="comment">
     > Füll alle offenen Tage dieses Monats mit Administration (0077). Zuerst als Probelauf.
 
-    Der Assistent listet die Tage und Stunden auf, die er buchen würde. Bestätigen Sie, und er bucht sie.
+    Der Assistent listet die Tage und Stunden auf, die er buchen würde. Nach Ihrer Bestätigung bucht er sie.
 
-    Varianten, um die Sie bitten können:
+    Weitere Varianten:
 
     > Füll den Rest des Monats mit dem NovaLabs-Auftrag, Kurztext „NovaLabs“.
 
-    > Füg ab dem 15. höchstens 2 Stunden pro Tag über meinen Favoriten „Admin Day“ hinzu.
+    > Füg ab dem 15. pro Tag höchstens 2 Stunden mit meinem Favoriten „Admin Day“ hinzu.
 
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>
@@ -32,7 +32,7 @@ Die „Schnellaktion“ fürs Monatsende: ein Code auf alles, was noch offen ist
   </TabItem>
   <TabItem label="Terminal" icon="seti:shell">
     ```bash
-    # Vorschau, dann alles, was diesen Monat noch offen ist, mit dem Verwaltungscode 0077 füllen
+    # Vorschau, dann alles, was diesen Monat noch offen ist, mit Administration (0077) füllen
     xflow-timesheet std fill-open --attendance-type 0077 --dry-run
     xflow-timesheet std fill-open --attendance-type 0077
     # ein Jobcode

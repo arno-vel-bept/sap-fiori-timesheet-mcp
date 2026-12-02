@@ -1,17 +1,17 @@
 ---
 title: Tage auf mehrere Projekte aufteilen
-description: Im Multiprojekt-Arbeitszeitblatt Stunden pro Tag und Projekt erfassen oder mehrere Projekte pro Tag über einen Zeitraum in einem einzigen Speichervorgang.
+description: In Multiproject Timesheet Stunden pro Tag und Projekt erfassen oder mehrere Projekte pro Tag über einen Zeitraum in einem einzigen Speichervorgang.
 ---
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
-Das Multiprojekt-Arbeitszeitblatt zeigt einen Monat als Raster: eine Spalte pro *Projekt* (ein Auftrag oder Kundenauftrag plus eine Anwesenheitsart), eine Zeile pro Tag. Die `mp`-Befehle schreiben in dieses Raster. Monate werden in der CLI als `YYYY-MM` angegeben und bei den MCP-Tools als Zahlen `year` / `month`.
+Die App Multiproject Timesheet zeigt einen Monat als Raster: eine Spalte pro *Projekt* (ein Auftrag oder Kundenauftrag plus eine Anwesenheitsart), eine Zeile pro Tag. Die `mp`-Befehle schreiben in dieses Raster. Monate werden in der CLI als `YYYY-MM` angegeben und bei den MCP-Tools als Zahlen `year` / `month`.
 
 ## Ein Projekt, ausgewählte Tage
 
 <Tabs syncKey="interface">
   <TabItem label="Ihren Assistenten fragen" icon="comment">
-    > Buche auf den NovaLabs-Auftrag am 3. vier Stunden und am 4. acht Stunden.
+    > Buch am 3. vier und am 4. acht Stunden auf den NovaLabs-Auftrag.
 
     Die Spalte des Projekts wird angelegt, falls es sie noch nicht gibt, vorhandene Zellen werden aktualisiert, und 0 Stunden leeren einen Tag.
 
@@ -37,7 +37,7 @@ Das Multiprojekt-Arbeitszeitblatt zeigt einen Monat als Raster: eine Spalte pro 
   <TabItem label="Ihren Assistenten fragen" icon="comment">
     > Vom 8. bis 12. an jedem Arbeitstag 2 Stunden auf NovaLabs und 6 Stunden auf Administration. Zeig mir zuerst eine Vorschau.
 
-    Der Assistent zeigt die Aufteilung pro Tag. Bestätigen Sie, und alles wird in einem einzigen Speichervorgang geschrieben.
+    Der Assistent zeigt die Aufteilung pro Tag. Nach Ihrer Bestätigung wird alles in einem einzigen Speichervorgang geschrieben.
 
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>
@@ -73,7 +73,7 @@ Slot-Syntax in der CLI: `key=value[,key=value]:hours`, mit den Schlüsseln `atte
 
 <Tabs syncKey="interface">
   <TabItem label="Ihren Assistenten fragen" icon="comment">
-    > Entferne die Administrationsstunden am 8. und 9.
+    > Lösch die Administrationsstunden am 8. und 9.
 
     Ohne Datumsangabe werden die Stunden des Projekts für den ganzen Monat geleert.
 
@@ -93,5 +93,5 @@ Slot-Syntax in der CLI: `key=value[,key=value]:hours`, mit den Schlüsseln `atte
 </Tabs>
 
 <Aside type="note">
-Wie die App sperrt jeder Schreibvorgang das Arbeitszeitblatt für die Dauer des Speicherns und hebt die Sperre danach wieder auf. Hält jemand anderes (oder eine andere Instanz des Tools) die Sperre, wird der Schreibvorgang abgelehnt. Versuchen Sie es dann später erneut.
+Wie die App sperrt jeder Schreibvorgang das Timesheet für die Dauer des Speicherns und hebt die Sperre danach wieder auf. Hält jemand anderes (oder eine andere Instanz des Tools) die Sperre, wird der Schreibvorgang abgelehnt. Versuchen Sie es dann später erneut.
 </Aside>

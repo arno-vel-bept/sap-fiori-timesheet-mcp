@@ -5,7 +5,7 @@ description: Einen Jobcode und Standardstunden unter einem Namen bündeln und da
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-Ein Favorit ist das, was die App für das Standard-Arbeitszeitblatt so nennt: ein Kontierungsobjekt (Anwesenheitsart und/oder Auftrag) mit Standardstunden, unter einem Namen in SAP gespeichert. Favoriten gehören zu Ihrem SAP-Benutzer. Die Favoriten, die Sie hier anlegen, erscheinen also auch in der App, und umgekehrt.
+Ein Favorit ist das, was die App Standard Timesheet so nennt: ein Kontierungsobjekt (Anwesenheitsart und/oder Auftrag) mit Standardstunden, unter einem Namen in SAP gespeichert. Favoriten gehören zu Ihrem SAP-Benutzer. Die Favoriten, die Sie hier anlegen, erscheinen also auch in der App, und umgekehrt.
 
 <Tabs syncKey="interface">
   <TabItem label="Ihren Assistenten fragen" icon="comment">
@@ -13,14 +13,14 @@ Ein Favorit ist das, was die App für das Standard-Arbeitszeitblatt so nennt: ei
 
     > Leg einen Favoriten „Admin day“ an: 8 Stunden Administration.
 
-    > Buche den Donnerstag über meinen Favoriten „Holiday“.
+    > Buch den Donnerstag mit meinem Favoriten „Holiday“.
 
-    Jede Buchungsanfrage kann statt eines Jobcodes einen Favoriten nennen. Dessen Standardstunden werden verwendet, sofern Sie nichts anderes sagen.
+    In jeder Buchungsanfrage können Sie statt eines Jobcodes einen Favoriten nennen. Dessen Standardstunden werden verwendet, sofern Sie nichts anderes sagen.
 
     <details class="under-the-hood">
     <summary>Hinter den Kulissen</summary>
 
-    `std_favorites {}` listet Name, ID, Standardstunden und Kontierungsobjekt auf. `mp_favorites {}` zeigt die Liste so, wie die Multiprojekt-App sie sieht.
+    `std_favorites {}` listet Name, ID, Standardstunden und Kontierungsobjekt auf. `mp_favorites {}` zeigt die Liste so, wie die App Multiproject Timesheet sie sieht.
 
     `std_favorite_add {name: "Admin day", item: {attendanceType: "0077"}, hours: 8}`. Mit `std_favorite_remove {id}` entfernen Sie einen Favoriten.
 

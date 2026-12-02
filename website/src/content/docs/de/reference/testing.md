@@ -15,7 +15,7 @@ Ein einfaches `pnpm test` führt keine der beiden End-to-End-Suites aus.
 
 ## Die CI-tauglichen End-to-End-Suites
 
-Die End-to-End-Tests importieren nie aus `src/`. Jeder Test startet einen Server so, wie es ein Host tun würde (ein Befehl plus Argumente und Umgebung), und spricht über stdio MCP mit ihm. Hinter dem Server stehen die HTTP-Fakes in `test/fixtures/`: `fake-xflow.ts` imitiert die SAP-OData-Services beider Zeiterfassungs-Apps, `fake-idp.ts` einen Identitätsanbieter nach Art von Entra. Jeder Server läuft mit einem Wegwerf-`HOME`, und die gespeicherte Sitzung landet am Standardort darunter. Ihr echtes `~/.config/xflow-timesheet/` berühren die Tests nie. Alle Fixture-Daten sind erfunden: Acme, Globex und NovaLabs sowie die Personalnummer 08765432.
+Die End-to-End-Tests importieren nie aus `src/`. Jeder Test startet einen Server so, wie es ein Host tun würde (ein Befehl plus Argumente und Umgebung), und spricht über stdio MCP mit ihm. Hinter dem Server stehen die HTTP-Fakes in `test/fixtures/`: `fake-xflow.ts` imitiert die SAP-OData-Services beider Timesheet-Apps, `fake-idp.ts` einen Identitätsanbieter nach Art von Entra. Jeder Server läuft mit einem Wegwerf-`HOME`, und die gespeicherte Sitzung landet am Standardort darunter. Ihr echtes `~/.config/xflow-timesheet/` berühren die Tests nie. Alle Fixture-Daten sind erfunden: Acme, Globex und NovaLabs sowie die Personalnummer 08765432.
 
 Ein globales Setup (`test/e2e/helpers/global-setup.ts`) bereitet die Artefakte einmal pro Lauf vor:
 
@@ -25,10 +25,10 @@ Ein globales Setup (`test/e2e/helpers/global-setup.ts`) bereitet die Artefakte e
 
 | Datei | Deckt ab |
 | --- | --- |
-| `install.test.ts` | Der gepackte Tarball installiert alle drei Binaries. Danach laufen `doctor`, `install-mcp --client claude-desktop` und `whoami`, und der installierte MCP-Server durchläuft einen Lese-Ablauf (`session_status`, `std_days`) und einen Schreib-Ablauf (ein Probelauf, dann `std_fill`, dann `std_entries`). |
+| `install.test.ts` | Der gepackte Tarball installiert alle drei Programme. Danach laufen `doctor`, `install-mcp --client claude-desktop` und `whoami`, und der installierte MCP-Server durchläuft einen Lese-Ablauf (`session_status`, `std_days`) und einen Schreib-Ablauf (ein Probelauf, dann `std_fill`, dann `std_entries`). |
 | `mcpb.test.ts` | Der Aufbau des Bundles, mit Playwright als externer Abhängigkeit und ohne Browser darin. Die Tool-Liste entspricht exakt dem `tools`-Array des Manifests. Dieselben Lese- und Schreib-Abläufe laufen mit leeren optionalen Feldern, die sowohl als `""` als auch als wörtliches `${user_config.X}` übergeben werden, und kein leerer Wert darf in eine Anfrage durchsickern. Ein konfigurierter SAP-Mandant wird bei jeder Anfrage fest mitgegeben. |
-| `user-flows.test.ts` | Die Szenarien aus `specs/user-flows-timesheets.md`, ausgeführt gegen jeden vorbereiteten Server: die fehlenden Tage ansehen, die offene Periode ausfüllen, prüfen; einen abrechenbaren Kundenauftrag über seinen Code buchen, wobei die einzige Position automatisch ergänzt wird; Tage im Multiprojekt-Raster auf zwei Projekte aufteilen und die Anteile zurücklesen; den Staffing-Plan anwenden. |
-| `sso-renewal.test.ts` | Einmal mit Zugangsdaten und einem Einmalcode anmelden, was ein Browserprofil hinterlässt. Dann läuft die SAP-Sitzung ab, der Server startet neu, und der nächste Aufruf verlängert die Sitzung still, ohne dass ein Formular abgeschickt wird. Hat auch der Identitätsanbieter den Browser vergessen, verlangen die Tools stattdessen nach `sso_login`. Verwendet ein echtes Headless-Chromium. |
+| `user-flows.test.ts` | Die Szenarien aus `specs/user-flows-timesheets.md`, ausgeführt gegen jeden vorbereiteten Server: die fehlenden Tage ansehen, die offene Periode ausfüllen, prüfen; einen abrechenbaren Kundenauftrag über seinen Code buchen, wobei die einzige Position automatisch ergänzt wird; Tage im Raster von Multiproject Timesheet auf zwei Projekte aufteilen und die Anteile zurücklesen; den Staffing-Plan übernehmen. |
+| `sso-renewal.test.ts` | Einmal mit Zugangsdaten und einem Einmalcode anmelden, was ein Browserprofil hinterlässt. Dann läuft die SAP-Sitzung ab, der Server startet neu, und der nächste Aufruf verlängert die Sitzung im Hintergrund, ohne dass ein Formular abgeschickt wird. Hat auch der Identitätsanbieter den Browser vergessen, verlangen die Tools stattdessen nach `sso_login`. Verwendet ein echtes Headless-Chromium. |
 
 Ein Test, der einen bekannten Produktfehler dokumentiert, ist mit `it.fails` oder `it.todo` markiert und hat einen Kommentar, der den Fehler erklärt. Sobald der Fehler behoben ist, beginnt ein `it.fails`-Test zu scheitern – als Erinnerung, ihn in einen normalen Test umzuwandeln.
 
@@ -46,7 +46,7 @@ Gibt es kein `build/*.mcpb`, baut das globale Setup eines mit `pnpm build:mcpb`.
 | --- | --- |
 | `XFLOW_INSTALL_E2E` | npm pack + Installation (`install.test.ts` und das npm-installed-Ziel der User-Flows) |
 | `XFLOW_MCPB_E2E` | Das `.mcpb` (`mcpb.test.ts` und das mcpb-Ziel der User-Flows und der SSO-Verlängerung) |
-| `XFLOW_BROWSER_E2E` | Stille SSO-Verlängerung (braucht Chromium) |
+| `XFLOW_BROWSER_E2E` | SSO-Verlängerung im Hintergrund (braucht Chromium) |
 
 Um zum Beispiel die User-Flows nur gegen den Repo-Build zu iterieren:
 
@@ -62,7 +62,7 @@ XFLOW_INSTALL_E2E=0 XFLOW_MCPB_E2E=0 pnpm test:e2e test/e2e/user-flows.test.ts
 
 `test/e2e/real-xflow.test.ts` spricht mit dem echten SAP-System, über die Sitzung, die eine Anmeldung gespeichert hat. Dafür muss sich ein Mensch per SSO und Zwei-Faktor-Authentifizierung anmelden. Die Suite läuft deshalb nur auf ausdrücklichen Wunsch und nie in der CI.
 
-1. Einmal anmelden: `xflow-timesheet sso` oder, aus einem Checkout, `pnpm cli login`. Siehe [Anmelden](/sap-fiori-timesheet-mcp/de/how-to/sign-in/).
+1. Einmal anmelden: `xflow-timesheet sso` oder, aus einem Checkout, `pnpm cli login`. Siehe [An- und abmelden](/sap-fiori-timesheet-mcp/de/how-to/sign-in/).
 2. Die rein lesenden Prüfungen ausführen:
 
    ```bash
