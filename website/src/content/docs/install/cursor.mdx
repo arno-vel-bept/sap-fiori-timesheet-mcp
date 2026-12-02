@@ -1,0 +1,63 @@
+---
+title: Set up in Cursor
+description: Add the timesheet MCP server to Cursor, then sign in.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../components/ClientHeader.astro";
+
+<ClientHeader client="cursor" time="About 2 minutes" needs="Node.js 20 or newer" />
+
+## 1. Add the server
+
+<Steps>
+
+1. Open (or create) `~/.cursor/mcp.json` and add the `xflow-timesheet` entry:
+
+   ```json title="~/.cursor/mcp.json"
+   {
+     "mcpServers": {
+       "xflow-timesheet": {
+      "command": "npx",
+      "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+    }
+     }
+   }
+   ```
+
+   If the file already has an `mcpServers` object, add the entry inside it.
+
+2. Open **Cursor Settings**, go to the MCP section, and make sure `xflow-timesheet` is switched on. Its tools are listed underneath.
+
+</Steps>
+
+`npx` fetches the latest published version each time Cursor starts the server, so there is nothing to install or update by hand.
+
+<details>
+<summary>Let the CLI write the file for you</summary>
+
+If you have [installed the CLI](/sap-fiori-timesheet-mcp/install/cli/), this adds the entry and keeps a `.bak` copy of the file:
+
+```bash
+xflow-timesheet install-mcp --client cursor --npx
+```
+
+</details>
+
+## 2. Sign in
+
+In Cursor's chat (Agent mode), ask:
+
+> Sign me in to my timesheet.
+
+A browser window opens on your company's sign-in page. Type your password there and approve the two-factor prompt. The window closes on its own once SAP has loaded. From then on, the session renews silently.
+
+<Aside type="note" title="The first sign-in is slower">
+The first time, the tool downloads a small browser (about 150 MB) that it uses to sign you in. If the call times out, wait a minute and ask again.
+</Aside>
+
+## Next
+
+- [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day. The prompts work the same in Cursor.
+- [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
+- Using another SAP system than BearingPoint's? Add `"env": { "XFLOW_LAUNCHPAD_URL": "…" }` to the entry. See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).

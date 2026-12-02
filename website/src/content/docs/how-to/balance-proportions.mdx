@@ -1,13 +1,9 @@
 ---
 title: Rebalance a range to target proportions
 description: Rewrite the working days of a range so that projects hold given shares, as whole days or as a split of every day.
-sidebar:
-  order: 9
 ---
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
-
-<span class="doc-kind">How-to guide</span>
 
 `mp balance` rewrites the working days of a range so the given projects hold the requested shares of the range's **target** hours. Every day ends up exactly at its target; any other project's hours on those days are cleared. Shares must add up to 100.
 
@@ -19,14 +15,21 @@ Two layouts:
 <Aside type="tip">Always preview first. The dry run prints each day's split and the resulting totals.</Aside>
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > For the first two weeks of September I want 60% NovaLabs and 40% administration. Show me the plan.
 
-    `mp_balance {year: 2026, month: 9, range: {from: "2026-09-01", to: "2026-09-12"}, slots: [{project: {order: "900140", attendanceType: "0081"}, share: 60}, {project: {attendanceType: "0077"}, share: 40}], dryRun: true}`
+    The assistant shows each day's split and the resulting totals. Confirm, and it rewrites the range. Ask for *"every day split 60/40"* to split each day instead of using whole days.
 
-    returns the per-day plan. Add `mode: "every-day"` to split each day instead. Without `dryRun` it writes and returns the resulting `mp_stats`.
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `mp_balance {year: 2026, month: 9, range: {from: "2026-09-01", to: "2026-09-12"}, slots: [{project: {order: "900140", attendanceType: "0081"}, share: 60}, {project: {attendanceType: "0077"}, share: 40}], dryRun: true}` returns the per-day plan.
+
+    Add `mode: "every-day"` to split each day instead. Without `dryRun` it writes and returns the resulting `mp_stats`.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     # 10 working days × 8h = 80h → 48h + 32h, whole days
     xflow-timesheet mp balance 2026-09 --range 2026-09-01..2026-09-12 \

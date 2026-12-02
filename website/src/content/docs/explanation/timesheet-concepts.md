@@ -1,11 +1,7 @@
 ---
 title: Timesheet concepts
 description: The vocabulary the tool and the SAP apps share, standard versus multiproject, entries, items, favorites, periods, release and approval.
-sidebar:
-  order: 4
 ---
-
-<span class="doc-kind">Explanation</span>
 
 ## Two apps, one CATS
 

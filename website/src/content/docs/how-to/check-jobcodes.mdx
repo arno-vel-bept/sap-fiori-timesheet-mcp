@@ -1,25 +1,32 @@
 ---
 title: Check whether a month contains a jobcode
 description: Find out which jobcodes a range contains, how many days and hours each holds, and whether specific codes are present.
-sidebar:
-  order: 4
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-<span class="doc-kind">How-to guide</span>
+Useful before sending a report or invoice: which jobcodes did you book, how much on each, and is a given code there at all?
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Which jobcodes did I book this month, and how much on each?
 
-    `std_jobcodes {from?, to?}` returns one row per distinct item with the number of days, the hours, the dates and the share of the range's booked hours.
+    You get one row per jobcode with the number of days, the hours, the dates and its share of the booked hours.
 
     > Did I book anything on order 900140 or holiday (0010) in August?
 
+    If none of the codes is there, the assistant tells you so.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `std_jobcodes {from?, to?}` returns one row per distinct item with the number of days, the hours, the dates and the share of the range's booked hours.
+
     `std_jobcodes {from: "2026-08-01", to: "2026-08-31", codes: ["900140", "0010"]}`. An empty result means none of the codes is present.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet std jobcodes                       # everything booked this month, with counts
     xflow-timesheet std jobcodes 0010 900140           # only these codes (empty = not present)

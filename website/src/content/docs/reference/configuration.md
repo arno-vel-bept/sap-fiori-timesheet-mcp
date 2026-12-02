@@ -1,11 +1,7 @@
 ---
 title: Configuration
 description: Every setting, its default, and where to put it depending on how you run the tool.
-sidebar:
-  order: 3
 ---
-
-<span class="doc-kind">Reference</span>
 
 The tool reads environment variables at start-up. Nothing is required: the defaults point at BearingPoint's portal and at `~/.config/xflow-timesheet/` for local files. A variable that is set but blank — or left as an unexpanded `${user_config.…}` placeholder — counts as unset (the Claude Desktop extension passes every form field, filled or not, and depending on version an empty optional field arrives either way).
 
@@ -62,4 +58,4 @@ Written by `xflow-timesheet install-mcp --client <client>`, or by hand:
 | VS Code | macOS `~/Library/Application Support/Code/User/mcp.json`; Windows `%APPDATA%\Code\User\mcp.json`; Linux `$XDG_CONFIG_HOME/Code/User/mcp.json` | `servers` map, entries carry `"type": "stdio"` |
 | opencode | `$XDG_CONFIG_HOME/opencode/opencode.json`, default `~/.config/opencode/opencode.json` on every platform | `mcp` map, entries are `{ "type": "local", "command": [command, ...args], "enabled": true }`, variables under `environment` |
 
-The server entry is named `xflow-timesheet`. Its `command` is either `npx` with `["-y", "sap-fiori-timesheet-mcp@latest"]` (the `--npx` form), the `xflow-timesheet-mcp` binary on the PATH, or `node` with the path to `bin/xflow-timesheet-mcp.js` in a checkout. For opencode the same command line is written as one `command` array.
+The server entry is named `xflow-timesheet`. Its `command` is either `npx` with `["-y", "sap-fiori-timesheet-mcp@latest"]` (the `--npx` form), the `xflow-timesheet-mcp` binary on the PATH, or `node` with the path to `bin/xflow-timesheet-mcp.js` in a checkout. For OpenCode the same command line is written as one `command` array.

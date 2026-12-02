@@ -1,16 +1,365 @@
-/* Small touches on top of Starlight's defaults. */
+/* ---------------------------------------------------------------------------------------------
+   Theme: a calm blue accent that matches the logo, a little more air, softer cards.
+   --------------------------------------------------------------------------------------------- */
 :root {
-  --sl-content-width: 50rem;
+  --sl-content-width: 48rem;
+  --sl-color-accent-low: #172554;
+  --sl-color-accent: #4f8cff;
+  --sl-color-accent-high: #c7dbff;
+  --card-bg: color-mix(in srgb, var(--sl-color-gray-6) 45%, transparent);
+  --card-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --prompt-bg: color-mix(in srgb, var(--sl-color-accent) 14%, var(--sl-color-black));
 }
-/* Diátaxis kind badge shown at the top of pages that opt in. */
-.doc-kind {
-  display: inline-block;
-  font-size: var(--sl-text-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+:root[data-theme="light"] {
+  --sl-color-accent-low: #dbe7ff;
+  --sl-color-accent: #1d4ed8;
+  --sl-color-accent-high: #1e3a8a;
+  /* In Starlight's light theme --sl-color-black is the page background and --sl-color-white the text. */
+  --card-bg: var(--sl-color-gray-7);
+  --card-shadow: 0 10px 24px -14px rgb(15 23 42 / 0.35);
+  --prompt-bg: color-mix(in srgb, var(--sl-color-accent) 7%, var(--sl-color-black));
+}
+:root[data-theme="light"] .client-card,
+:root[data-theme="light"] .client-header {
+  background: var(--sl-color-gray-7);
+}
+:root[data-theme="light"] :is(.client-card__logo, .client-header__logo) {
+  background: var(--sl-color-black);
+  box-shadow: inset 0 0 0 1px var(--sl-color-gray-5);
+}
+
+.sl-markdown-content :is(h2, h3) {
+  letter-spacing: -0.01em;
+}
+.sl-markdown-content h2 {
+  margin-top: 2.5rem;
+}
+
+/* Header logo a touch bigger than Starlight's default. */
+.site-title img {
+  height: 1.75rem;
+  width: auto;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Prompts: every blockquote in the docs is something you type to your assistant, so show it as
+   a chat bubble rather than a quotation.
+   --------------------------------------------------------------------------------------------- */
+.sl-markdown-content blockquote {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--sl-color-accent) 35%, transparent);
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--prompt-bg);
+  padding: 0.625rem 1rem 0.625rem 2.75rem;
+  color: var(--sl-color-white);
+  font-style: normal;
+  width: fit-content;
+  max-width: 100%;
+}
+.sl-markdown-content blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0.875rem;
+  top: 0.8rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--sl-color-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3C6.48 3 2 6.94 2 11.8c0 2.37 1.07 4.52 2.8 6.1L4 21.5l4.18-1.9c1.18.4 2.46.6 3.82.6 5.52 0 10-3.94 10-8.8S17.52 3 12 3Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.sl-markdown-content blockquote p {
+  margin: 0;
+}
+
+/* "Under the hood" blocks hold the raw tool call behind a prompt; keep them quiet. */
+.sl-markdown-content details.under-the-hood {
+  border: none;
+  background: none;
+  padding: 0;
+  margin-top: 0.5rem;
+  font-size: var(--sl-text-sm);
+}
+.sl-markdown-content details.under-the-hood > summary {
+  color: var(--sl-color-gray-3);
+  font-weight: 500;
+  padding: 0;
+}
+.sl-markdown-content details.under-the-hood[open] {
+  border-left: 2px solid var(--sl-color-hairline-light);
+  padding-left: 0.875rem;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Sidebar: show each assistant's mark next to its setup page.
+   --------------------------------------------------------------------------------------------- */
+.client-link {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+}
+.client-link::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  background: var(--client-color, currentColor);
+  mask: var(--client-mark) center / contain no-repeat;
+}
+.client-claude-desktop {
+  --client-mark: url("../assets/clients/claude.svg");
+  --client-color: #d97757;
+}
+.client-claude-code {
+  --client-mark: url("../assets/clients/claude-code.svg");
+  --client-color: #d97757;
+}
+.client-cursor {
+  --client-mark: url("../assets/clients/cursor.svg");
+}
+.client-vscode {
+  --client-mark: url("../assets/clients/vscode.svg");
+  --client-color: #0a84d0;
+}
+.client-opencode {
+  --client-mark: url("../assets/clients/opencode.svg");
+}
+.client-terminal {
+  --client-mark: url("../assets/clients/terminal.svg");
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Landing page
+   --------------------------------------------------------------------------------------------- */
+[data-has-hero] .hero {
+  padding-bottom: 2rem;
+}
+[data-has-hero] .hero h1 {
+  letter-spacing: -0.025em;
+}
+[data-has-hero] .hero .tagline {
+  color: var(--sl-color-gray-2);
+}
+[data-has-hero] .sl-markdown-content > h2 {
+  font-size: var(--sl-text-3xl);
+  margin-top: 4rem;
+}
+.section-lead {
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-lg);
+  max-width: 40rem;
+}
+
+/* Chat mock in the hero. */
+.chat-mock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: min(100%, 26rem);
+  padding: 1.25rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 1.25rem;
+  background: var(--card-bg);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+  font-size: var(--sl-text-sm);
+  line-height: 1.45;
+  text-align: start;
+}
+:root[data-theme="light"] .chat-mock {
+  background: var(--sl-color-black);
+  box-shadow: 0 30px 60px -30px rgb(15 23 42 / 0.35);
+}
+.chat-mock__bar {
+  display: flex;
+  gap: 0.375rem;
+  margin-bottom: 0.25rem;
+}
+.chat-mock__bar span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--sl-color-gray-5);
+}
+.chat-mock .msg {
+  max-width: 88%;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.875rem;
+  color: var(--sl-color-white);
+}
+.chat-mock .user {
+  align-self: flex-end;
+  background: var(--sl-color-accent);
+  color: #fff;
+  border-bottom-right-radius: 0.25rem;
+}
+:root:not([data-theme="light"]) .chat-mock .user {
+  background: #2f6df0;
+}
+.chat-mock .bot {
+  align-self: flex-start;
+  background: var(--sl-color-gray-6);
+}
+:root[data-theme="light"] .chat-mock .bot {
+  background: var(--sl-color-gray-7);
+  border-bottom-left-radius: 0.25rem;
+}
+.chat-mock .tool {
+  display: block;
+  width: fit-content;
+  margin-bottom: 0.3rem;
+  padding: 0 0.45rem;
+  border-radius: 0.35rem;
+  font-family: var(--__sl-font-mono);
+  font-size: 0.72rem;
+  color: var(--sl-color-gray-2);
+  background: var(--sl-color-gray-5);
+}
+:root[data-theme="light"] .chat-mock .tool {
+  background: var(--sl-color-gray-5);
+  color: var(--sl-color-gray-2);
+}
+.chat-mock .ok {
+  color: var(--sl-color-green-high);
+  background: var(--sl-color-green-low);
+  font-weight: 600;
+}
+
+/* Three steps */
+.steps-row {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  counter-reset: step;
+}
+.steps-row li {
+  counter-increment: step;
+  margin: 0;
+  padding: 1.25rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--card-bg);
+}
+.steps-row li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--sl-color-accent-high);
+  background: var(--sl-color-accent-low);
+}
+.steps-row strong {
+  display: block;
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-lg);
+  margin-bottom: 0.25rem;
+}
+.steps-row p {
+  margin: 0;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+}
+
+/* Example prompts */
+.prompt-grid {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+.prompt-grid li {
+  margin: 0;
+}
+.prompt-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 1rem 1.125rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--card-bg);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.prompt-grid a:hover {
+  border-color: var(--sl-color-accent);
+  transform: translateY(-2px);
+}
+.prompt-grid .q {
+  color: var(--sl-color-white);
+  font-weight: 500;
+}
+.prompt-grid .q::before {
+  content: "“";
+}
+.prompt-grid .q::after {
+  content: "”";
+}
+.prompt-grid .where {
   color: var(--sl-color-text-accent);
-  border: 1px solid var(--sl-color-accent-low);
-  border-radius: 999px;
-  padding: 0.1rem 0.6rem;
-  margin-bottom: 0.5rem;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Trust points */
+.trust-row {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin-top: 1.5rem;
+}
+.trust-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.trust-row svg {
+  color: var(--sl-color-accent);
+  margin-bottom: 0.25rem;
+}
+.trust-row strong {
+  color: var(--sl-color-white);
+}
+.trust-row p {
+  margin: 0;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+}
+
+.closing-note {
+  margin-top: 4rem !important;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.875rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+.closing-note p {
+  margin: 0;
+}
+.closing-note p + p {
+  margin-top: 0.375rem;
+  font-size: var(--sl-text-sm);
+}
+.closing-note a {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* On narrow screens Starlight puts the hero image first; keep the headline above the fold. */
+@media (max-width: 50rem) {
+  [data-has-hero] .hero > .hero-html {
+    order: 2;
+  }
 }

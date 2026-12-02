@@ -1,11 +1,7 @@
 ---
 title: Security
 description: What leaves your machine, what stays on it, what someone with access to it could do, and how to keep the risk small.
-sidebar:
-  order: 2
 ---
-
-<span class="doc-kind">Explanation</span>
 
 ## What leaves your machine
 

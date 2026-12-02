@@ -1,42 +1,45 @@
 ---
 title: Book, change and delete days
 description: Set one or several days to a jobcode or absence type, add hours next to what is there, change an entry, or delete entries.
-sidebar:
-  order: 3
 ---
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
-<span class="doc-kind">How-to guide</span>
+Two kinds of booking cover almost everything:
 
-Two verbs cover most bookings:
+- **Set** a day: whatever was booked on it is replaced by the one item you give. Use it when a day should *be* something, like a holiday or a project day.
+- **Add** to a day: a new entry goes next to what is already there. Use it to top a day up.
 
-- **set** makes the given days contain *exactly* one item: whatever was booked on them is deleted first, then the item is created, all in one batch. Use it when you want a day to *be* something.
-- **fill** adds an entry next to what is already there. Use it to top a day up.
+Both work on one day, several days, or a date range (weekends and public holidays are skipped). You can name a favorite instead of a jobcode. Hours default to the favorite's, otherwise 8.
 
-Both take one day, several days, or a range whose working days are expanded. Both accept a favorite instead of an item. Hours default to the favorite's, otherwise 8.
-
-## Set days to an item
+## Set days (replace what is there)
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Set the 15th to a full day of holiday. Dry run first.
 
-    `std_set {dates: ["2026-09-15"], item: {attendanceType: "0010"}, hours: 8, dryRun: true}` shows what would be removed and created. Then the same call without `dryRun`.
+    The assistant shows what would be removed and what would be created on that day. Confirm, and it books it.
 
     > Put the 8th to the 12th on the NovaLabs order, 8 hours a day, short text "NovaLabs".
 
-    `std_set {dates: ["2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12"], item: {order: "900140", attendanceType: "0081"}, hours: 8, shortText: "NovaLabs"}`
-
     > Book the 16th and 17th on the Globex sales order, chargeable.
-
-    `std_set {dates: ["2026-09-16", "2026-09-17"], item: {salesOrder: "3141993", salesOrderItem: "000401", attendanceType: "0800"}}`
 
     > Book the 18th from my Holiday favorite.
 
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `std_set {dates: ["2026-09-15"], item: {attendanceType: "0010"}, hours: 8, dryRun: true}`, then the same call without `dryRun`.
+
+    `std_set {dates: ["2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12"], item: {order: "900140", attendanceType: "0081"}, hours: 8, shortText: "NovaLabs"}`
+
+    `std_set {dates: ["2026-09-16", "2026-09-17"], item: {salesOrder: "3141993", salesOrderItem: "000401", attendanceType: "0800"}}`
+
     `std_set {dates: ["2026-09-18"], favorite: "Holiday"}`
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     # preview: shows what would be removed and what would be created
     xflow-timesheet std set 2026-09-15 --attendance-type 0010 --hours 8 --dry-run
@@ -55,12 +58,19 @@ Both take one day, several days, or a range whose working days are expanded. Bot
 ## Add hours next to what is there
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Add 2 hours of administration on the 19th, keep the rest.
 
+    You can also give a long-text note or book from a favorite.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
     `std_fill {dates: ["2026-09-19"], item: {attendanceType: "0077"}, hours: 2}`. `std_fill` also takes `notes` (long text) and a `favorite`.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet std fill 2026-09-19 --attendance-type 0077 --hours 2
     xflow-timesheet std fill 2026-09-03 2026-09-04 --order 900140 --attendance-type 0081 --hours 8 --short-text "dev" --notes "pairing"
@@ -79,12 +89,19 @@ Both take one day, several days, or a range whose working days are expanded. Bot
 You need the entry's counter, shown by `std entries` / `std_entries` and by `std days`.
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
-    > Change entry 000054851366 on the 19th to 4 hours of administration.
+  <TabItem label="Ask your assistant" icon="comment">
+    > Change my entry on the 19th to 4 hours of administration.
 
-    `std_update {counter: "000054851366", date: "2026-09-19", item: {attendanceType: "0077"}, hours: 4}`
+    If the day has several entries, the assistant looks them up and asks which one you mean.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    Changing an entry needs its counter, which `std_entries` and `std_days` show. Then: `std_update {counter: "000054851366", date: "2026-09-19", item: {attendanceType: "0077"}, hours: 4}`
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet std update 000054851366 2026-09-19 --attendance-type 0077 --hours 4
     xflow-timesheet std update 000054598801 2026-09-01 --attendance-type 0800 --sales-order 3136787 --sales-order-item 000401 --hours 4
@@ -95,12 +112,19 @@ You need the entry's counter, shown by `std entries` / `std_entries` and by `std
 ## Delete entries
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
-    > Delete entries 000054598801 and 000054598802.
+  <TabItem label="Ask your assistant" icon="comment">
+    > Show me my entries on the 1st, then delete them.
 
-    `std_remove {counters: ["000054598801", "000054598802"]}`. The entries must lie within `from` / `to`, which default to the current month.
+    The assistant lists the entries first, so you can check you are deleting the right ones. Deleting has no dry run.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `std_remove {counters: ["000054598801", "000054598802"]}`. The entries must lie within `from` / `to`, which default to the current month. Counters come from `std_entries` / `std_days`.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet std remove 000054598801 000054598802
     xflow-timesheet std remove 000054851366 --from 2026-08-01 --to 2026-08-31

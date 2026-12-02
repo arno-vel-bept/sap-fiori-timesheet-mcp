@@ -1,27 +1,28 @@
 ---
 title: Split days across several projects
 description: In the Multiproject timesheet, declare hours per day and project, or several projects per day over a range in one save.
-sidebar:
-  order: 7
 ---
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
-
-<span class="doc-kind">How-to guide</span>
 
 The Multiproject timesheet shows a month as a grid: one column per *project* (an order or sales order plus an attendance type), one row per day. The `mp` commands write into that grid. Months are written `YYYY-MM` on the CLI and as `year` / `month` numbers for the MCP tools.
 
 ## One project, chosen days
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > On the 3rd put 4 hours and on the 4th 8 hours on the NovaLabs order.
 
-    `mp_allocate {year: 2026, month: 9, project: {order: "900140", attendanceType: "0081"}, days: [{date: "2026-09-03", hours: 4}, {date: "2026-09-04", hours: 8}]}`
+    The project's column is created if it does not exist yet, existing cells are updated, and 0 hours clears a day.
 
-    The column is created if it does not exist, existing cells are updated, and `hours: 0` clears a day. The refreshed month is returned.
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `mp_allocate {year: 2026, month: 9, project: {order: "900140", attendanceType: "0081"}, days: [{date: "2026-09-03", hours: 4}, {date: "2026-09-04", hours: 8}]}`. The refreshed month is returned.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet mp allocate 2026-09 --order 900140 --attendance-type 0081 --day 2026-09-03=4 --day 2026-09-04=8 --text "dev"
     # every working day of a range, same hours each day
@@ -33,14 +34,21 @@ The Multiproject timesheet shows a month as a grid: one column per *project* (an
 ## Several projects per day, over a range, in one save
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > From the 8th to the 12th, every working day 2 hours on NovaLabs and 6 hours on administration. Preview first.
+
+    The assistant shows the per-day split. Confirm, and everything is written in one save.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
 
     `mp_allocate_many {year: 2026, month: 9, slots: [{project: {order: "900140", attendanceType: "0081"}, range: {from: "2026-09-08", to: "2026-09-12"}, hours: 2}, {project: {attendanceType: "0077"}, range: {from: "2026-09-08", to: "2026-09-12"}, hours: 6}], dryRun: true}`
 
     A slot can also carry explicit `days: [{date, hours}]` instead of, or in addition to, a `range`. Without `dryRun` everything is written in one save.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet mp plan 2026-09 --range 2026-09-08..2026-09-12 \
       --slot order=900140,attendance=0081:2 \
@@ -64,10 +72,19 @@ Slot syntax on the CLI: `key=value[,key=value]:hours`, with keys `attendance` (o
 ## Remove a project's hours
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
+    > Remove the administration hours on the 8th and 9th.
+
+    Without dates, the project's hours are cleared for the whole month.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
     `mp_clear {year: 2026, month: 9, project: {attendanceType: "0077"}, dates: ["2026-09-08", "2026-09-09"]}` clears those days; without `dates` the whole month.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet mp clear 2026-09 --attendance-type 0077 --dates 2026-09-08,2026-09-09
     xflow-timesheet mp clear 2026-09 --order 900140 --attendance-type 0081      # whole month

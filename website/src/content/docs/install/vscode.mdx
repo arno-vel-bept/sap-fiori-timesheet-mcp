@@ -1,0 +1,77 @@
+---
+title: Set up in VS Code
+description: Add the timesheet MCP server to VS Code and use it from GitHub Copilot's agent mode.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+import ClientHeader from "../../../components/ClientHeader.astro";
+
+<ClientHeader client="vscode" time="About 3 minutes" needs="Node.js 20 or newer, GitHub Copilot" />
+
+## 1. Add the server
+
+<Steps>
+
+1. Open the command palette and run **MCP: Open User Configuration**. This opens your user `mcp.json`, so the server is available in every workspace.
+
+2. Add the `xflow-timesheet` entry. VS Code uses a `servers` map with a `type`:
+
+   ```json title="mcp.json"
+   {
+     "servers": {
+       "xflow-timesheet": {
+         "type": "stdio",
+         "command": "npx",
+         "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+       }
+     }
+   }
+   ```
+
+   If the file already has a `servers` object, add the entry inside it.
+
+</Steps>
+
+`npx` fetches the latest published version each time VS Code starts the server, so there is nothing to install or update by hand.
+
+<details>
+<summary>Other ways to add it</summary>
+
+The file lives in `~/Library/Application Support/Code/User/mcp.json` on macOS, `%APPDATA%\Code\User\mcp.json` on Windows and `~/.config/Code/User/mcp.json` on Linux.
+
+From a terminal, with the `code` command on your PATH:
+
+```bash
+code --add-mcp '{"name":"xflow-timesheet","command":"npx","args":["-y","sap-fiori-timesheet-mcp@latest"]}'
+```
+
+With the [CLI installed](/sap-fiori-timesheet-mcp/install/cli/), `xflow-timesheet install-mcp --client vscode --npx` writes the file for you.
+
+</details>
+
+## 2. Check that it is there
+
+<Steps>
+
+1. Open the Copilot Chat view and switch the mode to **Agent**.
+2. Click the tools icon. `xflow-timesheet` and its tools should be listed. If VS Code asks whether to start or trust the server, confirm.
+
+</Steps>
+
+## 3. Sign in
+
+In the chat, ask:
+
+> Sign me in to my timesheet.
+
+A browser window opens on your company's sign-in page. Type your password there and approve the two-factor prompt. The window closes on its own once SAP has loaded. From then on, the session renews silently.
+
+<Aside type="note" title="The first sign-in is slower">
+The first time, the tool downloads a small browser (about 150 MB) that it uses to sign you in. If the call times out, wait a minute and ask again.
+</Aside>
+
+## Next
+
+- [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day. The prompts work the same in VS Code.
+- [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
+- Using another SAP system than BearingPoint's? Add `"env": { "XFLOW_LAUNCHPAD_URL": "…" }` to the entry. See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).

@@ -1,25 +1,30 @@
 ---
 title: See which projects a day or range contains
 description: Hours, days and share per project for a day, a date range or the whole month of the Multiproject timesheet.
-sidebar:
-  order: 8
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 
-<span class="doc-kind">How-to guide</span>
+In the Multiproject timesheet, see how your hours are split between projects for a month, a week or a single day.
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > How are my hours split between projects in September?
 
-    `mp_stats {year: 2026, month: 9}` returns `totalHours`, `targetHours`, one row per project with `hours`, `days` and `share` (percent), and a `perDay` breakdown. Add `from` / `to` for a range or a single day.
+    You get the total booked against the target, and for each project its hours, days and share. Ask about a single week or day the same way.
 
     > Show me the whole grid.
 
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `mp_stats {year: 2026, month: 9}` returns `totalHours`, `targetHours`, one row per project with `hours`, `days` and `share` (percent), and a `perDay` breakdown. Add `from` / `to` for a range or a single day.
+
     `mp_month {year: 2026, month: 9}` returns the projects (columns) and each day's hours per project. `mp_months {}` lists the months with status and totals.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet mp stats 2026-09                              # whole month
     xflow-timesheet mp stats 2026-09 --from 2026-09-08 --to 2026-09-12
