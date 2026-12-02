@@ -11,8 +11,8 @@ The repository has three kinds of tests. Each has its own command, and only the 
 
 | Command | What it runs | Needs | In CI |
 | --- | --- | --- | --- |
-| `pnpm test` (or `pnpm test:unit`) | Unit and integration tests in `test/*.test.ts`. They import the sources directly and run against the in-process fakes. | Playwright's Chromium for the sign-in tests | `ci.yml`, on Linux, macOS and Windows |
-| `pnpm test:e2e` | Black-box end-to-end suites in `test/e2e/` (config: `vitest.e2e.config.ts`). They run against the shipped artifacts. | npm; Chromium for the SSO suite; a built `.mcpb` for the bundle suite | `e2e.yml` |
+| `pnpm test` (or `pnpm test:unit`) | Unit and integration tests in `test/*.test.ts`. They import the sources directly and run against the in-process fakes. | Playwright's Chromium for the sign-in tests | `ci.yml`, on Linux and Windows (macOS: see below) |
+| `pnpm test:e2e` | Black-box end-to-end suites in `test/e2e/` (config: `vitest.e2e.config.ts`). They run against the shipped artifacts. | npm; Chromium for the SSO suite; a built `.mcpb` for the bundle suite | `ci.yml` |
 | `pnpm test:e2e:real` | `test/e2e/real-xflow.test.ts` against the live SAP system (config: `vitest.e2e-real.config.ts`) | A stored session from a human sign-in | Never |
 
 Plain `pnpm test` runs neither end-to-end suite.
@@ -60,7 +60,15 @@ XFLOW_INSTALL_E2E=0 XFLOW_MCPB_E2E=0 pnpm test:e2e test/e2e/user-flows.test.ts
 
 ### In CI
 
-`.github/workflows/e2e.yml` runs on pull requests and on pushes to `main`. On Linux it runs `pnpm build`, then `pnpm build:mcpb`, then `pnpm test:e2e` with every suite on. On macOS and Windows it runs the packed-npm install and the user flows, without the bundle or a browser. The Chromium download is cached the same way as in `ci.yml`.
+`.github/workflows/ci.yml` runs every code check in one workflow: lint and type-check, the unit tests, and the end-to-end suites. On Linux the e2e job runs `pnpm build`, then `pnpm build:mcpb`, then `pnpm test:e2e` with every suite on, and uploads the `.mcpb` as a build artifact. On Windows it runs the packed-npm install and the user flows, without the bundle or a browser.
+
+What runs depends on what changed:
+
+- A pull request that only touches documentation (`website/`, `docs/`, Markdown files) skips every job.
+- Linux and Windows run on every other pull request.
+- macOS (unit tests plus the packed-npm e2e suites, in one job) runs on pushes to `main`, every Monday, on manual runs, and on pull requests that touch platform-sensitive files: `src/install/`, `scripts/`, `bin/`, `test/e2e/helpers/`, `package.json` or `pnpm-lock.yaml`. To run it on any branch, use `gh workflow run ci.yml --ref <branch>`.
+
+Branch protection requires a single check, `ci-ok`. It passes when every job passed or was skipped, and fails if any job failed or was cancelled.
 
 ## The real-xflow suite
 

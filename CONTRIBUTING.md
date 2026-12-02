@@ -5,7 +5,7 @@
 ```bash
 pnpm install
 pnpm typecheck
-pnpm test:unit                   # what CI runs on Linux, macOS and Windows
+pnpm test:unit                   # what CI runs on Linux and Windows (macOS after merge)
 node scripts/check-versions.mjs  # the version files agree (CI runs this first)
 ```
 
