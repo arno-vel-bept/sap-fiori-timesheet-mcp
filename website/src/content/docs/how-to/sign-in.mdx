@@ -1,23 +1,26 @@
 ---
 title: Sign in, renew and sign out
 description: Establish an SAP session once, let it renew silently, check it, and sign out with or without forgetting your identity.
-sidebar:
-  order: 1
 ---
 
 import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
-<span class="doc-kind">How-to guide</span>
-
 ## Sign in for the first time
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Sign me in to my timesheet.
 
-    The assistant calls `sso_login`. A browser window opens on your machine with your company's sign-in page. Type your email and password there and answer the two-factor prompt; when the SAP launchpad loads, the window closes and the call returns `{"state": "done", "method": "interactive"}`. The call waits up to four minutes.
+    A browser window opens on your machine with your company's sign-in page. Type your email and password there and approve the two-factor prompt. When the SAP launchpad loads, the window closes and the assistant confirms. It waits up to four minutes for you.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    The assistant calls `sso_login`, which returns `{"state": "done", "method": "interactive"}` on success.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet sso
     ```
@@ -42,12 +45,19 @@ xflow-timesheet sso --no-interactive     # exit code 3 when a window would be ne
 ## Check the session
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Am I signed in?
 
+    The assistant tells you whether you are signed in, as which SAP user, and, if not, what to do.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
     `session_status` answers with `loggedIn`, how the session was obtained (`cached`, `silent`, `credentials` or `interactive`), whether your identity is remembered in the browser profile, and your SAP user. When not signed in it explains why and what to call.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet session status    # what is stored, which cookies, whether the identity is remembered
     xflow-timesheet whoami            # asks SAP who you are (renews the session if needed)
@@ -59,16 +69,23 @@ xflow-timesheet sso --no-interactive     # exit code 3 when a window would be ne
 ## Sign out
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     > Log me out.
 
-    `logout` deletes the stored SAP session but keeps the remembered identity, so the next sign-in is silent again.
+    This deletes the stored SAP session but keeps your remembered identity, so the next sign-in is silent again.
 
     > Log me out and forget my identity.
 
-    `logout` with `forgetIdentity: true` also deletes the browser profile. The next sign-in shows the window again, password and two-factor included. Do this on a shared machine or before handing a laptop over.
+    This also deletes the browser profile, so the next sign-in shows the window again, password and two-factor included. Do this on a shared machine or before handing a laptop over.
+
+    <details class="under-the-hood">
+    <summary>Under the hood</summary>
+
+    `logout`, with `forgetIdentity: true` for the second variant.
+
+    </details>
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet logout                    # delete the SAP session, keep the remembered identity
     xflow-timesheet logout --forget-identity  # also delete the browser profile
@@ -99,7 +116,7 @@ Prefer `sso`. With credential mode your password passes through the tool (and, i
 </Aside>
 
 <Tabs syncKey="interface">
-  <TabItem label="Ask your assistant">
+  <TabItem label="Ask your assistant" icon="comment">
     `login_start {email, password}` returns one of:
 
     - `{"state": "done"}` — no second factor was needed;
@@ -108,7 +125,7 @@ Prefer `sso`. With credential mode your password passes through the tool (and, i
 
     `email` and `password` may be omitted when `XFLOW_EMAIL` and `XFLOW_PASSWORD` are set in the server's `env` block (or the Claude Desktop extension settings, which keep the password in the OS keychain). The second factor always comes from a live prompt.
   </TabItem>
-  <TabItem label="Terminal">
+  <TabItem label="Terminal" icon="seti:shell">
     ```bash
     xflow-timesheet login                       # prompts for email, hidden password, and the code
     xflow-timesheet login -e you@example.com    # password and code prompted

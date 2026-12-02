@@ -1,11 +1,7 @@
 ---
 title: How authentication works
 description: Why the tool never needs your password, what "silent renewal" means, and what the two files on your disk are for.
-sidebar:
-  order: 1
 ---
-
-<span class="doc-kind">Explanation</span>
 
 The SAP portal does not have its own passwords. It sits behind the company's identity provider (at BearingPoint: Microsoft Entra ID with two-factor authentication) and uses SAML: the browser is bounced from SAP to the identity provider, you sign in there, and the identity provider posts a signed assertion back to SAP, which then issues its own session cookies. Every OData call the tool makes is authenticated by those SAP cookies.
 

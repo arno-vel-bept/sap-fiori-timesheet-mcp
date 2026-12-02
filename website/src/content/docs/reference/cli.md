@@ -1,11 +1,7 @@
 ---
 title: CLI commands
 description: Every xflow-timesheet command with its arguments, options and defaults.
-sidebar:
-  order: 1
 ---
-
-<span class="doc-kind">Reference</span>
 
 The command is `xflow-timesheet` (or `npx -y -p sap-fiori-timesheet-mcp xflow-timesheet …` without an install). `xflow-timesheet --help` and `xflow-timesheet <command> --help` print the same information.
 

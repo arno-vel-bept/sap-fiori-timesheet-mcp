@@ -1,15 +1,34 @@
 name: CI
 
+# One workflow for every code check: lint + typecheck, unit tests, and the black-box e2e suites
+# against the shipped artifacts (the npm tarball and the .mcpb). docs.yml builds the website and
+# release.yml cuts releases; neither lives here.
+#
+# What runs where:
+# - Docs-only changes (website/, docs/, *.md) skip every job below; `ci-ok` still reports green.
+# - Linux and Windows run on every pull request. Windows is the platform that really differs
+#   (npm.cmd/npx.cmd shims, `shell: true`, no POSIX file modes, path separators).
+# - macOS runs on pushes to main, weekly, on manual runs, and on pull requests that touch the
+#   platform-sensitive files listed in the `macos` filter. The darwin-specific code (client
+#   config paths in src/install/) is unit-tested on every OS by injecting the platform, and the
+#   POSIX file-mode checks run on Linux, so a full macOS run on every PR mostly bought queue time:
+#   the macOS jobs take ~3 min but waited 5-30 min for a runner.
+#   To run macOS on a branch on demand: gh workflow run ci.yml --ref <branch>
+#
+# Branch protection requires only the `ci-ok` job, which fails if any job failed or was cancelled
+# and passes when jobs were skipped. Add new jobs to its `needs:` list.
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC: catches runner-image drift on all three OSes.
   workflow_dispatch:
 
 # Nothing by default; each job asks for what it needs. Releases are cut by release.yml.
 permissions: {}
 
-# One in-flight run per branch/PR; new pushes cancel the old run (never cancel a push to main).
+# One in-flight run per branch/PR; new pushes cancel the old run (never cancel a run on main).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -19,13 +38,73 @@ env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
 
 jobs:
-  test:
-    name: test (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  changes:
+    name: detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # paths-filter lists a PR's files through the API
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+      macos: ${{ steps.decide.outputs.macos }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+
+      # Anything outside the documentation counts as code, workflow files included.
+      - id: code
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        uses: dorny/paths-filter@v4
+        with:
+          predicate-quantifier: every
+          filters: |
+            code:
+              - '**'
+              - '!website/**'
+              - '!docs/**'
+              - '!**/*.md'
+              - '!LICENSE'
+              - '!.github/workflows/docs.yml'
+
+      # Files where macOS can behave differently from Linux: client config paths, the build
+      # scripts that shell out to npm/npx, the e2e harness (Playwright cache paths, packed
+      # install), the bin shims, and dependency bumps (Playwright's Chromium in particular).
+      - id: platform
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            macos:
+              - 'src/install/**'
+              - 'scripts/**'
+              - 'bin/**'
+              - 'test/e2e/helpers/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - '.github/workflows/ci.yml'
+
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          CODE: ${{ steps.code.outputs.code }}
+          PLATFORM: ${{ steps.platform.outputs.macos }}
+        run: |
+          case "$EVENT" in
+            pull_request) code="$CODE"; macos="$PLATFORM" ;;
+            push)         code="$CODE"; macos="$CODE" ;;
+            *)            code=true;    macos=true ;; # schedule, workflow_dispatch: run everything
+          esac
+          echo "code=${code:-false}" >> "$GITHUB_OUTPUT"
+          echo "macos=${macos:-false}" >> "$GITHUB_OUTPUT"
+          echo "event=$EVENT code=${code:-false} macos=${macos:-false}"
+
+  lint:
+    name: lint and typecheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -39,10 +118,42 @@ jobs:
           cache: pnpm
 
       # package.json, manifest.json, src/version.ts and .release-please-manifest.json must
-      # carry the same version. Plain Node, no install: fails in seconds instead of after the
-      # test suite (test/mcpb-manifest.test.ts checks the same thing again).
+      # carry the same version. Plain Node, no install: fails in seconds.
       - name: Check version files agree
         run: node scripts/check-versions.mjs
+
+      - run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      # `biome ci` is `biome check` without writes, with GitHub annotations on the PR diff:
+      # formatting, lint rules, layer boundaries (biome.json overrides) and import cycles.
+      - run: pnpm exec biome ci --reporter=github .
+
+      # Type-checks src/, test/ and scripts/. The test jobs below do not repeat it.
+      - run: pnpm typecheck
+
+  unit:
+    name: unit (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
 
       - run: pnpm install --frozen-lockfile
 
@@ -58,23 +169,23 @@ jobs:
       - name: Install Chromium (Linux, with system deps)
         if: runner.os == 'Linux'
         run: pnpm exec playwright install --with-deps chromium
-      - name: Install Chromium (macOS / Windows)
+      - name: Install Chromium (Windows)
         if: runner.os != 'Linux'
         run: pnpm exec playwright install chromium
 
-      - run: pnpm typecheck
-
       - run: pnpm test:unit
 
-  bundle:
-    name: build .mcpb
-    needs: test
+  e2e-linux:
+    name: e2e (ubuntu-latest, all suites)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
-    # The bundle is platform-independent: server/index.js is plain JS and the only shipped
-    # dependency (the `playwright` npm package) is pure JS too — the Chromium binary is fetched
-    # on the end user's machine at first login, never packed. So it is built once, on Linux.
+    # Black-box suites talking MCP over stdio to the SAP / identity-provider fakes in
+    # test/fixtures. The real-xflow suite (pnpm test:e2e:real) needs a human sign-in and never
+    # runs here. See website/src/content/docs/reference/testing.md.
     steps:
       - uses: actions/checkout@v7
 
@@ -87,6 +198,22 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      # The silent-SSO-renewal suite drives a real headless Chromium.
+      - name: Install Chromium (with system deps)
+        run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm build
+
+      # The bundle is platform-independent: server/index.js is plain JS and the only shipped
+      # dependency (the `playwright` npm package) is pure JS too; the Chromium binary is fetched
+      # on the end user's machine at first login, never packed. So it is built once, here.
       - run: pnpm build:mcpb
 
       - name: Show bundle contents
@@ -95,9 +222,111 @@ jobs:
           echo "Built $f ($(du -h "$f" | cut -f1))"
           unzip -l "$f"
 
+      # Every CI-safe gate on: packed npm, .mcpb, user flows, silent SSO renewal.
+      - name: pnpm test:e2e
+        run: pnpm test:e2e
+        env:
+          XFLOW_INSTALL_E2E: "1"
+          XFLOW_MCPB_E2E: "1"
+          XFLOW_BROWSER_E2E: "1"
+
       - uses: actions/upload-artifact@v7
         with:
           name: mcpb-bundle
           path: build/*.mcpb
           if-no-files-found: error
           retention-days: 14
+
+  e2e-windows:
+    name: e2e (windows-latest, packed npm)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - run: pnpm build
+
+      # The .mcpb is platform-independent and covered on Linux; no browser needed here.
+      - name: pnpm test:e2e (packed npm + user flows)
+        run: pnpm test:e2e
+        env:
+          XFLOW_INSTALL_E2E: "1"
+          XFLOW_MCPB_E2E: "0"
+          XFLOW_BROWSER_E2E: "0"
+
+  # Unit tests and the packed-npm e2e suites on macOS, in one job so a run takes one macOS
+  # runner instead of two. Not on every pull request: see the comment at the top of this file.
+  macos:
+    name: macos (unit + e2e packed npm)
+    needs: changes
+    if: needs.changes.outputs.macos == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      - run: pnpm exec playwright install chromium
+
+      - run: pnpm test:unit
+
+      - run: pnpm build
+
+      - name: pnpm test:e2e (packed npm + user flows)
+        run: pnpm test:e2e
+        env:
+          XFLOW_INSTALL_E2E: "1"
+          XFLOW_MCPB_E2E: "0"
+          XFLOW_BROWSER_E2E: "0"
+
+  # The single required status check. Skipped jobs (docs-only change, macOS not needed) pass;
+  # a failed or cancelled job fails it.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [changes, lint, unit, e2e-linux, e2e-windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check job results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if [ "$FAILED" = "true" ]; then
+            echo "::error::at least one CI job failed or was cancelled"
+            exit 1
+          fi

@@ -9,61 +9,96 @@ import starlightLinksValidator from "starlight-links-validator";
 // they resolve correctly regardless of whether the current URL has a trailing slash. If the
 // base changes, update it here and in the content links (see website/README.md).
 const BASE = "/sap-fiori-timesheet-mcp";
+
+/** Sidebar entry for an assistant's setup page; the class shows its logo (see custom.css). */
+const client = (slug, label, id, badge) => ({ slug, label, badge, attrs: { class: `client-link client-${id}` } });
+
 export default defineConfig({
   site: "https://arno-vel-bept.github.io",
   base: BASE,
   integrations: [
     starlight({
       title: "SAP Fiori Timesheet",
-      description: "Fill in SAP Fiori timesheets from the terminal or from an AI assistant.",
+      description: "Fill in SAP Fiori timesheets by asking your AI assistant, or from the terminal.",
+      logo: { src: "./src/assets/logo.svg" },
+      favicon: "/favicon.svg",
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp" }],
       editLink: { baseUrl: "https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/edit/main/website/" },
       customCss: ["./src/styles/custom.css"],
       // Internal links are base-absolute; forbid relative ones so the base is never dropped.
       plugins: [starlightLinksValidator({ errorOnRelativeLinks: true })],
       sidebar: [
-        { label: "Start here", items: [{ slug: "start/what-it-does" }, { slug: "start/first-timesheet-claude-desktop" }, { slug: "start/first-timesheet-cli" }] },
         {
-          label: "Install",
-          items: [{ slug: "install/claude-desktop" }, { slug: "install/other-mcp-clients" }, { slug: "install/cli" }, { slug: "install/other-sap-systems" }],
+          label: "Get started",
+          items: [
+            { slug: "start/what-it-does", label: "What it is" },
+            { slug: "start/first-timesheet-claude-desktop", label: "Your first timesheet" },
+            { slug: "start/first-timesheet-cli", label: "Your first timesheet (terminal)" },
+          ],
         },
         {
-          label: "How-to guides",
+          label: "Set up your assistant",
           items: [
-            { slug: "how-to/sign-in" },
-            { slug: "how-to/see-missing-days" },
-            { slug: "how-to/book-days" },
-            { slug: "how-to/check-jobcodes" },
-            { slug: "how-to/apply-staffing" },
-            { slug: "how-to/fill-open-period" },
-            { slug: "how-to/several-projects-per-day" },
-            { slug: "how-to/project-proportions" },
-            { slug: "how-to/balance-proportions" },
-            { slug: "how-to/favorites" },
-            { slug: "how-to/troubleshoot" },
+            client("install/claude-desktop", "Claude Desktop", "claude-desktop", { text: "Easiest", variant: "success" }),
+            client("install/claude-code", "Claude Code", "claude-code"),
+            client("install/cursor", "Cursor", "cursor"),
+            client("install/vscode", "VS Code", "vscode"),
+            client("install/opencode", "OpenCode", "opencode"),
+            client("install/cli", "Terminal (CLI)", "terminal"),
+            { slug: "install/other-mcp-clients", label: "Other MCP clients" },
+            { slug: "install/other-sap-systems", label: "Another SAP system" },
+          ],
+        },
+        {
+          label: "Everyday tasks",
+          items: [
+            { slug: "how-to/sign-in", label: "Sign in and out" },
+            { slug: "how-to/see-missing-days", label: "See what's missing" },
+            { slug: "how-to/book-days", label: "Book, change, delete" },
+            { slug: "how-to/fill-open-period", label: "Fill the rest of the month" },
+            { slug: "how-to/apply-staffing", label: "Book your staffing plan" },
+            { slug: "how-to/favorites", label: "Use favorites" },
+            { slug: "how-to/check-jobcodes", label: "Check booked jobcodes" },
+            { slug: "how-to/troubleshoot", label: "Troubleshooting" },
+          ],
+        },
+        {
+          label: "Several projects a day",
+          items: [
+            { slug: "how-to/several-projects-per-day", label: "Split days across projects" },
+            { slug: "how-to/project-proportions", label: "See each project's share" },
+            { slug: "how-to/balance-proportions", label: "Rebalance to a target split" },
           ],
         },
         {
           label: "Reference",
+          collapsed: true,
           items: [
-            { slug: "reference/cli" },
-            { slug: "reference/mcp-tools" },
-            { slug: "reference/configuration" },
-            { slug: "reference/jobcodes" },
-            { slug: "reference/files-and-exit-codes" },
-            { slug: "reference/sap-odata" },
-            { slug: "reference/testing" },
-            { slug: "reference/releases" },
+            { slug: "reference/cli", label: "CLI commands" },
+            { slug: "reference/mcp-tools", label: "MCP tools" },
+            { slug: "reference/configuration", label: "Settings and variables" },
+            { slug: "reference/jobcodes", label: "Jobcodes and codes" },
+            { slug: "reference/files-and-exit-codes", label: "Files and exit codes" },
           ],
         },
         {
-          label: "Explanation",
+          label: "How it works",
+          collapsed: true,
           items: [
-            { slug: "explanation/how-authentication-works" },
-            { slug: "explanation/security" },
-            { slug: "explanation/supported-today" },
-            { slug: "explanation/timesheet-concepts" },
-            { slug: "explanation/architecture" },
+            { slug: "explanation/timesheet-concepts", label: "Timesheet concepts" },
+            { slug: "explanation/how-authentication-works", label: "How sign-in works" },
+            { slug: "explanation/security", label: "Security" },
+            { slug: "explanation/supported-today", label: "What's supported" },
+          ],
+        },
+        {
+          label: "For contributors",
+          collapsed: true,
+          items: [
+            { slug: "explanation/architecture", label: "Architecture" },
+            { slug: "reference/sap-odata", label: "SAP OData services" },
+            { slug: "reference/testing", label: "Testing" },
+            { slug: "reference/releases", label: "Releases" },
           ],
         },
       ],

@@ -1,0 +1,112 @@
+---
+// Card grid of every supported assistant, each linking to its setup page.
+import { clients, type ClientId, withBase } from "./clients";
+import ClientIcon from "./ClientIcon.astro";
+
+interface Props {
+  /** Leave one out, e.g. on that client's own page. */
+  exclude?: ClientId[];
+  compact?: boolean;
+}
+const { exclude = [], compact = false } = Astro.props;
+const shown = clients.filter((c) => !exclude.includes(c.id));
+---
+
+<ul class:list={["client-grid", "not-content", { compact }]}>
+  {
+    shown.map((c) => (
+      <li>
+        <a href={withBase(c.page)} class="client-card">
+          <span class="client-card__logo">
+            <ClientIcon client={c.id} size={compact ? "1.25rem" : "1.75rem"} />
+          </span>
+          <span class="client-card__text">
+            <span class="client-card__name">
+              {c.name}
+              {c.badge && <span class="client-card__badge">{c.badge}</span>}
+            </span>
+            {!compact && <span class="client-card__blurb">{c.blurb}</span>}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .client-grid {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  }
+  .client-grid.compact {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  }
+  .client-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    height: 100%;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.75rem;
+    background: var(--card-bg);
+    color: var(--sl-color-white);
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      transform 0.15s,
+      box-shadow 0.15s;
+  }
+  .compact .client-card {
+    padding: 0.625rem 0.875rem;
+    gap: 0.625rem;
+  }
+  .client-card:hover {
+    border-color: var(--sl-color-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--card-shadow);
+  }
+  .client-card__logo {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.625rem;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+  }
+  .compact .client-card__logo {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+  }
+  .client-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .client-card__name {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .client-card__blurb {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+    line-height: 1.4;
+  }
+  .client-card__badge {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    color: var(--sl-color-green-high);
+    background: var(--sl-color-green-low);
+  }
+</style>

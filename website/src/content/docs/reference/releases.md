@@ -1,11 +1,7 @@
 ---
 title: Releases and versioning
 description: How versions are numbered, what each commit type does to the version, and how a release reaches GitHub, the .mcpb bundle and npm.
-sidebar:
-  order: 7
 ---
-
-<span class="doc-kind">Reference</span>
 
 Every release ships three things from one workflow run: a GitHub release tagged `v<version>`, the Claude Desktop bundle `sap-fiori-timesheet-mcp-<version>.mcpb` attached to it, and the `sap-fiori-timesheet-mcp` package on npm. They always carry the same version. Release notes for each version are in [`CHANGELOG.md`](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/blob/main/CHANGELOG.md). The contributor-facing version of this page is [`CONTRIBUTING.md`](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/blob/main/CONTRIBUTING.md).
 
@@ -54,7 +50,7 @@ Commits on `main` follow [Conventional Commits](https://www.conventionalcommits.
 
 Each publish step skips work that is already done: an attached bundle is not uploaded again and a version already on npm is not republished. Re-running a release run is therefore a no-op for the parts that succeeded.
 
-`.github/workflows/ci.yml` (type-check, unit tests on Linux, macOS and Windows, and a test build of the bundle) runs on every pull request and push. It does not release anything.
+`.github/workflows/ci.yml` (lint, type-check, unit and end-to-end tests, and a test build of the bundle) runs on pull requests and pushes that change code. It does not release anything, and `publish` does not wait for it: on the merge commit the two run side by side.
 
 ## Pre-releases and forced versions
 
