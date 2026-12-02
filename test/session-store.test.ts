@@ -1,14 +1,22 @@
-import { describe, expect, it } from "vitest";
-import { mkdtempSync, statSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SessionStore, type SessionData } from "../src/auth/session-store.js";
+import { describe, expect, it } from "vitest";
+import { type SessionData, SessionStore } from "../src/auth/session-store.js";
 
 const sample: SessionData = {
   launchpadUrl: "https://xflow.example.com/fiori/shells/abap/FioriLaunchpad.html#Shell-home",
   createdAt: "2026-09-09T10:00:00.000Z",
   cookies: [
-    { name: "SAP_SESSIONID_X", value: "abc", domain: "xflow.example.com", path: "/", secure: true, httpOnly: true, expires: -1 },
+    {
+      name: "SAP_SESSIONID_X",
+      value: "abc",
+      domain: "xflow.example.com",
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      expires: -1,
+    },
   ],
 };
 
@@ -45,8 +53,24 @@ describe("SessionStore", () => {
       ...sample,
       cookies: [
         ...sample.cookies,
-        { name: "other", value: "x", domain: "elsewhere.example.com", path: "/", secure: true, httpOnly: false, expires: -1 },
-        { name: "MYSAPSSO2", value: "tok", domain: ".example.com", path: "/", secure: true, httpOnly: true, expires: -1 },
+        {
+          name: "other",
+          value: "x",
+          domain: "elsewhere.example.com",
+          path: "/",
+          secure: true,
+          httpOnly: false,
+          expires: -1,
+        },
+        {
+          name: "MYSAPSSO2",
+          value: "tok",
+          domain: ".example.com",
+          path: "/",
+          secure: true,
+          httpOnly: true,
+          expires: -1,
+        },
       ],
     });
     const header = await store.cookieHeaderFor("https://xflow.example.com/sap/opu/odata/sap/X/");

@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { withBrowserInstalled, isMissingBrowserError } from "../src/auth/browser.js";
+import { isMissingBrowserError, withBrowserInstalled } from "../src/auth/browser.js";
 
 describe("automatic Playwright browser installation", () => {
   it("recognizes Playwright's missing-executable error", () => {
-    expect(isMissingBrowserError(new Error("browserType.launch: Executable doesn't exist at /x/chrome\n╔══ Looks like Playwright Test or Playwright was just installed"))).toBe(true);
+    expect(
+      isMissingBrowserError(
+        new Error(
+          "browserType.launch: Executable doesn't exist at /x/chrome\n╔══ Looks like Playwright Test or Playwright was just installed",
+        ),
+      ),
+    ).toBe(true);
     expect(isMissingBrowserError(new Error("net::ERR_CONNECTION_REFUSED"))).toBe(false);
   });
 
@@ -25,7 +31,9 @@ describe("automatic Playwright browser installation", () => {
 
   it("does not install for unrelated errors", async () => {
     const install = vi.fn(async () => {});
-    await expect(withBrowserInstalled(async () => Promise.reject(new Error("boom")), { install })).rejects.toThrow("boom");
+    await expect(withBrowserInstalled(async () => Promise.reject(new Error("boom")), { install })).rejects.toThrow(
+      "boom",
+    );
     expect(install).not.toHaveBeenCalled();
   });
 });

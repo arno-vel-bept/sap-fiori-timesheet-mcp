@@ -1,7 +1,7 @@
+import { type Browser, chromium } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Browser } from "playwright";
-import { startFakeIdp, type FakeIdp } from "./fixtures/fake-idp.js";
 import { LoginFlow } from "../src/auth/login-flow.js";
+import { type FakeIdp, startFakeIdp } from "./fixtures/fake-idp.js";
 
 let browser: Browser;
 let idp: FakeIdp;

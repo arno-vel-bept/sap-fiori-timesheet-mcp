@@ -41,7 +41,10 @@ export function mcpbManifest(): McpbManifest | undefined {
  * value. A field the user left blank is passed as `blank` — Desktop sends either "" or the
  * literal, unexpanded placeholder depending on version, so tests exercise both.
  */
-export function mcpbTarget(userConfig: Record<string, string | undefined> = {}, blank: "literal" | "empty" = "literal"): ServerTarget | undefined {
+export function mcpbTarget(
+  userConfig: Record<string, string | undefined> = {},
+  blank: "literal" | "empty" = "literal",
+): ServerTarget | undefined {
   const dir = inject("mcpbDir");
   const m = mcpbManifest();
   if (!dir || !m) return undefined;

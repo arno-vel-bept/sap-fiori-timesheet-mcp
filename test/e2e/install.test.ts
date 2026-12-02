@@ -14,15 +14,24 @@
  * package's build. The supported path is: clone, `npm install && npm run build`,
  * `npm link` (documented in the README).
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { inject } from "vitest";
-import { connect, makeSandbox, seedSession, signedInWorld, why, type McpSession, type Sandbox, type SignedInWorld } from "./helpers/harness.js";
-import { installedBin, packedTarget } from "./helpers/targets.js";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { gates } from "./helpers/gates.js";
+import {
+  connect,
+  type McpSession,
+  makeSandbox,
+  type Sandbox,
+  type SignedInWorld,
+  seedSession,
+  signedInWorld,
+  why,
+} from "./helpers/harness.js";
+import { installedBin, packedTarget } from "./helpers/targets.js";
 
 const execFileP = promisify(execFile);
 const prefix = inject("packedPrefix");
@@ -35,12 +44,17 @@ async function run(name: string, args: string[], env: Record<string, string>) {
     return { code: 0, stdout: r.stdout, stderr: r.stderr };
   } catch (e) {
     const err = e as { code?: number; stdout?: string; stderr?: string };
-    return { code: typeof err.code === "number" ? err.code : 1, stdout: err.stdout ?? "", stderr: err.stderr ?? String(e) };
+    return {
+      code: typeof err.code === "number" ? err.code : 1,
+      stdout: err.stdout ?? "",
+      stderr: err.stderr ?? String(e),
+    };
   }
 }
 
 function claudeDesktopConfig(home: string): string {
-  if (process.platform === "darwin") return join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json");
+  if (process.platform === "darwin")
+    return join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json");
   if (isWin) return join(home, "AppData", "Roaming", "Claude", "claude_desktop_config.json");
   return join(home, ".config", "Claude", "claude_desktop_config.json");
 }
@@ -48,11 +62,14 @@ function claudeDesktopConfig(home: string): string {
 describe.skipIf(!gates().packed)("npm pack + npm install -g", () => {
   describe("fresh machine, nothing configured", () => {
     let box: Sandbox;
-    beforeAll(() => void (box = makeSandbox()));
+    beforeAll(() => {
+      box = makeSandbox();
+    });
     afterAll(() => box.dispose());
 
     it("installs all three binaries", () => {
-      for (const b of ["xflow-timesheet", "xflow-timesheet-mcp", "sap-fiori-timesheet-mcp"]) expect(existsSync(installedBin(prefix, b)), b).toBe(true);
+      for (const b of ["xflow-timesheet", "xflow-timesheet-mcp", "sap-fiori-timesheet-mcp"])
+        expect(existsSync(installedBin(prefix, b)), b).toBe(true);
     });
 
     it("doctor runs and reports that there is no session yet", async () => {
@@ -113,16 +130,35 @@ describe.skipIf(!gates().packed)("npm pack + npm install -g", () => {
 
     it("MCP write flow: preview, book with std_fill, and std_entries shows it", async () => {
       const before = world.sap.state.entries.length;
-      const preview = await s.call("std_set", { dates: ["2026-09-03", "2026-09-04"], item: { order: "900140", attendanceType: "0081" }, hours: 8, dryRun: true });
-      expect(preview.json(), why(s, preview)).toMatchObject({ dryRun: true, toRemove: [], toCreate: [{ date: "2026-09-03", hours: 8 }, { date: "2026-09-04", hours: 8 }] });
+      const preview = await s.call("std_set", {
+        dates: ["2026-09-03", "2026-09-04"],
+        item: { order: "900140", attendanceType: "0081" },
+        hours: 8,
+        dryRun: true,
+      });
+      expect(preview.json(), why(s, preview)).toMatchObject({
+        dryRun: true,
+        toRemove: [],
+        toCreate: [
+          { date: "2026-09-03", hours: 8 },
+          { date: "2026-09-04", hours: 8 },
+        ],
+      });
       expect(world.sap.state.entries).toHaveLength(before);
 
-      const fill = await s.call("std_fill", { dates: ["2026-09-03", "2026-09-04"], item: { order: "900140", attendanceType: "0081" }, hours: 8, shortText: "e2e" });
+      const fill = await s.call("std_fill", {
+        dates: ["2026-09-03", "2026-09-04"],
+        item: { order: "900140", attendanceType: "0081" },
+        hours: 8,
+        shortText: "e2e",
+      });
       expect(fill.isError, why(s, fill)).toBe(false);
       const created = fill.json<{ ok: boolean; counter: string }[]>();
       expect(created.every((x) => x.ok)).toBe(true);
 
-      const entries = (await s.call("std_entries", { from: "2026-09-03", to: "2026-09-04" })).json<{ counter: string; hours: number; order?: { code: string }; shortText?: string }[]>();
+      const entries = (await s.call("std_entries", { from: "2026-09-03", to: "2026-09-04" })).json<
+        { counter: string; hours: number; order?: { code: string }; shortText?: string }[]
+      >();
       expect(entries.map((e) => e.counter).sort()).toEqual(created.map((c) => c.counter).sort());
       for (const e of entries) expect(e).toMatchObject({ hours: 8, order: { code: "900140" }, shortText: "e2e" });
     });
@@ -130,7 +166,9 @@ describe.skipIf(!gates().packed)("npm pack + npm install -g", () => {
 
   describe("CLI and MCP share the stored session file", () => {
     let box: Sandbox;
-    beforeAll(() => void (box = makeSandbox()));
+    beforeAll(() => {
+      box = makeSandbox();
+    });
     afterAll(() => box.dispose());
 
     it("a session written to the default location is picked up by doctor", async () => {

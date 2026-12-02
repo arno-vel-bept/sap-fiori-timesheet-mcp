@@ -1,13 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Page } from "playwright";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { startFakeIdp, type FakeIdp } from "./fixtures/fake-idp.js";
+import { chromium, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SessionStore } from "../src/auth/session-store.js";
 import { createMcpServer } from "../src/mcp/server.js";
+import { type FakeIdp, startFakeIdp } from "./fixtures/fake-idp.js";
 
 let idp: FakeIdp;
 let client: Client;
@@ -110,12 +110,17 @@ describe("MCP silent SSO through the persistent browser profile", () => {
     const launches = modes.length;
     logLines.length = 0;
     const r = await call("session_status");
-    expect(r.json()).toMatchObject({ loggedIn: false, diagnostics: { kind: "needs_sign_in", silent: { reason: "login_ui" } } });
+    expect(r.json()).toMatchObject({
+      loggedIn: false,
+      diagnostics: { kind: "needs_sign_in", silent: { reason: "login_ui" } },
+    });
     expect(r.text).toMatch(/sso_login/);
     expect(modes.slice(launches)).toEqual([true]);
     // the same story reaches the host's log (stderr), so a bug report can quote it
     expect(logLines.some((l) => /auth: .*sign-in form/i.test(l))).toBe(true);
-    expect(logLines.some((l) => /session_status: not logged in \(needs_sign_in\) .*needs a fresh sign-in/.test(l))).toBe(true);
+    expect(
+      logLines.some((l) => /session_status: not logged in \(needs_sign_in\) .*needs a fresh sign-in/.test(l)),
+    ).toBe(true);
     expect(logLines.some((l) => /^tool session_status ok \(\d+ms\)$/.test(l))).toBe(true);
 
     const d = await call("std_info");
@@ -153,7 +158,10 @@ describe("MCP silent SSO through the persistent browser profile", () => {
     try {
       const r = await call("session_status");
       const j = r.json();
-      expect(j).toMatchObject({ loggedIn: false, diagnostics: { kind: "cookies_rejected", attempts: 4, probe: { status: 401 }, browser: { status: 401 } } });
+      expect(j).toMatchObject({
+        loggedIn: false,
+        diagnostics: { kind: "cookies_rejected", attempts: 4, probe: { status: 401 }, browser: { status: 401 } },
+      });
       expect(j.reason).toMatch(/401 Unauthorized/);
       expect(j.reason).toMatch(/cookies exported: MYSAPSSO2, xflow_session/);
       expect(logLines.some((l) => /auth: .*401 Unauthorized/.test(l))).toBe(true);

@@ -29,12 +29,19 @@ declare module "vitest" {
 const root = resolve(import.meta.dirname, "..", "..", "..");
 const isWin = process.platform === "win32";
 /** vitest runs under pnpm, which exports npm_config_* that would leak into the npm we drive here. */
-export const cleanEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^npm_/i.test(k))) as Record<string, string>;
+export const cleanEnv = () =>
+  Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^npm_/i.test(k))) as Record<string, string>;
 
 function sh(cmd: string, args: string[], opts: { cwd?: string } = {}): string {
   const started = Date.now();
   // .cmd shims (npm on Windows) need a shell since Node's CVE-2024-27980 fix.
-  const out = execFileSync(cmd, args, { cwd: opts.cwd ?? root, env: cleanEnv(), encoding: "utf8", shell: isWin, stdio: ["ignore", "pipe", "inherit"] });
+  const out = execFileSync(cmd, args, {
+    cwd: opts.cwd ?? root,
+    env: cleanEnv(),
+    encoding: "utf8",
+    shell: isWin,
+    stdio: ["ignore", "pipe", "inherit"],
+  });
   process.stderr.write(`e2e setup: ${cmd} ${args.join(" ")} (${((Date.now() - started) / 1000).toFixed(1)}s)\n`);
   return out;
 }

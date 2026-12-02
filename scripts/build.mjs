@@ -41,7 +41,12 @@ if (existsSync(tscPath)) {
 } else if (fetch) {
   log(`compiling once with typescript@${wanted} (first launch after a git install)…`);
   const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-  result = spawnSync(npx, ["--yes", "--package", `typescript@${wanted}`, "tsc", "-p", "tsconfig.json"], { cwd: root, stdio, env, shell: process.platform === "win32" });
+  result = spawnSync(npx, ["--yes", "--package", `typescript@${wanted}`, "tsc", "-p", "tsconfig.json"], {
+    cwd: root,
+    stdio,
+    env,
+    shell: process.platform === "win32",
+  });
 } else {
   log("TypeScript not installed; skipping compile now — the CLI/MCP will compile itself on first launch");
   process.exit(0);

@@ -7,12 +7,13 @@
  * Needs Playwright's Chromium (`pnpm exec playwright install chromium`); gated by
  * XFLOW_BROWSER_E2E=1, which `pnpm test:e2e` turns on.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
 import { existsSync, readFileSync } from "node:fs";
-import { connect, makeSandbox, why, type Sandbox, type ServerTarget } from "./helpers/harness.js";
-import { mcpbTarget, repoTarget } from "./helpers/targets.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type FakeIdp, startFakeIdp } from "../fixtures/fake-idp.js";
 import { gates } from "./helpers/gates.js";
-import { startFakeIdp, type FakeIdp } from "../fixtures/fake-idp.js";
+import { connect, makeSandbox, type Sandbox, type ServerTarget, why } from "./helpers/harness.js";
+import { mcpbTarget, repoTarget } from "./helpers/targets.js";
 
 const USER = { email: "jane.doe@acme.example", password: "s3cret", otp: "123456" };
 const BROWSER_CALL_MS = 60_000;
@@ -53,22 +54,33 @@ describe.skipIf(!gates().browser).each(targets())("silent SSO renewal · $name",
 
   it("after the SAP session expires, a restarted server renews it silently on the next call", async () => {
     idp.expireSapSession();
-    const expiredCookie = JSON.parse(readFileSync(box.sessionFile, "utf8")).cookies.find((c: { name: string }) => c.name === "xflow_session").value;
+    const expiredCookie = JSON.parse(readFileSync(box.sessionFile, "utf8")).cookies.find(
+      (c: { name: string }) => c.name === "xflow_session",
+    ).value;
     const mark = idp.requests.length;
 
     const s = await connect(target(), env);
     try {
       const st = await s.call("session_status", {}, BROWSER_CALL_MS);
-      expect(st.json(), why(s, st)).toMatchObject({ loggedIn: true, identityRemembered: true, user: { id: "8765432" } });
+      expect(st.json(), why(s, st)).toMatchObject({
+        loggedIn: true,
+        identityRemembered: true,
+        user: { id: "8765432" },
+      });
 
       const traffic = idp.requests.slice(mark);
       expect(traffic, "went back through the identity provider").toContain("GET /idp/login");
-      expect(traffic.filter((r) => r.startsWith("POST /idp/")), "no sign-in form was submitted").toEqual([]);
+      expect(
+        traffic.filter((r) => r.startsWith("POST /idp/")),
+        "no sign-in form was submitted",
+      ).toEqual([]);
       expect(idp.kmsiBodies).toHaveLength(1); // only the first sign-in answered "Stay signed in?"
     } finally {
       await s.close();
     }
-    const renewed = JSON.parse(readFileSync(box.sessionFile, "utf8")).cookies.find((c: { name: string }) => c.name === "xflow_session").value;
+    const renewed = JSON.parse(readFileSync(box.sessionFile, "utf8")).cookies.find(
+      (c: { name: string }) => c.name === "xflow_session",
+    ).value;
     expect(renewed).not.toBe(expiredCookie);
   });
 

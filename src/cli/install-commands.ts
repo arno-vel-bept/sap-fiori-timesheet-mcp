@@ -1,11 +1,20 @@
-import type { Command } from "commander";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Config, Env } from "../config.js";
+import type { Command } from "commander";
 import { SessionStore } from "../auth/session-store.js";
-import { afterInstallHint, CLIENTS, clientConfigPath, mcpServerEntry, npxServerEntry, mergeMcpConfig, writeMcpConfig, type McpClient } from "../install/mcp-config.js";
+import type { Config, Env } from "../config.js";
+import {
+  afterInstallHint,
+  CLIENTS,
+  clientConfigPath,
+  type McpClient,
+  mcpServerEntry,
+  mergeMcpConfig,
+  npxServerEntry,
+  writeMcpConfig,
+} from "../install/mcp-config.js";
 
 export interface InstallContext {
   env: Env;
@@ -33,7 +42,11 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
     .option("--config-path <file>", "write to this file instead of the client's default location")
     .option("--print", "only print the JSON snippet, do not write", false)
     .option("--session-file-env", "pin XFLOW_SESSION_FILE in the entry to the current session path", false)
-    .option("--npx", `run via "npx -y ${NPM_PACKAGE_NAME}" instead of a local binary path (works from anywhere, always fetches the latest published version; needs no prior install)`, false)
+    .option(
+      "--npx",
+      `run via "npx -y ${NPM_PACKAGE_NAME}" instead of a local binary path (works from anywhere, always fetches the latest published version; needs no prior install)`,
+      false,
+    )
     .action((o: { client: string; configPath?: string; print: boolean; sessionFileEnv: boolean; npx: boolean }) => {
       if (!CLIENTS.includes(o.client as McpClient)) {
         ctx.err(`Unknown client "${o.client}". Use one of: ${CLIENTS.join(", ")}`);
@@ -42,7 +55,9 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
       const client = o.client as McpClient;
       const env: Record<string, string> = {};
       if (o.sessionFileEnv) env.XFLOW_SESSION_FILE = ctx.cfg().sessionFile;
-      const entry = o.npx ? npxServerEntry({ packageName: NPM_PACKAGE_NAME, env }) : mcpServerEntry({ binPath: mcpBinPath(), env });
+      const entry = o.npx
+        ? npxServerEntry({ packageName: NPM_PACKAGE_NAME, env })
+        : mcpServerEntry({ binPath: mcpBinPath(), env });
       if (o.print) {
         ctx.out(JSON.stringify(mergeMcpConfig({}, SERVER_NAME, entry, client), null, 2));
         return;
@@ -52,7 +67,9 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
       ctx.out(`${res.created ? "Created" : "Updated"} ${file}${res.created ? "" : " (backup: .bak)"}`);
       ctx.out(`Added "${SERVER_NAME}" → ${entry.command} ${entry.args.join(" ")}`.trim());
       ctx.out(afterInstallHint(client));
-      ctx.out(`Then run "xflow-timesheet login" once if you have not yet; check everything with "xflow-timesheet doctor".`);
+      ctx.out(
+        `Then run "xflow-timesheet login" once if you have not yet; check everything with "xflow-timesheet doctor".`,
+      );
     });
 
   program
@@ -65,9 +82,21 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
       rows.push(["Node", `${process.version}${major >= 20 ? "" : " (needs >= 20)"}`, major >= 20]);
 
       const session = await new SessionStore(c.sessionFile).load();
-      rows.push(["Session", session ? `${c.sessionFile} (created ${session.createdAt})` : `no session at ${c.sessionFile} — run "xflow-timesheet sso"`, Boolean(session)]);
+      rows.push([
+        "Session",
+        session
+          ? `${c.sessionFile} (created ${session.createdAt})`
+          : `no session at ${c.sessionFile} — run "xflow-timesheet sso"`,
+        Boolean(session),
+      ]);
       const profile = existsSync(c.profileDir);
-      rows.push(["Identity", profile ? `remembered in browser profile ${c.profileDir}` : `no browser profile at ${c.profileDir} — "xflow-timesheet sso" will open a window once`, true]);
+      rows.push([
+        "Identity",
+        profile
+          ? `remembered in browser profile ${c.profileDir}`
+          : `no browser profile at ${c.profileDir} — "xflow-timesheet sso" will open a window once`,
+        true,
+      ]);
 
       let browser = "not downloaded — downloads automatically on first login";
       let browserOk = true;
@@ -91,7 +120,10 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
         let ok = true;
         if (existsSync(file)) {
           try {
-            const j = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8")) as Record<string, Record<string, unknown>>;
+            const j = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8")) as Record<
+              string,
+              Record<string, unknown>
+            >;
             const servers = (client === "vscode" ? j.servers : j.mcpServers) ?? {};
             state = servers[SERVER_NAME] ? `registered in ${file}` : `not registered (${file})`;
           } catch {

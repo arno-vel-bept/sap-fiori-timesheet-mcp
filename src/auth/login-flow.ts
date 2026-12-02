@@ -1,5 +1,11 @@
-import { LoginError, ssoLogin, type CredentialProvider, type SsoLoginOptions, type LoginErrorCode } from "./sso-login.js";
 import type { SessionData } from "./session-store.js";
+import {
+  type CredentialProvider,
+  LoginError,
+  type LoginErrorCode,
+  type SsoLoginOptions,
+  ssoLogin,
+} from "./sso-login.js";
 
 export type LoginStep =
   | { state: "otp_required"; prompt: string }

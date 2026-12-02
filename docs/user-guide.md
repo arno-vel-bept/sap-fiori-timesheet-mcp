@@ -4,13 +4,13 @@ Each section is one flow from [specs/user-flows-timesheets.md](../specs/user-flo
 with the CLI command and the equivalent MCP tool call. Codes used in the
 examples are real ones from this tenant:
 
-| Code | Meaning |
-| --- | --- |
-| `0077` | Administration (attendance type) |
-| `0010` | Holiday, full day (absence type) |
-| `0800` | Chargeable hours (attendance type used with a sales order) |
-| `0081` | NCH-Order BAP (attendance type used with a non-chargeable order) |
-| `900140` | non-chargeable order "AI Incubator - NovaLabs" |
+| Code                 | Meaning                                                                    |
+| -------------------- | -------------------------------------------------------------------------- |
+| `0077`               | Administration (attendance type)                                           |
+| `0010`               | Holiday, full day (absence type)                                           |
+| `0800`               | Chargeable hours (attendance type used with a sales order)                 |
+| `0081`               | NCH-Order BAP (attendance type used with a non-chargeable order)           |
+| `900140`             | non-chargeable order "AI Incubator - NovaLabs"                             |
 | `3141993` / `000401` | chargeable sales order "Globex Coupa Invoicing & RPMA", item "CM Strategy" |
 
 Everything below assumes a session (`xflow-timesheet sso`, or the `sso_login`
@@ -54,7 +54,7 @@ MCP: `std_days {from, to}` (every working day with `filled`, `bookedHours`,
 
 ### 2. Set one or several days to a jobcode or absence type
 
-`std set` makes the days contain *exactly* that item: whatever was booked on
+`std set` makes the days contain _exactly_ that item: whatever was booked on
 them is deleted first, then the item is created (one `$batch`). `std fill`
 adds without deleting.
 
@@ -103,7 +103,7 @@ A code matches an order, a sales order, a sales order item or an attendance type
 ### 4. Retrieve staffing
 
 In the app, "Retrieve staffing" (the MDS button) loads the staffing plan as
-*Planned* entries which you then submit. The tool splits that in two:
+_Planned_ entries which you then submit. The tool splits that in two:
 
 ```bash
 xflow-timesheet std staffing                       # show the plan for this month
@@ -145,7 +145,7 @@ MCP: `std_fill_open {from, to, item:{attendanceType:"0077"}}` or
 
 ## Multiproject timesheet
 
-The multiproject app shows a month as a grid: one column per *project*
+The multiproject app shows a month as a grid: one column per _project_
 (order / sales order + attendance type), one row per day. All writes below lock
 the timesheet like the app does and release the lock afterwards. Months are
 `YYYY-MM`.
@@ -204,7 +204,7 @@ MCP: `mp_stats {year, month, from?, to?}` → `{totalHours, targetHours, project
 ### 8. Edit a range to match an overall proportion
 
 `mp balance` rewrites the working days of a range so the given jobcodes hold
-the requested shares of the range's *target* hours. Any other hours on those
+the requested shares of the range's _target_ hours. Any other hours on those
 days are cleared, so every day ends up exactly at its target. Two layouts:
 
 - `--mode whole-days` (default): consecutive whole days per jobcode — X on the

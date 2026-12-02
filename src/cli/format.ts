@@ -3,10 +3,19 @@
 export function table(rows: Record<string, unknown>[], columns?: string[]): string {
   if (rows.length === 0) return "(none)";
   const cols = columns ?? [...new Set(rows.flatMap((r) => Object.keys(r)))];
-  const cell = (v: unknown) => (v === undefined || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
+  const cell = (v: unknown) =>
+    v === undefined || v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
   const widths = cols.map((c) => Math.max(c.length, ...rows.map((r) => cell(r[c]).length)));
-  const line = (vals: string[]) => vals.map((v, i) => v.padEnd(widths[i])).join("  ").trimEnd();
-  return [line(cols), line(widths.map((w) => "-".repeat(w))), ...rows.map((r) => line(cols.map((c) => cell(r[c]))))].join("\n");
+  const line = (vals: string[]) =>
+    vals
+      .map((v, i) => v.padEnd(widths[i]))
+      .join("  ")
+      .trimEnd();
+  return [
+    line(cols),
+    line(widths.map((w) => "-".repeat(w))),
+    ...rows.map((r) => line(cols.map((c) => cell(r[c])))),
+  ].join("\n");
 }
 
 export const fmtHours = (h: number) => (Number.isInteger(h) ? String(h) : h.toFixed(2));
@@ -20,8 +29,8 @@ export function expandDates(args: string[], opts: { includeWeekends?: boolean } 
   for (const arg of args.flatMap((a) => a.split(","))) {
     const range = /^(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/.exec(arg.trim());
     if (range) {
-      const d = new Date(range[1] + "T00:00:00");
-      const end = new Date(range[2] + "T00:00:00");
+      const d = new Date(`${range[1]}T00:00:00`);
+      const end = new Date(`${range[2]}T00:00:00`);
       if (Number.isNaN(d.getTime()) || Number.isNaN(end.getTime())) throw new Error(`Invalid date range "${arg}"`);
       while (d <= end) {
         const dow = d.getDay();
@@ -37,7 +46,8 @@ export function expandDates(args: string[], opts: { includeWeekends?: boolean } 
   return [...new Set(out)];
 }
 
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export function parseMonth(arg: string): { year: number; month: number } {
   const m = /^(\d{4})-(\d{1,2})$/.exec(arg);

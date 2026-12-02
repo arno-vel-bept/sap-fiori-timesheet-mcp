@@ -1,20 +1,20 @@
-import { rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import type { BrowserContext, Page } from "playwright";
+import { describeExpiry, SapClient, SessionExpiredError, type SessionExpiryDetails } from "../sap/client.js";
 import { launchPersistentProfile } from "./browser.js";
-import { SessionStore, describeCookies, type SessionData } from "./session-store.js";
+import { describeCookies, type SessionData, type SessionStore } from "./session-store.js";
 import {
-  harvestSession,
-  runHandshake,
-  waitForLaunchpadOutcome,
-  describeLaunchpadWait,
-  LoginError,
-  SAP_PROBE_PATH,
   type CredentialProvider,
+  describeLaunchpadWait,
+  harvestSession,
   type LaunchpadWaitOutcome,
+  LoginError,
+  runHandshake,
+  SAP_PROBE_PATH,
   type WarmUpResult,
+  waitForLaunchpadOutcome,
 } from "./sso-login.js";
-import { SapClient, SessionExpiredError, describeExpiry, type SessionExpiryDetails } from "../sap/client.js";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -103,7 +103,9 @@ export class SessionManager {
 
   constructor(private readonly opts: SessionManagerOptions) {
     this.launch =
-      opts.launchContext ?? ((dir, o) => launchPersistentProfile(dir, { headless: o.headless, channel: opts.channel, onStatus: opts.onStatus }));
+      opts.launchContext ??
+      ((dir, o) =>
+        launchPersistentProfile(dir, { headless: o.headless, channel: opts.channel, onStatus: opts.onStatus }));
     this.probeFn = opts.probe ?? ((session) => this.defaultProbe(session));
   }
 
@@ -154,7 +156,9 @@ export class SessionManager {
         return { method: "cached", session: stored };
       }
       storedRejected = this.probeFailure?.details;
-      this.status(`Stored session (${describeCookies(stored.cookies).join(", ") || "no cookies"}, from ${stored.createdAt}) no longer works: ${this.probeFailure ? describeExpiry(this.probeFailure.details) : "probe failed"}`);
+      this.status(
+        `Stored session (${describeCookies(stored.cookies).join(", ") || "no cookies"}, from ${stored.createdAt}) no longer works: ${this.probeFailure ? describeExpiry(this.probeFailure.details) : "probe failed"}`,
+      );
     } else {
       this.status(`No stored session at ${this.opts.store.file}`);
     }
@@ -168,25 +172,32 @@ export class SessionManager {
     //    to type. With neither, launching would just navigate to the identity provider's sign-in
     //    form and wait — so skip straight to the interactive/needs-sign-in outcome instead.
     let silentOutcome: LaunchpadWaitOutcome | { reason: "no_profile" } = { reason: "no_profile" };
-    const silent = this.hasProfile() || o.credentials ? await this.withProfile(true, async (page) => {
-      this.status("Checking whether the identity provider still remembers this browser…");
-      await page.goto(this.opts.launchpadUrl, { waitUntil: "domcontentloaded" });
-      const outcome = await waitForLaunchpadOutcome(page, {
-        launchpadUrl: this.opts.launchpadUrl,
-        timeoutMs: this.opts.silentTimeoutMs ?? 20_000,
-        pollMs: this.opts.pollMs,
-        giveUpOnLoginUi: true,
-        signal: o.signal,
-        onStatus: this.opts.onStatus,
-      });
-      silentOutcome = outcome;
-      if (outcome.landed) return this.finish(page, "silent");
-      this.status(`Silent refresh gave up: ${describeLaunchpadWait(outcome)}`);
-      if (!o.credentials) return null;
-      this.status("The identity provider asks for a sign-in; using the given credentials");
-      await runHandshake(page, o.credentials, { launchpadUrl: this.opts.launchpadUrl, pollMs: this.opts.pollMs, signal: o.signal });
-      return this.finish(page, "credentials");
-    }) : null;
+    const silent =
+      this.hasProfile() || o.credentials
+        ? await this.withProfile(true, async (page) => {
+            this.status("Checking whether the identity provider still remembers this browser…");
+            await page.goto(this.opts.launchpadUrl, { waitUntil: "domcontentloaded" });
+            const outcome = await waitForLaunchpadOutcome(page, {
+              launchpadUrl: this.opts.launchpadUrl,
+              timeoutMs: this.opts.silentTimeoutMs ?? 20_000,
+              pollMs: this.opts.pollMs,
+              giveUpOnLoginUi: true,
+              signal: o.signal,
+              onStatus: this.opts.onStatus,
+            });
+            silentOutcome = outcome;
+            if (outcome.landed) return this.finish(page, "silent");
+            this.status(`Silent refresh gave up: ${describeLaunchpadWait(outcome)}`);
+            if (!o.credentials) return null;
+            this.status("The identity provider asks for a sign-in; using the given credentials");
+            await runHandshake(page, o.credentials, {
+              launchpadUrl: this.opts.launchpadUrl,
+              pollMs: this.opts.pollMs,
+              signal: o.signal,
+            });
+            return this.finish(page, "credentials");
+          })
+        : null;
     if (silent) return silent;
 
     if (!o.interactive) {
@@ -194,14 +205,19 @@ export class SessionManager {
         silentOutcome.reason === "no_profile"
           ? `there is no browser profile at ${this.opts.profileDir}, so no remembered identity to renew the session from`
           : `the silent refresh through the browser profile ${this.opts.profileDir} did not reach the launchpad: ${describeLaunchpadWait(silentOutcome)}`;
-      const storedNote = storedRejected ? `; the stored session was refused first: ${describeExpiry(storedRejected)}` : "";
-      throw new SessionExpiredError(`The identity provider needs a fresh sign-in (${why}${storedNote}). ${SIGN_IN_HINT}`, {
-        kind: "needs_sign_in",
-        profileDir: this.opts.profileDir,
-        sessionFile: this.opts.store.file,
-        silent: silentOutcome,
-        storedSession: storedRejected,
-      });
+      const storedNote = storedRejected
+        ? `; the stored session was refused first: ${describeExpiry(storedRejected)}`
+        : "";
+      throw new SessionExpiredError(
+        `The identity provider needs a fresh sign-in (${why}${storedNote}). ${SIGN_IN_HINT}`,
+        {
+          kind: "needs_sign_in",
+          profileDir: this.opts.profileDir,
+          sessionFile: this.opts.store.file,
+          silent: silentOutcome,
+          storedSession: storedRejected,
+        },
+      );
     }
 
     // 4) Interactive: the only step the user ever sees. Same profile, headed, and nothing is typed
@@ -218,8 +234,12 @@ export class SessionManager {
         onStatus: this.opts.onStatus,
       });
       if (!outcome.landed) {
-        if (o.signal?.aborted) throw new LoginError("cancelled", `Sign-in cancelled (${describeLaunchpadWait(outcome)}).`);
-        throw new LoginError("timeout", `Timed out waiting for the sign-in in the browser window: ${describeLaunchpadWait(outcome)}.`);
+        if (o.signal?.aborted)
+          throw new LoginError("cancelled", `Sign-in cancelled (${describeLaunchpadWait(outcome)}).`);
+        throw new LoginError(
+          "timeout",
+          `Timed out waiting for the sign-in in the browser window: ${describeLaunchpadWait(outcome)}.`,
+        );
       }
       return this.finish(page, "interactive");
     });
@@ -236,7 +256,8 @@ export class SessionManager {
       } catch (err) {
         if (err instanceof LoginError || err instanceof SessionExpiredError) throw err;
         const msg = (err as Error)?.message ?? String(err);
-        if (/has been closed/i.test(msg)) throw new LoginError("cancelled", "The browser window was closed before the sign-in completed.");
+        if (/has been closed/i.test(msg))
+          throw new LoginError("cancelled", "The browser window was closed before the sign-in completed.");
         throw err;
       }
     } finally {
@@ -258,7 +279,8 @@ export class SessionManager {
     const started = Date.now();
     const attempts = this.opts.probeAttempts ?? 4;
     let browser: WarmUpResult | undefined;
-    const harvest = () => harvestSession(page, this.opts.launchpadUrl, { warmUpPath: PROBE_PATH, onWarmUp: (r) => (browser = r) });
+    const harvest = () =>
+      harvestSession(page, this.opts.launchpadUrl, { warmUpPath: PROBE_PATH, onWarmUp: (r) => (browser = r) });
     let session = await harvest();
     for (let attempt = 1; !(await this.probeFn(session)); attempt++) {
       const probe = this.probeFailure?.details;
@@ -276,7 +298,9 @@ export class SessionManager {
           `(${attempts} attempts over ${(elapsedMs / 1000).toFixed(1)}s). ` +
           `Probe ${probe ? describeExpiry({ ...probe, cookiesSent: undefined, cookiesStored: undefined }) : "failed without details"}; ` +
           `cookies exported: ${exported.join(", ") || "none"}` +
-          (probe?.cookiesSent && JSON.stringify(probe.cookiesSent) !== JSON.stringify(exported) ? ` (sent on the probe: ${probe.cookiesSent.join(", ") || "none"})` : "") +
+          (probe?.cookiesSent && JSON.stringify(probe.cookiesSent) !== JSON.stringify(exported)
+            ? ` (sent on the probe: ${probe.cookiesSent.join(", ") || "none"})`
+            : "") +
           (browser ? `; the browser itself got ${describeWarmUp(browser)} for the same URL` : "") +
           `. The rejected cookies were kept in ${this.opts.store.file} for inspection. ${SIGN_IN_HINT}`;
         throw new SessionExpiredError(summary, {

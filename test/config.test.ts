@@ -24,7 +24,7 @@ describe("resolveConfig", () => {
     expect(c.language).toBe("DE");
   });
 
-  it("treats a blank/whitespace env var the same as unset (MCPB expands cleared user_config to \"\")", () => {
+  it('treats a blank/whitespace env var the same as unset (MCPB expands cleared user_config to "")', () => {
     const c = resolveConfig({
       XFLOW_LAUNCHPAD_URL: "",
       XFLOW_EMAIL: "   ",

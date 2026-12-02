@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { fakeSession, startFakeXflow, type FakeXflow } from "../../fixtures/fake-xflow.js";
+import { type FakeXflow, fakeSession, startFakeXflow } from "../../fixtures/fake-xflow.js";
 
 /** How to start one shipped server: what a host (Claude Desktop, an MCP client config) would run. */
 export interface ServerCommand {
@@ -58,7 +58,20 @@ export function makeSandbox(prefix = "xflow-e2e-"): Sandbox {
  * in from the developer's shell.
  */
 export function sandboxEnv(home: string): Record<string, string> {
-  const keep = ["PATH", "Path", "SystemRoot", "SYSTEMROOT", "ComSpec", "PATHEXT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG", "PLAYWRIGHT_BROWSERS_PATH"];
+  const keep = [
+    "PATH",
+    "Path",
+    "SystemRoot",
+    "SYSTEMROOT",
+    "ComSpec",
+    "PATHEXT",
+    "WINDIR",
+    "TEMP",
+    "TMP",
+    "TMPDIR",
+    "LANG",
+    "PLAYWRIGHT_BROWSERS_PATH",
+  ];
   const env: Record<string, string> = {};
   for (const k of keep) if (process.env[k]) env[k] = process.env[k]!;
   return {
@@ -76,7 +89,8 @@ export function sandboxEnv(home: string): Record<string, string> {
 function defaultPlaywrightCache(): string {
   const realHome = process.env.HOME ?? process.env.USERPROFILE ?? "";
   if (process.platform === "darwin") return join(realHome, "Library", "Caches", "ms-playwright");
-  if (process.platform === "win32") return join(process.env.LOCALAPPDATA ?? join(realHome, "AppData", "Local"), "ms-playwright");
+  if (process.platform === "win32")
+    return join(process.env.LOCALAPPDATA ?? join(realHome, "AppData", "Local"), "ms-playwright");
   return join(process.env.XDG_CACHE_HOME ?? join(realHome, ".cache"), "ms-playwright");
 }
 
@@ -128,7 +142,11 @@ export interface McpSession {
  * Spawn a server over stdio and connect an MCP client to it. `env` is used as-is (merged over
  * the command's own `env`), so build it from `sandboxEnv`.
  */
-export async function connect(cmd: ServerCommand, env: Record<string, string>, { callTimeoutMs = 30_000 } = {}): Promise<McpSession> {
+export async function connect(
+  cmd: ServerCommand,
+  env: Record<string, string>,
+  { callTimeoutMs = 30_000 } = {},
+): Promise<McpSession> {
   const transport = new StdioClientTransport({
     command: cmd.command,
     args: cmd.args,
@@ -142,14 +160,19 @@ export async function connect(cmd: ServerCommand, env: Record<string, string>, {
   try {
     await client.connect(transport);
   } catch (e) {
-    throw new Error(`server did not start (${cmd.command} ${cmd.args.join(" ")}): ${(e as Error).message}\n--- stderr ---\n${log}`);
+    throw new Error(
+      `server did not start (${cmd.command} ${cmd.args.join(" ")}): ${(e as Error).message}\n--- stderr ---\n${log}`,
+    );
   }
   return {
     client,
     stderr: () => log,
     toolNames: async () => (await client.listTools()).tools.map((t) => t.name),
     call: async (name, args = {}, timeoutMs = callTimeoutMs) => {
-      const res = (await client.callTool({ name, arguments: args }, undefined, { timeout: timeoutMs })) as { content: { type: string; text?: string }[]; isError?: boolean };
+      const res = (await client.callTool({ name, arguments: args }, undefined, { timeout: timeoutMs })) as {
+        content: { type: string; text?: string }[];
+        isError?: boolean;
+      };
       const text = res.content.find((c) => c.type === "text")?.text ?? "";
       return {
         isError: Boolean(res.isError),

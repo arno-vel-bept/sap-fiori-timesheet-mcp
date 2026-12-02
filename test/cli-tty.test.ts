@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawn } from "node:child_process";
-import { mkdtempSync, existsSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { startFakeIdp, type FakeIdp } from "./fixtures/fake-idp.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type FakeIdp, startFakeIdp } from "./fixtures/fake-idp.js";
 
 let idp: FakeIdp;
 beforeAll(async () => {

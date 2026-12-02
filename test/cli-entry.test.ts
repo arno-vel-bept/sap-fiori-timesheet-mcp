@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { describe, expect, it } from "vitest";
 
 const execFileAsync = promisify(execFile);
 // On Windows `pnpm` is a `.cmd` shim, which execFile/spawn will not run without a shell.
@@ -16,7 +16,7 @@ describe("CLI entry point", () => {
 
   it("prints the package version", async () => {
     const { stdout } = await run("pnpm", ["exec", "tsx", "src/cli/run.ts", "--version"], { cwd: process.cwd() });
-    expect(stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(String(stdout).trim()).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   it("reports a missing session with exit code 1", async () => {

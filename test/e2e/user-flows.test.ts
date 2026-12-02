@@ -7,7 +7,7 @@
  * 8h Acme chargeable are booked, on Sept 2 4h NovaLabs; every other working day is empty.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { connect, signedInWorld, why, type McpSession, type SignedInWorld } from "./helpers/harness.js";
+import { connect, type McpSession, type SignedInWorld, signedInWorld, why } from "./helpers/harness.js";
 import { allTargets } from "./helpers/targets.js";
 
 const SEPT = { from: "2026-09-01", to: "2026-09-30" };
@@ -43,7 +43,11 @@ describe.each(allTargets())("user flows · $name", (target) => {
       const days = r.json<Day[]>();
       expect(days).toHaveLength(SEPT_WORKING_DAYS);
       expect(days.find((d) => d.date === "2026-09-01")).toMatchObject({ filled: true, missingHours: 0 });
-      expect(days.find((d) => d.date === "2026-09-02")).toMatchObject({ filled: false, bookedHours: 4, missingHours: 4 });
+      expect(days.find((d) => d.date === "2026-09-02")).toMatchObject({
+        filled: false,
+        bookedHours: 4,
+        missingHours: 4,
+      });
       expect(days.filter((d) => !d.filled)).toHaveLength(SEPT_WORKING_DAYS - 1);
     });
 
@@ -81,7 +85,9 @@ describe.each(allTargets())("user flows · $name", (target) => {
       expect((await s.call("std_open_days", SEPT)).json()).toEqual([]);
       const days = (await s.call("std_days", SEPT)).json<Day[]>();
       expect(days.every((d) => d.filled)).toBe(true);
-      const codes = (await s.call("std_jobcodes", { ...SEPT, codes: ["0077"] })).json<{ days: number; hours: number }[]>();
+      const codes = (await s.call("std_jobcodes", { ...SEPT, codes: ["0077"] })).json<
+        { days: number; hours: number }[]
+      >();
       expect(codes).toHaveLength(1);
       expect(codes[0]).toMatchObject({ days: SEPT_WORKING_DAYS - 1, hours: 4 + 20 * 8 });
     });
@@ -92,31 +98,55 @@ describe.each(allTargets())("user flows · $name", (target) => {
 
     it("std_chargeable_orders resolves the order by its number", async () => {
       const r = await s.call("std_chargeable_orders", { query: "2150634" });
-      expect(r.json()).toEqual([expect.objectContaining({ code: "2150634", text: "Pega-Migration BImA", client: "BUND" })]);
+      expect(r.json()).toEqual([
+        expect.objectContaining({ code: "2150634", text: "Pega-Migration BImA", client: "BUND" }),
+      ]);
     });
 
     it("std_sales_order_items shows it has exactly one item", async () => {
-      const items = (await s.call("std_sales_order_items", { salesOrder: "2150634", ...SEPT })).json<{ code: string }[]>();
+      const items = (await s.call("std_sales_order_items", { salesOrder: "2150634", ...SEPT })).json<
+        { code: string }[]
+      >();
       expect(items.map((i) => i.code)).toEqual(["000112"]);
     });
 
     it("std_fill with only the sales order books it with that item", async () => {
-      const r = await s.call("std_fill", { dates: ["2026-09-14", "2026-09-15"], item: { attendanceType: "0800", salesOrder: "2150634" }, hours: 8 });
+      const r = await s.call("std_fill", {
+        dates: ["2026-09-14", "2026-09-15"],
+        item: { attendanceType: "0800", salesOrder: "2150634" },
+        hours: 8,
+      });
       expect(r.isError, why(s, r)).toBe(false);
       expect(r.json<{ ok: boolean }[]>().every((x) => x.ok)).toBe(true);
-      const entries = (await s.call("std_entries", { from: "2026-09-14", to: "2026-09-15" })).json<{ salesOrder?: { code: string }; salesOrderItem?: { code: string } }[]>();
+      const entries = (await s.call("std_entries", { from: "2026-09-14", to: "2026-09-15" })).json<
+        { salesOrder?: { code: string }; salesOrderItem?: { code: string } }[]
+      >();
       expect(entries).toHaveLength(2);
-      for (const e of entries) expect(e).toMatchObject({ salesOrder: { code: "2150634" }, salesOrderItem: { code: "000112" } });
+      for (const e of entries)
+        expect(e).toMatchObject({ salesOrder: { code: "2150634" }, salesOrderItem: { code: "000112" } });
     });
 
     it("std_fill_open auto-fills the item too (dry run shows the resolved item)", async () => {
-      const r = await s.call("std_fill_open", { from: "2026-09-16", to: "2026-09-16", item: { attendanceType: "0800", salesOrder: "2150634" }, dryRun: true });
-      expect(r.json()).toMatchObject({ dryRun: true, item: { salesOrder: "2150634", salesOrderItem: "000112" }, days: [{ date: "2026-09-16", hours: 8 }] });
+      const r = await s.call("std_fill_open", {
+        from: "2026-09-16",
+        to: "2026-09-16",
+        item: { attendanceType: "0800", salesOrder: "2150634" },
+        dryRun: true,
+      });
+      expect(r.json()).toMatchObject({
+        dryRun: true,
+        item: { salesOrder: "2150634", salesOrderItem: "000112" },
+        days: [{ date: "2026-09-16", hours: 8 }],
+      });
     });
 
     it("an order with several items is refused with the choices instead of guessing", async () => {
       const before = world.sap.state.entries.length;
-      const r = await s.call("std_fill", { dates: ["2026-09-17"], item: { attendanceType: "0800", salesOrder: "3136787" }, hours: 8 });
+      const r = await s.call("std_fill", {
+        dates: ["2026-09-17"],
+        item: { attendanceType: "0800", salesOrder: "3136787" },
+        hours: 8,
+      });
       expect(r.isError).toBe(true);
       expect(r.text).toMatch(/000401/);
       expect(r.text).toMatch(/000112/);
@@ -129,7 +159,12 @@ describe.each(allTargets())("user flows · $name", (target) => {
 
     it("mp_months shows September open and August closed", async () => {
       const months = (await s.call("mp_months")).json<{ year: number; month: number; status: string }[]>();
-      expect(months).toEqual(expect.arrayContaining([expect.objectContaining({ year: 2026, month: 9, status: "YACTION" }), expect.objectContaining({ year: 2026, month: 8, status: "PER_CLOSED" })]));
+      expect(months).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ year: 2026, month: 9, status: "YACTION" }),
+          expect.objectContaining({ year: 2026, month: 8, status: "PER_CLOSED" }),
+        ]),
+      );
     });
 
     it("mp_allocate_many dry run previews 2h + 6h per day and saves nothing", async () => {
@@ -138,7 +173,11 @@ describe.each(allTargets())("user flows · $name", (target) => {
         year: 2026,
         month: 9,
         slots: [
-          { project: { order: "900004", attendanceType: "0081" }, range: { from: "2026-09-21", to: "2026-09-25" }, hours: 2 },
+          {
+            project: { order: "900004", attendanceType: "0081" },
+            range: { from: "2026-09-21", to: "2026-09-25" },
+            hours: 2,
+          },
           { project: { attendanceType: "0077" }, range: { from: "2026-09-21", to: "2026-09-25" }, hours: 6 },
         ],
         dryRun: true,
@@ -153,7 +192,11 @@ describe.each(allTargets())("user flows · $name", (target) => {
         year: 2026,
         month: 9,
         slots: [
-          { project: { order: "900004", attendanceType: "0081" }, range: { from: "2026-09-21", to: "2026-09-25" }, hours: 2 },
+          {
+            project: { order: "900004", attendanceType: "0081" },
+            range: { from: "2026-09-21", to: "2026-09-25" },
+            hours: 2,
+          },
           { project: { attendanceType: "0077" }, range: { from: "2026-09-21", to: "2026-09-25" }, hours: 6 },
         ],
       });
@@ -164,7 +207,10 @@ describe.each(allTargets())("user flows · $name", (target) => {
     it("mp_stats reports 25% / 75% over the range", async () => {
       const r = await s.call("mp_stats", { year: 2026, month: 9, from: "2026-09-21", to: "2026-09-25" });
       expect(r.isError, why(s, r)).toBe(false);
-      const stats = r.json<{ totalHours: number; projects: { project: { order: string; attendanceType: string }; hours: number; share: number; days: number }[] }>();
+      const stats = r.json<{
+        totalHours: number;
+        projects: { project: { order: string; attendanceType: string }; hours: number; share: number; days: number }[];
+      }>();
       expect(stats.totalHours).toBe(40);
       const ops = stats.projects.find((p) => Number(p.project.order) === 900004);
       const admin = stats.projects.find((p) => p.project.attendanceType === "0077" && !Number(p.project.order));
@@ -178,7 +224,12 @@ describe.each(allTargets())("user flows · $name", (target) => {
     });
 
     it("a closed month is refused", async () => {
-      const r = await s.call("mp_allocate", { year: 2026, month: 8, project: { attendanceType: "0077" }, days: [{ date: "2026-08-20", hours: 8 }] });
+      const r = await s.call("mp_allocate", {
+        year: 2026,
+        month: 8,
+        project: { attendanceType: "0077" },
+        days: [{ date: "2026-08-20", hours: 8 }],
+      });
       expect(r.isError).toBe(true);
       expect(r.text).toMatch(/closed/i);
     });
@@ -192,7 +243,10 @@ describe.each(allTargets())("user flows · $name", (target) => {
       expect(plan.length).toBeGreaterThan(0);
       expect(plan.every((p) => p.status === "Planned")).toBe(true);
 
-      const dry = (await s.call("std_staffing_apply", { ...SEPT, dryRun: true })).json<{ toBook: { date: string }[]; skipped: { date: string }[] }>();
+      const dry = (await s.call("std_staffing_apply", { ...SEPT, dryRun: true })).json<{
+        toBook: { date: string }[];
+        skipped: { date: string }[];
+      }>();
       expect(dry.skipped.map((x) => x.date)).toContain("2026-09-01"); // already full
 
       const r = await s.call("std_staffing_apply", SEPT);
@@ -212,7 +266,12 @@ describe.each(allTargets())("user flows · $name", (target) => {
     // REAL booking. It should either support dryRun or reject the unknown argument.
     it.fails("std_fill with dryRun: true does not book anything", async () => {
       const before = world.sap.state.entries.length;
-      const r = await s.call("std_fill", { dates: ["2026-09-29"], item: { attendanceType: "0077" }, hours: 8, dryRun: true });
+      const r = await s.call("std_fill", {
+        dates: ["2026-09-29"],
+        item: { attendanceType: "0077" },
+        hours: 8,
+        dryRun: true,
+      });
       // Fixed either way: a dry run (no booking) or a rejected unknown argument. Only "it booked" fails.
       if (r.isError) return expect(r.text).toMatch(/dryRun/);
       expect(world.sap.state.entries).toHaveLength(before);

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { PassThrough } from "node:stream";
+import { describe, expect, it } from "vitest";
 import { TerminalCredentialProvider } from "../src/auth/prompts.js";
 
 function fakeTty(answers: string[]) {
@@ -10,7 +10,7 @@ function fakeTty(answers: string[]) {
   // Feed answers lazily: each time something is written to output (a prompt), push the next line.
   output.on("data", () => {
     const next = answers.shift();
-    if (next !== undefined) setImmediate(() => input.write(next + "\n"));
+    if (next !== undefined) setImmediate(() => input.write(`${next}\n`));
   });
   return { input, output, text: () => written };
 }

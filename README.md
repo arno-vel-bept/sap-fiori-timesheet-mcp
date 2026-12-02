@@ -7,7 +7,7 @@
 CLI and local MCP server that let a human or an AI agent work with an
 **SAP Fiori** timesheet portal (originally built against BearingPoint's
 internal "xflow" portal, but generic to any Fiori-based deployment of the
-same *Standard timesheet* and *Multiproject timesheet* apps).
+same _Standard timesheet_ and _Multiproject timesheet_ apps).
 
 ## Documentation
 
@@ -150,7 +150,7 @@ forgotten the browser.
   picked when offered, otherwise the Authenticator push.
 - Passwordless-first tenants: "Use your password instead" is selected.
 - ADFS-style federated forms (`#passwordInput` / `#submitButton`) are handled.
-- "Stay signed in?" is answered *Yes* so the SSO cookie lasts longer.
+- "Stay signed in?" is answered _Yes_ so the SSO cookie lasts longer.
 
 If the flow lands on a page the tool does not know it says so after 3 s
 (`Waiting on unrecognized page "…"`) and, with `--debug-dir`, saves a
@@ -161,14 +161,14 @@ Exit codes: `0` success, `1` usage/no session, `2` login rejected by the IdP
 
 ### Environment variables
 
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `XFLOW_LAUNCHPAD_URL` | Fiori launchpad URL (also determines the SAP host) | `https://xflow.bearingpoint.com/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
-| `XFLOW_SESSION_FILE` | where the SAP session cookies are stored | `~/.config/xflow-timesheet/session.json` |
-| `XFLOW_PROFILE_DIR` | persistent browser profile that remembers the identity-provider sign-in | `~/.config/xflow-timesheet/profile` |
-| `XFLOW_BROWSER_CHANNEL` | Playwright browser channel: `chromium` (bundled) or `chrome` (installed Google Chrome; some IdPs throttle automation-flavoured Chromium) | `chromium` |
-| `XFLOW_EMAIL` / `XFLOW_PASSWORD` | credentials for the compatibility `login` command | prompted |
-| `XFLOW_LANGUAGE` | SAP logon language | `EN` |
+| Variable                         | Purpose                                                                                                                                  | Default                                                                           |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `XFLOW_LAUNCHPAD_URL`            | Fiori launchpad URL (also determines the SAP host)                                                                                       | `https://xflow.bearingpoint.com/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
+| `XFLOW_SESSION_FILE`             | where the SAP session cookies are stored                                                                                                 | `~/.config/xflow-timesheet/session.json`                                          |
+| `XFLOW_PROFILE_DIR`              | persistent browser profile that remembers the identity-provider sign-in                                                                  | `~/.config/xflow-timesheet/profile`                                               |
+| `XFLOW_BROWSER_CHANNEL`          | Playwright browser channel: `chromium` (bundled) or `chrome` (installed Google Chrome; some IdPs throttle automation-flavoured Chromium) | `chromium`                                                                        |
+| `XFLOW_EMAIL` / `XFLOW_PASSWORD` | credentials for the compatibility `login` command                                                                                        | prompted                                                                          |
+| `XFLOW_LANGUAGE`                 | SAP logon language                                                                                                                       | `EN`                                                                              |
 
 ## Troubleshooting and reporting a bug
 

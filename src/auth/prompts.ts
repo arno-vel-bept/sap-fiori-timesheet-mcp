@@ -33,11 +33,13 @@ export class TerminalCredentialProvider implements CredentialProvider {
   }
 
   async getEmail(): Promise<string> {
-    return this.email ?? (this.email = await this.ask("Email: "));
+    this.email ??= await this.ask("Email: ");
+    return this.email;
   }
 
   async getPassword(): Promise<string> {
-    return this.password ?? (this.password = await this.ask("Password: ", { hidden: true }));
+    this.password ??= await this.ask("Password: ", { hidden: true });
+    return this.password;
   }
 
   async getOtp(prompt: string): Promise<string> {
