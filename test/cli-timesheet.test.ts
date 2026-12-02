@@ -15,6 +15,7 @@ beforeAll(async () => {
   env = {
     XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`,
     XFLOW_SESSION_FILE: join(dir, "s.json"),
+    XFLOW_PROFILE_DIR: join(dir, "profile"),
   };
   await new SessionStore(env.XFLOW_SESSION_FILE).save(fakeSession(sap.baseUrl));
 });

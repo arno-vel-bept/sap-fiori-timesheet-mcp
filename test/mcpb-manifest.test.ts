@@ -4,6 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import { createMcpServer } from "../src/mcp/server.js";
 import { VERSION } from "../src/version.js";
+import { UNREACHABLE_LAUNCHPAD_URL } from "./fixtures/isolated-env.js";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const manifest = read("../manifest.json") as Record<string, any>;
@@ -63,7 +64,14 @@ describe("MCPB manifest.json", () => {
   });
 
   it("lists exactly the tools the server registers — no more, no less", async () => {
-    const server = createMcpServer({ env: { XFLOW_SESSION_FILE: "/nonexistent/session.json" } });
+    const server = createMcpServer({
+      env: {
+        XFLOW_SESSION_FILE: "/nonexistent/session.json",
+        XFLOW_PROFILE_DIR: "/nonexistent/profile",
+        XFLOW_LAUNCHPAD_URL: UNREACHABLE_LAUNCHPAD_URL,
+      },
+      log: () => {},
+    });
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await server.connect(st);
     const client = new Client({ name: "manifest-parity", version: "0" });
