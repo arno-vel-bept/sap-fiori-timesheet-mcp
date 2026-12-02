@@ -1,8 +1,10 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { isolatedEnv } from "./fixtures/isolated-env.js";
 
 /**
  * Builds the MCPB bundle with esbuild only (`--no-install`: no network, ~1s) and drives the
@@ -26,7 +28,7 @@ describe("MCPB bundle", () => {
   it("speaks the MCP handshake and emits nothing but JSON-RPC on stdout", async () => {
     const child = spawn(process.execPath, [entry], {
       cwd: root,
-      env: { ...process.env, XFLOW_SESSION_FILE: "/nonexistent/session.json" },
+      env: isolatedEnv(),
       stdio: ["pipe", "pipe", "pipe"],
     });
 
@@ -82,6 +84,12 @@ describe("MCPB bundle", () => {
     expect(names).toContain("std_fill");
     expect(names).toContain("mp_balance");
     expect(names.length).toBe(35); // 34 timesheet/session tools + sso_login
+
+    // Never pointed at the real tenant or the developer's real browser profile.
+    const startup = stderr.split("\n").find((l) => l.includes("starting: launchpad")) ?? "";
+    expect(startup, `no startup line on stderr: ${stderr}`).not.toBe("");
+    expect(startup).not.toContain("xflow.bearingpoint.com");
+    expect(startup).not.toContain(join(homedir(), ".config", "xflow-timesheet"));
   });
 
   afterAll(() => {});

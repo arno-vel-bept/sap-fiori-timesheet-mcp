@@ -1,5 +1,5 @@
 import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -15,6 +15,7 @@ beforeAll(async () => {
   env = {
     XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`,
     XFLOW_SESSION_FILE: join(dir, "s.json"),
+    XFLOW_PROFILE_DIR: join(dir, "profile"),
   };
   await new SessionStore(env.XFLOW_SESSION_FILE).save({
     launchpadUrl: env.XFLOW_LAUNCHPAD_URL,
@@ -48,6 +49,8 @@ describe("whoami", () => {
       const t = io();
       expect(await runCli(["whoami"], { env, ...t })).toBe(3);
       expect(t.err()).toMatch(/expired|login/i);
+      // The renewal attempt must use the test's own profile, never the developer's real one.
+      expect(t.err()).not.toContain(join(homedir(), ".config", "xflow-timesheet"));
     } finally {
       sap.expired = false;
     }

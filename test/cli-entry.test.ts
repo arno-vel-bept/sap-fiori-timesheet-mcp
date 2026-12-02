@@ -1,11 +1,14 @@
 import { execFile } from "node:child_process";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
+import { isolatedEnv } from "./fixtures/isolated-env.js";
 
 const execFileAsync = promisify(execFile);
 // On Windows `pnpm` is a `.cmd` shim, which execFile/spawn will not run without a shell.
 const run = (cmd: string, args: string[], opts: Parameters<typeof execFileAsync>[2] = {}) =>
-  execFileAsync(cmd, args, { cwd: process.cwd(), shell: process.platform === "win32", ...opts });
+  execFileAsync(cmd, args, { cwd: process.cwd(), env: isolatedEnv(), shell: process.platform === "win32", ...opts });
 
 describe("CLI entry point", () => {
   it("prints usage when executed as a script (pnpm cli --help)", async () => {
@@ -20,8 +23,17 @@ describe("CLI entry point", () => {
   });
 
   it("reports a missing session with exit code 1", async () => {
-    await expect(
-      run("pnpm", ["exec", "tsx", "src/cli/run.ts", "session", "status", "--session-file", "/nonexistent/s.json"]),
-    ).rejects.toMatchObject({ code: 1, stdout: expect.stringMatching(/no session/i) });
+    const failure = await run("pnpm", [
+      "exec",
+      "tsx",
+      "src/cli/run.ts",
+      "session",
+      "status",
+      "--session-file",
+      "/nonexistent/s.json",
+    ]).catch((e: { code: number; stdout: string }) => e);
+    expect(failure).toMatchObject({ code: 1, stdout: expect.stringMatching(/no session/i) });
+    // Looked at the test's own (missing) profile, never the developer's real one.
+    expect(String((failure as { stdout: string }).stdout)).not.toContain(join(homedir(), ".config", "xflow-timesheet"));
   });
 });

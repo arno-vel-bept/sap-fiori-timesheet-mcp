@@ -15,6 +15,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { runCli } from "../src/cli/main.js";
 import { createMcpServer } from "../src/mcp/server.js";
+import { UNREACHABLE_LAUNCHPAD_URL } from "./fixtures/isolated-env.js";
 
 describe("MCP contract", () => {
   let client: Client;
@@ -22,7 +23,11 @@ describe("MCP contract", () => {
   beforeAll(async () => {
     // No session and no SAP server: listing tools must not touch either.
     const server = createMcpServer({
-      env: { XFLOW_SESSION_FILE: "/nonexistent/session.json", XFLOW_PROFILE_DIR: "/nonexistent/profile" },
+      env: {
+        XFLOW_SESSION_FILE: "/nonexistent/session.json",
+        XFLOW_PROFILE_DIR: "/nonexistent/profile",
+        XFLOW_LAUNCHPAD_URL: UNREACHABLE_LAUNCHPAD_URL,
+      },
       log: () => {},
     });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -74,7 +79,11 @@ describe("CLI contract", () => {
     const chunks: Buffer[] = [];
     stdout.on("data", (c: Buffer) => chunks.push(c));
     await runCli([...args, "--help"], {
-      env: { XFLOW_SESSION_FILE: "/nonexistent/session.json" },
+      env: {
+        XFLOW_SESSION_FILE: "/nonexistent/session.json",
+        XFLOW_PROFILE_DIR: "/nonexistent/profile",
+        XFLOW_LAUNCHPAD_URL: UNREACHABLE_LAUNCHPAD_URL,
+      },
       stdin: new PassThrough(),
       stdout,
       stderr: new PassThrough(),
