@@ -53,6 +53,7 @@ export default defineConfig({
             { slug: "reference/files-and-exit-codes" },
             { slug: "reference/sap-odata" },
             { slug: "reference/testing" },
+            { slug: "reference/releases" },
           ],
         },
         {
