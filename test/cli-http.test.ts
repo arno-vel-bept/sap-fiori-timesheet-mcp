@@ -1,18 +1,21 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { startFakeSap, type FakeSap } from "./fixtures/fake-sap.js";
-import { runCli } from "../src/cli/main.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SessionStore } from "../src/auth/session-store.js";
+import { runCli } from "../src/cli/main.js";
+import { type FakeSap, startFakeSap } from "./fixtures/fake-sap.js";
 
 let sap: FakeSap;
 let env: Record<string, string>;
 beforeAll(async () => {
   sap = await startFakeSap();
   const dir = mkdtempSync(join(tmpdir(), "xflow-cli-http-"));
-  env = { XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`, XFLOW_SESSION_FILE: join(dir, "s.json") };
+  env = {
+    XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`,
+    XFLOW_SESSION_FILE: join(dir, "s.json"),
+  };
   await new SessionStore(env.XFLOW_SESSION_FILE).save({
     launchpadUrl: env.XFLOW_LAUNCHPAD_URL,
     createdAt: new Date().toISOString(),

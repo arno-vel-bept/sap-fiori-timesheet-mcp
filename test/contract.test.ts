@@ -8,12 +8,13 @@
  * A diff here is a change to the public interface. If it is intended, regenerate the snapshots with
  * `pnpm vitest run test/contract.test.ts -u` and review the files in the same commit.
  */
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
 import { PassThrough } from "node:stream";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createMcpServer } from "../src/mcp/server.js";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { runCli } from "../src/cli/main.js";
+import { createMcpServer } from "../src/mcp/server.js";
 
 describe("MCP contract", () => {
   let client: Client;
@@ -37,7 +38,13 @@ describe("MCP contract", () => {
     const { tools } = await client.listTools();
     const contract = [...tools]
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations }));
+      .map(({ name, title, description, inputSchema, annotations }) => ({
+        name,
+        title,
+        description,
+        inputSchema,
+        annotations,
+      }));
     await expect(`${JSON.stringify(contract, null, 2)}\n`).toMatchFileSnapshot("__contract__/mcp-tools.json");
   });
 

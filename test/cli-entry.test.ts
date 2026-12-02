@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { describe, expect, it } from "vitest";
 
 const execFileAsync = promisify(execFile);
 // On Windows `pnpm` is a `.cmd` shim, which execFile/spawn will not run without a shell.

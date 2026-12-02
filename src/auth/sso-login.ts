@@ -1,7 +1,7 @@
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
-import { describeCookies, type SessionCookie, type SessionData } from "./session-store.js";
-import { launchPersistentProfile, withBrowserInstalled } from "./browser.js";
+import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
 import { bodyExcerpt } from "../sap/client.js";
+import { launchPersistentProfile, withBrowserInstalled } from "./browser.js";
+import { describeCookies, type SessionCookie, type SessionData } from "./session-store.js";
 
 /**
  * The endpoint a harvested session is validated and warmed against. It must be a tier the data
@@ -131,7 +131,13 @@ const visible = (page: Page, selector: string) =>
     .catch(() => false);
 
 const text = async (page: Page, selector: string) =>
-  (await page.locator(selector).first().textContent().catch(() => ""))?.trim() ?? "";
+  (
+    await page
+      .locator(selector)
+      .first()
+      .textContent()
+      .catch(() => "")
+  )?.trim() ?? "";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -163,7 +169,8 @@ export async function ssoLogin(creds: CredentialProvider, opts: SsoLoginOptions)
       if (opts.debugDir) await dumpPage(page, opts.debugDir, status);
       if (err instanceof LoginError) throw err;
       const msg = (err as Error)?.message ?? String(err);
-      if (/has been closed/i.test(msg)) throw new LoginError("cancelled", "The browser window was closed before the login completed.");
+      if (/has been closed/i.test(msg))
+        throw new LoginError("cancelled", "The browser window was closed before the login completed.");
       throw new LoginError("unsupported_page", `Unexpected error during SSO login: ${msg}`);
     }
     status("Launchpad reached, collecting session cookies");
@@ -184,11 +191,17 @@ export async function ssoLogin(creds: CredentialProvider, opts: SsoLoginOptions)
  * issued security session into a full application session and the OData cookies are not in the jar
  * yet. Driving one real request finishes that promotion before the cookies are read.
  */
-export async function harvestSession(page: Page, launchpadUrl: string, opts: { warmUpPath?: string; onWarmUp?: (result: WarmUpResult) => void } = {}): Promise<SessionData> {
+export async function harvestSession(
+  page: Page,
+  launchpadUrl: string,
+  opts: { warmUpPath?: string; onWarmUp?: (result: WarmUpResult) => void } = {},
+): Promise<SessionData> {
   await page.waitForLoadState("load").catch(() => {});
   if (opts.warmUpPath !== undefined) opts.onWarmUp?.(await warmUpBackend(page, launchpadUrl, opts.warmUpPath));
   const host = new URL(launchpadUrl).hostname;
-  const cookies = (await page.context().cookies()).filter((c) => domainMatches(host, c.domain)).map(fromPlaywrightCookie);
+  const cookies = (await page.context().cookies())
+    .filter((c) => domainMatches(host, c.domain))
+    .map(fromPlaywrightCookie);
   return { launchpadUrl, createdAt: new Date().toISOString(), cookies };
 }
 
@@ -216,15 +229,33 @@ export async function warmUpBackend(page: Page, launchpadUrl: string, path: stri
     .evaluate(
       (u) =>
         fetch(u, { headers: { accept: "application/json" }, credentials: "include" }).then(
-          async (r) => ({ url: u, status: r.status, statusText: r.statusText, contentType: r.headers.get("content-type") ?? undefined, body: await r.text().catch(() => ""), cookies: [] as string[] }),
+          async (r) => ({
+            url: u,
+            status: r.status,
+            statusText: r.statusText,
+            contentType: r.headers.get("content-type") ?? undefined,
+            body: await r.text().catch(() => ""),
+            cookies: [] as string[],
+          }),
           (e: unknown) => ({ url: u, error: (e as Error)?.message ?? String(e), cookies: [] as string[] }),
         ),
       url,
     )
     .then((r) => ({ ...r, bodyExcerpt: "body" in r && r.body ? bodyExcerpt(r.body) : undefined, body: undefined }))
-    .catch((e: unknown) => ({ url, error: `page.evaluate failed: ${(e as Error)?.message ?? String(e)}`, cookies: [] }));
+    .catch((e: unknown) => ({
+      url,
+      error: `page.evaluate failed: ${(e as Error)?.message ?? String(e)}`,
+      cookies: [],
+    }));
   result.cookies = describeCookies(
-    (await page.context().cookies().catch(() => [])).filter((c) => domainMatches(host, c.domain)).map(fromPlaywrightCookie),
+    (
+      await page
+        .context()
+        .cookies()
+        .catch(() => [])
+    )
+      .filter((c) => domainMatches(host, c.domain))
+      .map(fromPlaywrightCookie),
     host,
   );
   return result;
@@ -266,7 +297,10 @@ export async function waitForLaunchpad(page: Page, opts: WaitForLaunchpadOptions
 }
 
 /** Like waitForLaunchpad(), but says how the wait ended and where the page was. */
-export async function waitForLaunchpadOutcome(page: Page, opts: WaitForLaunchpadOptions): Promise<LaunchpadWaitOutcome> {
+export async function waitForLaunchpadOutcome(
+  page: Page,
+  opts: WaitForLaunchpadOptions,
+): Promise<LaunchpadWaitOutcome> {
   const started = Date.now();
   const deadline = started + opts.timeoutMs;
   const poll = opts.pollMs ?? 250;
@@ -346,7 +380,11 @@ async function answerKmsi(page: Page): Promise<void> {
 }
 
 /** Drives the identity provider's pages with `creds` until `page` lands on the launchpad. */
-export async function runHandshake(page: Page, creds: CredentialProvider, opts: Omit<SsoLoginOptions, "browser" | "headless" | "cookies" | "profileDir" | "channel">): Promise<void> {
+export async function runHandshake(
+  page: Page,
+  creds: CredentialProvider,
+  opts: Omit<SsoLoginOptions, "browser" | "headless" | "cookies" | "profileDir" | "channel">,
+): Promise<void> {
   const status = (m: string) => creds.onStatus?.(m);
   const deadline = Date.now() + (opts.timeoutMs ?? 240_000);
   const poll = opts.pollMs ?? 250;
@@ -382,7 +420,15 @@ export async function runHandshake(page: Page, creds: CredentialProvider, opts: 
     }
 
     if (await visible(page, SEL.proofUp)) {
-      const body = (await page.locator("body").innerText().catch(() => ""))?.trim().split("\n")[0] ?? "";
+      const body =
+        (
+          await page
+            .locator("body")
+            .innerText()
+            .catch(() => "")
+        )
+          ?.trim()
+          .split("\n")[0] ?? "";
       throw new LoginError(
         "unsupported_page",
         `Entra asks for additional account setup ("${body || "More information required"}"). Complete it once in a normal browser, then retry.`,
@@ -408,7 +454,13 @@ export async function runHandshake(page: Page, creds: CredentialProvider, opts: 
         const err = await text(page, SEL.otpError);
         if (err !== otpError) otpError = err;
       }
-      const promptText = [otpError, await page.locator("body").innerText().catch(() => "")]
+      const promptText = [
+        otpError,
+        await page
+          .locator("body")
+          .innerText()
+          .catch(() => ""),
+      ]
         .filter(Boolean)
         .join("\n")
         .trim();
@@ -426,7 +478,10 @@ export async function runHandshake(page: Page, creds: CredentialProvider, opts: 
     // first and the password step only runs once no email field is showing.
     if (await visible(page, SEL.email)) {
       await step("Entering email", async () => {
-        await page.locator(SEL.email).first().fill(await creds.getEmail());
+        await page
+          .locator(SEL.email)
+          .first()
+          .fill(await creds.getEmail());
         await page.locator(SEL.primaryButton).first().click();
         await waitForChange(page, SEL.email, [SEL.usernameError], poll);
       });
@@ -434,7 +489,10 @@ export async function runHandshake(page: Page, creds: CredentialProvider, opts: 
     }
     if (await visible(page, SEL.password)) {
       await step("Entering password", async () => {
-        await page.locator(SEL.password).first().fill(await creds.getPassword());
+        await page
+          .locator(SEL.password)
+          .first()
+          .fill(await creds.getPassword());
         await page.locator(SEL.primaryButton).first().click();
         await waitForChange(page, SEL.password, [SEL.passwordError], poll);
       });
@@ -442,7 +500,10 @@ export async function runHandshake(page: Page, creds: CredentialProvider, opts: 
     }
     if (await visible(page, SEL.adfsPassword)) {
       await step("Entering password (federated sign-in form)", async () => {
-        await page.locator(SEL.adfsPassword).first().fill(await creds.getPassword());
+        await page
+          .locator(SEL.adfsPassword)
+          .first()
+          .fill(await creds.getPassword());
         await page.locator(SEL.adfsSubmit).first().click();
         await waitForChange(page, SEL.adfsPassword, [SEL.adfsError], poll);
       });

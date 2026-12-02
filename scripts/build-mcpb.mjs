@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 /**
  * Build the MCPB bundle (`.mcpb`) for single-click install in Claude Desktop.
  *
@@ -21,10 +25,6 @@
  * binary itself (~150 MB) is NOT in the bundle; it is downloaded once on the user's machine.
  */
 import * as esbuild from "esbuild";
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stage = join(root, "build", "mcpb");
@@ -45,7 +45,9 @@ if (!existsSync(manifestPath)) die("manifest.json is missing at the repo root");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
 if (manifest.version !== pkg.version) {
-  die(`version drift: manifest.json ${manifest.version} != package.json ${pkg.version} (bump both, and src/version.ts)`);
+  die(
+    `version drift: manifest.json ${manifest.version} != package.json ${pkg.version} (bump both, and src/version.ts)`,
+  );
 }
 const pwPkgPath = join(root, "node_modules", "playwright", "package.json");
 if (!existsSync(pwPkgPath)) die("node_modules/playwright not found — run the install first (pnpm install)");
@@ -130,7 +132,11 @@ for (const leak of ["node_modules/.cache", "node_modules/typescript", "node_modu
 // ---------------------------------------------------------------- validate + pack
 const mcpbBin = join(root, "node_modules", ".bin", process.platform === "win32" ? "mcpb.cmd" : "mcpb");
 const mcpb = (subArgs) =>
-  spawnSync(existsSync(mcpbBin) ? mcpbBin : "mcpb", subArgs, { cwd: root, stdio: ["ignore", "inherit", "inherit"], shell: process.platform === "win32" });
+  spawnSync(existsSync(mcpbBin) ? mcpbBin : "mcpb", subArgs, {
+    cwd: root,
+    stdio: ["ignore", "inherit", "inherit"],
+    shell: process.platform === "win32",
+  });
 
 log("mcpb validate");
 if (mcpb(["validate", join(stage, "manifest.json")]).status !== 0) die("mcpb validate failed");
@@ -148,4 +154,6 @@ if (mcpb(["pack", stage, outFile]).status !== 0) die("mcpb pack failed");
 
 const mb = (statSync(outFile).size / 1024 / 1024).toFixed(1);
 log(`done: ${outFile} (${mb} MB)`);
-log("install it in Claude Desktop: double-click, drag onto the window, or Settings > Extensions > Advanced > Install Extension");
+log(
+  "install it in Claude Desktop: double-click, drag onto the window, or Settings > Extensions > Advanced > Install Extension",
+);

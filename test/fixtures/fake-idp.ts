@@ -129,8 +129,14 @@ export async function startFakeIdp(opts: FakeIdpOptions): Promise<FakeIdp> {
     // answers 401 — not a redirect — when the SAP session is gone, like the real Gateway.
     if (url.pathname.startsWith("/sap/opu/odata/")) {
       if (!sapAuthed || odataRejects) {
-        res.writeHead(401, { "content-type": "text/html; charset=windows-1252", "www-authenticate": 'Basic realm="SAP NetWeaver Application Server [SGW/006]"', "sap-server": "true" });
-        return res.end("<html><head><title>Logon Error Message</title></head><body><h1>Logon failed</h1><p>Session expired or not found</p></body></html>");
+        res.writeHead(401, {
+          "content-type": "text/html; charset=windows-1252",
+          "www-authenticate": 'Basic realm="SAP NetWeaver Application Server [SGW/006]"',
+          "sap-server": "true",
+        });
+        return res.end(
+          "<html><head><title>Logon Error Message</title></head><body><h1>Logon failed</h1><p>Session expired or not found</p></body></html>",
+        );
       }
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ d: { EntitySets: ["TimeEntries", "Favorites"] } }));
@@ -205,7 +211,8 @@ export async function startFakeIdp(opts: FakeIdpOptions): Promise<FakeIdp> {
     }
     if (url.pathname === "/idp/choose" && req.method === "POST") {
       const b = new URLSearchParams(await readBody(req));
-      if (b.get("method") !== "PhoneAppOTP") return html("Unexpected", `<div>unexpected method ${b.get("method")}</div>`);
+      if (b.get("method") !== "PhoneAppOTP")
+        return html("Unexpected", `<div>unexpected method ${b.get("method")}</div>`);
       return otpPage();
     }
     if (url.pathname === "/idp/password" && req.method === "POST") {

@@ -30,8 +30,14 @@ export async function startFakeSap(): Promise<FakeSap> {
       const authed = !state.expired && /SAP_SESSIONID_X=ok/.test(req.headers.cookie ?? "");
       if (!authed) {
         if (state.reject === "unauthorized") {
-          res.writeHead(401, { "content-type": "text/html; charset=windows-1252", "www-authenticate": 'Basic realm="SAP NetWeaver Application Server [SGW/006]"', "sap-server": "true" });
-          return res.end("<html><head><title>Logon Error Message</title></head><body><h1>Logon failed</h1><p>What has happened?</p><p>Session expired or not found</p></body></html>");
+          res.writeHead(401, {
+            "content-type": "text/html; charset=windows-1252",
+            "www-authenticate": 'Basic realm="SAP NetWeaver Application Server [SGW/006]"',
+            "sap-server": "true",
+          });
+          return res.end(
+            "<html><head><title>Logon Error Message</title></head><body><h1>Logon failed</h1><p>What has happened?</p><p>Session expired or not found</p></body></html>",
+          );
         }
         res.writeHead(302, { location: "https://login.microsoftonline.com/common/oauth2/authorize?x=1" });
         return res.end();

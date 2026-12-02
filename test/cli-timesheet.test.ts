@@ -1,18 +1,21 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { startFakeXflow, fakeSession, type FakeXflow } from "./fixtures/fake-xflow.js";
-import { runCli } from "../src/cli/main.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SessionStore } from "../src/auth/session-store.js";
+import { runCli } from "../src/cli/main.js";
+import { type FakeXflow, fakeSession, startFakeXflow } from "./fixtures/fake-xflow.js";
 
 let sap: FakeXflow;
 let env: Record<string, string>;
 beforeAll(async () => {
   sap = await startFakeXflow();
   const dir = mkdtempSync(join(tmpdir(), "xflow-cli-ts-"));
-  env = { XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`, XFLOW_SESSION_FILE: join(dir, "s.json") };
+  env = {
+    XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`,
+    XFLOW_SESSION_FILE: join(dir, "s.json"),
+  };
   await new SessionStore(env.XFLOW_SESSION_FILE).save(fakeSession(sap.baseUrl));
 });
 afterAll(() => sap.close());
@@ -63,7 +66,20 @@ describe("standard timesheet commands", () => {
 
   it("std fill books hours on several days (order + attendance type, or a favorite) and prints per-day results", async () => {
     const before = sap.state.entries.length;
-    const r = await cli(["std", "fill", "2026-09-03", "2026-09-04", "--order", "900140", "--attendance-type", "0081", "--hours", "8", "--short-text", "dev"]);
+    const r = await cli([
+      "std",
+      "fill",
+      "2026-09-03",
+      "2026-09-04",
+      "--order",
+      "900140",
+      "--attendance-type",
+      "0081",
+      "--hours",
+      "8",
+      "--short-text",
+      "dev",
+    ]);
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/2026-09-03.*ok/);
     expect(sap.state.entries).toHaveLength(before + 2);
@@ -75,7 +91,17 @@ describe("standard timesheet commands", () => {
   });
 
   it("std fill supports date ranges and --no-release, and exits 4 when any day fails", async () => {
-    const r = await cli(["std", "fill", "2026-08-28..2026-09-01", "--attendance-type", "0077", "--hours", "8", "--no-release", "--json"]);
+    const r = await cli([
+      "std",
+      "fill",
+      "2026-08-28..2026-09-01",
+      "--attendance-type",
+      "0077",
+      "--hours",
+      "8",
+      "--no-release",
+      "--json",
+    ]);
     expect(r.code).toBe(4);
     const res = r.json() as { ok: boolean; date: string }[];
     expect(res.map((x) => x.date)).toEqual(["2026-08-28", "2026-08-31", "2026-09-01"]); // weekend skipped
@@ -93,7 +119,17 @@ describe("standard timesheet commands", () => {
   });
 
   it("std favorite add / remove", async () => {
-    const add = await cli(["std", "favorite", "add", "Admin day", "--attendance-type", "0077", "--hours", "8", "--json"]);
+    const add = await cli([
+      "std",
+      "favorite",
+      "add",
+      "Admin day",
+      "--attendance-type",
+      "0077",
+      "--hours",
+      "8",
+      "--json",
+    ]);
     expect(add.code).toBe(0);
     const id = add.json().id as string;
     expect((await cli(["std", "favorites", "--json"])).json().some((f: { id: string }) => f.id === id)).toBe(true);
@@ -121,14 +157,38 @@ describe("multiproject timesheet commands", () => {
 
   it("mp allocate books hours per day on a project", async () => {
     const before = sap.state.entries.length;
-    const r = await cli(["mp", "allocate", "2026-09", "--order", "900004", "--attendance-type", "0081", "--day", "2026-09-03=4", "--day", "2026-09-04=8", "--text", "Ops Support"]);
+    const r = await cli([
+      "mp",
+      "allocate",
+      "2026-09",
+      "--order",
+      "900004",
+      "--attendance-type",
+      "0081",
+      "--day",
+      "2026-09-03=4",
+      "--day",
+      "2026-09-04=8",
+      "--text",
+      "Ops Support",
+    ]);
     expect(r.code).toBe(0);
     expect(sap.state.entries).toHaveLength(before + 2);
     expect(r.out).toMatch(/900004/);
   });
 
   it("mp clear removes a project's hours on given days", async () => {
-    await cli(["mp", "allocate", "2026-09", "--attendance-type", "0010", "--day", "2026-09-10=8", "--day", "2026-09-11=8"]);
+    await cli([
+      "mp",
+      "allocate",
+      "2026-09",
+      "--attendance-type",
+      "0010",
+      "--day",
+      "2026-09-10=8",
+      "--day",
+      "2026-09-11=8",
+    ]);
     const n = sap.state.entries.length;
     const r = await cli(["mp", "clear", "2026-09", "--attendance-type", "0010", "--dates", "2026-09-10"]);
     expect(r.code).toBe(0);
@@ -175,21 +235,51 @@ describe("user-flow commands", () => {
   });
 
   it("std fill-open fills all open days of the range", async () => {
-    const r = await cli(["std", "fill-open", "--from", "2026-09-28", "--to", "2026-09-30", "--attendance-type", "0077", "--json"]);
+    const r = await cli([
+      "std",
+      "fill-open",
+      "--from",
+      "2026-09-28",
+      "--to",
+      "2026-09-30",
+      "--attendance-type",
+      "0077",
+      "--json",
+    ]);
     expect(r.code).toBe(0);
     expect(r.json().map((x: { date: string }) => x.date)).toEqual(["2026-09-28", "2026-09-29", "2026-09-30"]);
   });
 
   it("mp allocate accepts --range with --hours", async () => {
     const before = sap.state.entries.length;
-    const r = await cli(["mp", "allocate", "2026-09", "--attendance-type", "0077", "--range", "2026-09-07..2026-09-09", "--hours", "1"]);
+    const r = await cli([
+      "mp",
+      "allocate",
+      "2026-09",
+      "--attendance-type",
+      "0077",
+      "--range",
+      "2026-09-07..2026-09-09",
+      "--hours",
+      "1",
+    ]);
     expect(r.code).toBe(0);
     expect(sap.state.entries.length).toBe(before + 3);
   });
 
   it("mp plan books several slots per day over a range in one save", async () => {
     const before = sap.state.entries.length;
-    const r = await cli(["mp", "plan", "2026-09", "--range", "2026-09-14..2026-09-15", "--slot", "order=900140,att=0081:2", "--slot", "att=0010:6"]);
+    const r = await cli([
+      "mp",
+      "plan",
+      "2026-09",
+      "--range",
+      "2026-09-14..2026-09-15",
+      "--slot",
+      "order=900140,att=0081:2",
+      "--slot",
+      "att=0010:6",
+    ]);
     expect(r.code, r.err).toBe(0);
     expect(sap.state.entries.length).toBe(before + 4);
   });
@@ -203,10 +293,26 @@ describe("user-flow commands", () => {
   });
 
   it("mp balance rewrites a range to proportions", async () => {
-    const r = await cli(["mp", "balance", "2026-09", "--range", "2026-09-16..2026-09-18", "--slot", "att=0077:50%", "--slot", "att=0010:50%", "--json"]);
+    const r = await cli([
+      "mp",
+      "balance",
+      "2026-09",
+      "--range",
+      "2026-09-16..2026-09-18",
+      "--slot",
+      "att=0077:50%",
+      "--slot",
+      "att=0010:50%",
+      "--json",
+    ]);
     expect(r.code, r.err).toBe(0);
     expect(r.json().totalHours).toBe(24);
-    expect(r.json().projects.map((p: { share: number }) => p.share).sort()).toEqual([50, 50]);
+    expect(
+      r
+        .json()
+        .projects.map((p: { share: number }) => p.share)
+        .sort(),
+    ).toEqual([50, 50]);
   });
 });
 
@@ -222,7 +328,17 @@ describe("dry runs and clearer interfaces", () => {
 
   it("std fill-open --dry-run and std staffing --apply --dry-run write nothing", async () => {
     const before = sap.state.entries.length;
-    const a = await cli(["std", "fill-open", "--from", "2026-09-24", "--to", "2026-09-25", "--attendance-type", "0077", "--dry-run"]);
+    const a = await cli([
+      "std",
+      "fill-open",
+      "--from",
+      "2026-09-24",
+      "--to",
+      "2026-09-25",
+      "--attendance-type",
+      "0077",
+      "--dry-run",
+    ]);
     expect(a.code).toBe(0);
     expect(a.out).toMatch(/dry run/i);
     const b = await cli(["std", "staffing", "--from", "2026-09-01", "--to", "2026-09-30", "--apply", "--dry-run"]);
@@ -233,11 +349,35 @@ describe("dry runs and clearer interfaces", () => {
 
   it("mp plan / mp balance --dry-run print a per-day table and write nothing; slot keys accept 'attendance'", async () => {
     const before = sap.state.entries.length;
-    const p = await cli(["mp", "plan", "2026-09", "--range", "2026-09-24..2026-09-25", "--slot", "attendance=0077:2", "--slot", "order=900140,attendance=0081:6", "--dry-run"]);
+    const p = await cli([
+      "mp",
+      "plan",
+      "2026-09",
+      "--range",
+      "2026-09-24..2026-09-25",
+      "--slot",
+      "attendance=0077:2",
+      "--slot",
+      "order=900140,attendance=0081:6",
+      "--dry-run",
+    ]);
     expect(p.code, p.err).toBe(0);
     expect(p.out).toMatch(/dry run/i);
     expect(p.out).toMatch(/2026-09-24/);
-    const b = await cli(["mp", "balance", "2026-09", "--range", "2026-09-24..2026-09-25", "--slot", "attendance=0077:50%", "--slot", "attendance=0010:50%", "--mode", "every-day", "--dry-run"]);
+    const b = await cli([
+      "mp",
+      "balance",
+      "2026-09",
+      "--range",
+      "2026-09-24..2026-09-25",
+      "--slot",
+      "attendance=0077:50%",
+      "--slot",
+      "attendance=0010:50%",
+      "--mode",
+      "every-day",
+      "--dry-run",
+    ]);
     expect(b.code, b.err).toBe(0);
     expect(b.out).toMatch(/every-day/);
     expect(b.out).toMatch(/2026-09-25/);
@@ -245,13 +385,36 @@ describe("dry runs and clearer interfaces", () => {
   });
 
   it("mp balance --mode every-day splits each day", async () => {
-    const r = await cli(["mp", "balance", "2026-09", "--range", "2026-09-28..2026-09-29", "--slot", "att=0077:50%", "--slot", "att=0010:50%", "--mode", "every-day", "--json"]);
+    const r = await cli([
+      "mp",
+      "balance",
+      "2026-09",
+      "--range",
+      "2026-09-28..2026-09-29",
+      "--slot",
+      "att=0077:50%",
+      "--slot",
+      "att=0010:50%",
+      "--mode",
+      "every-day",
+      "--json",
+    ]);
     expect(r.code, r.err).toBe(0);
     for (const d of r.json().perDay) expect(Object.values(d.cells)).toEqual([4, 4]);
   });
 
   it("rejects an unknown --mode with a helpful message", async () => {
-    const r = await cli(["mp", "balance", "2026-09", "--range", "2026-09-28..2026-09-29", "--slot", "att=0077:100%", "--mode", "weird"]);
+    const r = await cli([
+      "mp",
+      "balance",
+      "2026-09",
+      "--range",
+      "2026-09-28..2026-09-29",
+      "--slot",
+      "att=0077:100%",
+      "--mode",
+      "weird",
+    ]);
     expect(r.code).not.toBe(0);
     expect(r.err).toMatch(/whole-days|every-day/);
   });

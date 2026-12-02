@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { PassThrough } from "node:stream";
+import { describe, expect, it } from "vitest";
 import { TerminalCredentialProvider } from "../src/auth/prompts.js";
 
 function fakeTty(answers: string[]) {

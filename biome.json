@@ -6,13 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!website",
-      "!test/__contract__",
-      "!assets",
-      "!**/pnpm-lock.yaml"
-    ]
+    "includes": ["**", "!website", "!test/__contract__", "!assets", "!**/pnpm-lock.yaml"]
   },
   "formatter": {
     "enabled": true,
@@ -42,9 +36,7 @@
   },
   "overrides": [
     {
-      "includes": [
-        "test/**"
-      ],
+      "includes": ["test/**"],
       "linter": {
         "rules": {
           "style": {

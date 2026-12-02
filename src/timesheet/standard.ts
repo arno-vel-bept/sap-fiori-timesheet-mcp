@@ -1,26 +1,35 @@
-import { SapError, type SapClient } from "../sap/client.js";
-import { buildBatch, isoDate, odataFilter, odataQuote, parseBatchResponse, queryString, sapDate, unwrapResults } from "../sap/odata.js";
+import { type SapClient, SapError } from "../sap/client.js";
 import {
-  itemLabel,
-  stripZeros,
-  TimesheetError,
-  validateItem,
+  buildBatch,
+  isoDate,
+  odataFilter,
+  odataQuote,
+  parseBatchResponse,
+  queryString,
+  sapDate,
+  unwrapResults,
+} from "../sap/odata.js";
+import {
   type CalendarDay,
   type CodeText,
+  type DaySummary,
   type EntryItem,
   type Favorite,
-  type OpenDay,
-  type SubmitResult,
-  type TimeEntry,
-  type ValueHelpItem,
-  type WorklistItem,
-  type DaySummary,
+  type FillOpenResult,
+  itemLabel,
   type JobcodeStat,
+  type OpenDay,
+  type SetPlan,
   type SetResult,
   type StaffingApplyResult,
   type StaffingPlan,
-  type SetPlan,
-  type FillOpenResult,
+  type SubmitResult,
+  stripZeros,
+  type TimeEntry,
+  TimesheetError,
+  type ValueHelpItem,
+  validateItem,
+  type WorklistItem,
 } from "./types.js";
 
 export interface InitialInfo {
@@ -68,7 +77,14 @@ export interface EntryUpdate {
   release?: boolean;
 }
 
-type Row = { FieldName: string; FieldValue: string; FieldValueText: string; FieldText: string; Level: number | string; RecordNumber: string };
+type Row = {
+  FieldName: string;
+  FieldValue: string;
+  FieldValueText: string;
+  FieldText: string;
+  Level: number | string;
+  RecordNumber: string;
+};
 
 /** Field name (SAP) -> EntryItem key */
 const FIELD_TO_ITEM: Record<string, keyof EntryItem> = {
@@ -81,7 +97,10 @@ const FIELD_TO_ITEM: Record<string, keyof EntryItem> = {
   ZZLAND: "country",
   ZZBLAND: "state",
 };
-const ITEM_TO_FIELD = Object.fromEntries(Object.entries(FIELD_TO_ITEM).map(([k, v]) => [v, k])) as Record<keyof EntryItem, string>;
+const ITEM_TO_FIELD = Object.fromEntries(Object.entries(FIELD_TO_ITEM).map(([k, v]) => [v, k])) as Record<
+  keyof EntryItem,
+  string
+>;
 
 /** Client for the "Standard Timesheet" Fiori app (ZHCM_TIMESHEET_MAN_SRV). */
 export class StandardTimesheet {
@@ -94,14 +113,19 @@ export class StandardTimesheet {
     return StandardTimesheet.SERVICE + entity + queryString({ ...(filter ? { $filter: filter } : {}), ...params });
   }
 
-  private async list<T = Record<string, string>>(entity: string, filter?: string, params?: Record<string, string | number>): Promise<T[]> {
+  private async list<T = Record<string, string>>(
+    entity: string,
+    filter?: string,
+    params?: Record<string, string | number>,
+  ): Promise<T[]> {
     return unwrapResults<T>(await this.client.getJson(this.url(entity, filter, params)));
   }
 
   async pernr(): Promise<string> {
     if (!this.pernrCache) {
       const rows = await this.list("ConcurrentEmploymentSet");
-      if (!rows[0]?.Pernr) throw new TimesheetError("Could not determine the personnel number (ConcurrentEmploymentSet is empty).");
+      if (!rows[0]?.Pernr)
+        throw new TimesheetError("Could not determine the personnel number (ConcurrentEmploymentSet is empty).");
       this.pernrCache = rows[0].Pernr;
     }
     return this.pernrCache;
@@ -127,7 +151,10 @@ export class StandardTimesheet {
 
   async calendar(from: string, to: string): Promise<CalendarDay[]> {
     const pernr = await this.pernr();
-    const rows = await this.list("WorkCalendars", odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }));
+    const rows = await this.list(
+      "WorkCalendars",
+      odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }),
+    );
     return rows.map((r) => ({
       date: isoDate(r.Date),
       status: r.Status,
@@ -139,7 +166,10 @@ export class StandardTimesheet {
 
   async entries(from: string, to: string): Promise<TimeEntry[]> {
     const pernr = await this.pernr();
-    const rows = await this.list<Row>("TimeDataList", odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }));
+    const rows = await this.list<Row>(
+      "TimeDataList",
+      odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }),
+    );
     return parseTimeDataList(rows);
   }
 
@@ -177,7 +207,15 @@ export class StandardTimesheet {
     const groups = new Map<string, JobcodeStat>();
     for (const e of entries) {
       const key = jobcodeKey(e.item);
-      const g = groups.get(key) ?? { key, label: itemLabel(e), item: pickJobcode(e.item), days: 0, hours: 0, share: 0, dates: [] };
+      const g = groups.get(key) ?? {
+        key,
+        label: itemLabel(e),
+        item: pickJobcode(e.item),
+        days: 0,
+        hours: 0,
+        share: 0,
+        dates: [],
+      };
       if (!g.dates.includes(e.date)) {
         g.dates.push(e.date);
         g.days++;
@@ -188,7 +226,11 @@ export class StandardTimesheet {
     let stats = [...groups.values()].map((g) => ({ ...g, share: total ? round2((g.hours / total) * 100) : 0 }));
     if (opts.codes?.length) {
       const wanted = new Set(opts.codes.map((c) => stripZeros(c)));
-      stats = stats.filter((g) => [g.item.order, g.item.salesOrder, g.item.salesOrderItem, g.item.attendanceType].some((c) => c && wanted.has(stripZeros(c))));
+      stats = stats.filter((g) =>
+        [g.item.order, g.item.salesOrder, g.item.salesOrderItem, g.item.attendanceType].some(
+          (c) => c && wanted.has(stripZeros(c)),
+        ),
+      );
     }
     return stats.sort((a, b) => b.hours - a.hours);
   }
@@ -196,8 +238,16 @@ export class StandardTimesheet {
   /** Planned entries from the MDS staffing plan (what the app's "Retrieve staffing" button loads). */
   async staffing(from: string, to: string): Promise<TimeEntry[]> {
     const pernr = await this.pernr();
-    const rows = await this.list<Row>("ZPlanDataList", odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }));
-    return parseTimeDataList(rows).map((e) => ({ ...e, status: e.status || "Planned", statusText: e.statusText || "Planned", released: false }));
+    const rows = await this.list<Row>(
+      "ZPlanDataList",
+      odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }),
+    );
+    return parseTimeDataList(rows).map((e) => ({
+      ...e,
+      status: e.status || "Planned",
+      statusText: e.statusText || "Planned",
+      released: false,
+    }));
   }
 
   /**
@@ -205,9 +255,21 @@ export class StandardTimesheet {
    * least the planned hours, creates the entry (like loading the plan and pressing Submit).
    * `dates` restricts to specific days.
    */
-  async applyStaffing(from: string, to: string, opts: { dates?: string[]; release?: boolean } = {}): Promise<StaffingApplyResult> {
+  async applyStaffing(
+    from: string,
+    to: string,
+    opts: { dates?: string[]; release?: boolean } = {},
+  ): Promise<StaffingApplyResult> {
     const plan = await this.planStaffing(from, to, opts);
-    const ops: EntryOperation[] = plan.toBook.map((b) => ({ op: "C", date: b.date, counter: "", item: b.item, hours: b.hours, shortText: b.shortText, release: opts.release ?? true }));
+    const ops: EntryOperation[] = plan.toBook.map((b) => ({
+      op: "C",
+      date: b.date,
+      counter: "",
+      item: b.item,
+      hours: b.hours,
+      shortText: b.shortText,
+      release: opts.release ?? true,
+    }));
     return { created: await this.submit(ops), skipped: plan.skipped };
   }
 
@@ -224,29 +286,61 @@ export class StandardTimesheet {
       const left = remaining.get(p.date) ?? day?.missingHours ?? 0;
       if (!day) skipped.push({ date: p.date, reason: "not a working day in the range" });
       else if (day.closed) skipped.push({ date: p.date, reason: "period closed" });
-      else if (left < p.hours) skipped.push({ date: p.date, reason: left === 0 ? "day already filled" : `only ${left}h missing, ${p.hours}h planned` });
+      else if (left < p.hours)
+        skipped.push({
+          date: p.date,
+          reason: left === 0 ? "day already filled" : `only ${left}h missing, ${p.hours}h planned`,
+        });
       else {
         remaining.set(p.date, round2(left - p.hours));
-        toBook.push({ date: p.date, hours: p.hours, item: pickJobcode(p.item), label: p.label, ...(p.shortText ? { shortText: p.shortText } : {}) });
+        toBook.push({
+          date: p.date,
+          hours: p.hours,
+          item: pickJobcode(p.item),
+          label: p.label,
+          ...(p.shortText ? { shortText: p.shortText } : {}),
+        });
       }
     }
     return { toBook, skipped };
   }
 
   /** Books `item` on every open day of the range, with the missing hours of each day (capped by maxHours). */
-  async fillOpen(from: string, to: string, item: EntryItem, opts: FillOptions & { maxHours?: number } = {}): Promise<FillOpenResult[]> {
+  async fillOpen(
+    from: string,
+    to: string,
+    item: EntryItem,
+    opts: FillOptions & { maxHours?: number } = {},
+  ): Promise<FillOpenResult[]> {
     item = await this.resolveSalesOrderItem(item, { from, to });
     const plan = await this.planFillOpen(from, to, item, opts);
-    const ops: EntryOperation[] = plan.map((d) => ({ op: "C", date: d.date, counter: "", item, hours: d.hours, shortText: opts.shortText, notes: opts.notes, release: opts.release ?? true }));
+    const ops: EntryOperation[] = plan.map((d) => ({
+      op: "C",
+      date: d.date,
+      counter: "",
+      item,
+      hours: d.hours,
+      shortText: opts.shortText,
+      notes: opts.notes,
+      release: opts.release ?? true,
+    }));
     const results = await this.submit(ops);
     return results.map((r, i) => ({ ...r, hours: ops[i].hours }));
   }
 
   /** Dry run of fillOpen: the days and hours that would be booked. */
-  async planFillOpen(from: string, to: string, item: EntryItem, opts: { maxHours?: number } = {}): Promise<{ date: string; hours: number }[]> {
+  async planFillOpen(
+    from: string,
+    to: string,
+    item: EntryItem,
+    opts: { maxHours?: number } = {},
+  ): Promise<{ date: string; hours: number }[]> {
     validateItem(await this.resolveSalesOrderItem(item, { from, to }));
     const open = await this.openDays(from, to);
-    return open.map((d) => ({ date: d.date, hours: opts.maxHours ? Math.min(opts.maxHours, d.missingHours) : d.missingHours }));
+    return open.map((d) => ({
+      date: d.date,
+      hours: opts.maxHours ? Math.min(opts.maxHours, d.missingHours) : d.missingHours,
+    }));
   }
 
   /** Dry run of set: the entries that would be removed and the days that would be created. */
@@ -256,7 +350,8 @@ export class StandardTimesheet {
     if (!(hours > 0)) throw new TimesheetError("hours must be > 0");
     const existing = (await this.entries(sorted[0], sorted[sorted.length - 1])).filter((e) => dates.includes(e.date));
     const closed = existing.filter((e) => e.status === "PER_CLOSED");
-    if (closed.length) throw new TimesheetError(`Cannot change closed days: ${[...new Set(closed.map((e) => e.date))].join(", ")}`);
+    if (closed.length)
+      throw new TimesheetError(`Cannot change closed days: ${[...new Set(closed.map((e) => e.date))].join(", ")}`);
     return { toRemove: existing, toCreate: dates.map((date) => ({ date, hours })) };
   }
 
@@ -268,11 +363,34 @@ export class StandardTimesheet {
     const sorted = [...dates].sort();
     item = await this.resolveSalesOrderItem(item, { from: sorted[0], to: sorted[sorted.length - 1] });
     const plan = await this.planSet(dates, item, hours);
-    const deletes: EntryOperation[] = plan.toRemove.map((e) => ({ op: "D", date: e.date, counter: e.counter, item: e.item, hours: e.hours, release: false }));
-    const creates: EntryOperation[] = plan.toCreate.map(({ date, hours: h }) => ({ op: "C", date, counter: "", item, hours: h, shortText: opts.shortText, notes: opts.notes, release: opts.release ?? true }));
+    const deletes: EntryOperation[] = plan.toRemove.map((e) => ({
+      op: "D",
+      date: e.date,
+      counter: e.counter,
+      item: e.item,
+      hours: e.hours,
+      release: false,
+    }));
+    const creates: EntryOperation[] = plan.toCreate.map(({ date, hours: h }) => ({
+      op: "C",
+      date,
+      counter: "",
+      item,
+      hours: h,
+      shortText: opts.shortText,
+      notes: opts.notes,
+      release: opts.release ?? true,
+    }));
     const results = await this.submit([...deletes, ...creates]);
     return {
-      removed: results.slice(0, deletes.length).map((r, i) => ({ ok: r.ok, counter: deletes[i].counter, date: deletes[i].date, ...(r.error ? { error: r.error } : {}) })),
+      removed: results
+        .slice(0, deletes.length)
+        .map((r, i) => ({
+          ok: r.ok,
+          counter: deletes[i].counter,
+          date: deletes[i].date,
+          ...(r.error ? { error: r.error } : {}),
+        })),
       created: results.slice(deletes.length),
     };
   }
@@ -329,7 +447,10 @@ export class StandardTimesheet {
     const idClause = codeCandidates(field, query)
       .map((c) => `FieldId eq ${odataQuote(c)}`)
       .join(" or ");
-    const codeFilter = odataFilter(base, [...relatedClause, `(substringof(${odataQuote(query)}, FieldValue) or ${idClause})`]);
+    const codeFilter = odataFilter(base, [
+      ...relatedClause,
+      `(substringof(${odataQuote(query)}, FieldValue) or ${idClause})`,
+    ]);
     try {
       const rows = await this.fetchValueHelp(codeFilter, opts);
       if (rows.length) return map(rows);
@@ -342,13 +463,20 @@ export class StandardTimesheet {
     const raw = query.toUpperCase();
     const hits = all.filter((r) => {
       const id = String(r.FieldId ?? "");
-      return stripZeros(id).toUpperCase() === want || id.toUpperCase().includes(raw) || String(r.FieldValue ?? "").includes(query);
+      return (
+        stripZeros(id).toUpperCase() === want ||
+        id.toUpperCase().includes(raw) ||
+        String(r.FieldValue ?? "").includes(query)
+      );
     });
     return map(opts.top !== undefined ? hits.slice(0, opts.top) : hits);
   }
 
   /** One ValueHelpList page (explicit `top`), or every page concatenated (no `top`). */
-  private async fetchValueHelp(filter: string, opts: { top?: number; skip?: number }): Promise<Record<string, string>[]> {
+  private async fetchValueHelp(
+    filter: string,
+    opts: { top?: number; skip?: number },
+  ): Promise<Record<string, string>[]> {
     if (opts.top !== undefined) {
       const params: Record<string, string | number> = { $top: opts.top };
       if (opts.skip !== undefined) params.$skip = opts.skip;
@@ -358,7 +486,10 @@ export class StandardTimesheet {
     const seen = new Set<string>();
     let skip = opts.skip ?? 0;
     for (let page = 0; page < VALUE_HELP_MAX_PAGES; page++) {
-      const rows = await this.list<Record<string, string>>("ValueHelpList", filter, { $top: VALUE_HELP_PAGE, $skip: skip });
+      const rows = await this.list<Record<string, string>>("ValueHelpList", filter, {
+        $top: VALUE_HELP_PAGE,
+        $skip: skip,
+      });
       if (!rows.length) break; // past the end
       const key = (r: Record<string, string>) => `${r.FieldId ?? ""}|${r.FieldValue ?? ""}`;
       const fresh = rows.filter((r) => !seen.has(key(r)));
@@ -384,7 +515,9 @@ export class StandardTimesheet {
     const items = await this.salesOrderItems(item.salesOrder, range);
     if (items.length === 1) return { ...item, salesOrderItem: items[0].code };
     if (items.length === 0) {
-      throw new TimesheetError(`Sales order ${stripZeros(item.salesOrder)} has no bookable items (RKDPOS); check the order number.`);
+      throw new TimesheetError(
+        `Sales order ${stripZeros(item.salesOrder)} has no bookable items (RKDPOS); check the order number.`,
+      );
     }
     throw new TimesheetError(
       `Sales order ${stripZeros(item.salesOrder)} has ${items.length} items — pass salesOrderItem explicitly: ${items.map((i) => `${i.code} (${i.text})`).join(", ")}.`,
@@ -410,7 +543,10 @@ export class StandardTimesheet {
 
   async worklist(from: string, to: string): Promise<WorklistItem[]> {
     const pernr = await this.pernr();
-    const rows = await this.list<Record<string, string | number>>("WorkListCollection", odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }));
+    const rows = await this.list<Record<string, string | number>>(
+      "WorkListCollection",
+      odataFilter({ Pernr: pernr, StartDate: sapDate(from), EndDate: sapDate(to) }),
+    );
     const byRecord = new Map<number, WorklistItem>();
     for (const r of rows) {
       const rec = Number(r.RecordNumber);
@@ -430,20 +566,50 @@ export class StandardTimesheet {
     item = await this.resolveSalesOrderItem(item, { from: sorted[0], to: sorted[sorted.length - 1] });
     validateItem(item);
     if (!(hours > 0)) throw new TimesheetError("hours must be > 0");
-    const ops = dates.map((date) => ({ op: "C" as const, date, counter: "", item, hours, shortText: opts.shortText, notes: opts.notes, release: opts.release ?? true }));
+    const ops = dates.map((date) => ({
+      op: "C" as const,
+      date,
+      counter: "",
+      item,
+      hours,
+      shortText: opts.shortText,
+      notes: opts.notes,
+      release: opts.release ?? true,
+    }));
     return this.submit(ops);
   }
 
-  async fillFromFavorite(dates: string[], fav: Favorite, hours?: number, opts: FillOptions = {}): Promise<SubmitResult[]> {
+  async fillFromFavorite(
+    dates: string[],
+    fav: Favorite,
+    hours?: number,
+    opts: FillOptions = {},
+  ): Promise<SubmitResult[]> {
     const h = hours ?? fav.hours;
     if (!h) throw new TimesheetError(`Favorite "${fav.name}" has no default hours; pass hours explicitly.`);
     return this.fill(dates, fav.item, h, opts);
   }
 
   async update(updates: EntryUpdate[]): Promise<SubmitResult[]> {
-    const resolved = await Promise.all(updates.map(async (u) => ({ ...u, item: await this.resolveSalesOrderItem(u.item, { from: u.date, to: u.date }) })));
+    const resolved = await Promise.all(
+      updates.map(async (u) => ({
+        ...u,
+        item: await this.resolveSalesOrderItem(u.item, { from: u.date, to: u.date }),
+      })),
+    );
     for (const u of resolved) validateItem(u.item);
-    return this.submit(resolved.map((u) => ({ op: "U" as const, date: u.date, counter: u.counter, item: u.item, hours: u.hours, shortText: u.shortText, notes: u.notes, release: u.release ?? true })));
+    return this.submit(
+      resolved.map((u) => ({
+        op: "U" as const,
+        date: u.date,
+        counter: u.counter,
+        item: u.item,
+        hours: u.hours,
+        shortText: u.shortText,
+        notes: u.notes,
+        release: u.release ?? true,
+      })),
+    );
   }
 
   /** Deletes entries by counter. The entries must lie within [from, to] (their dates are looked up there). */
@@ -452,9 +618,20 @@ export class StandardTimesheet {
     const byCounter = new Map(existing.map((e) => [e.counter, e]));
     const known = counters.filter((c) => byCounter.has(c));
     const results = new Map<string, SubmitResult>();
-    for (const c of counters) if (!byCounter.has(c)) results.set(c, { ok: false, counter: c, error: `Entry ${c} not found between ${range.from} and ${range.to}` });
+    for (const c of counters)
+      if (!byCounter.has(c))
+        results.set(c, { ok: false, counter: c, error: `Entry ${c} not found between ${range.from} and ${range.to}` });
     if (known.length) {
-      const res = await this.submit(known.map((c) => ({ op: "D" as const, date: byCounter.get(c)!.date, counter: c, item: byCounter.get(c)!.item, hours: byCounter.get(c)!.hours, release: false })));
+      const res = await this.submit(
+        known.map((c) => ({
+          op: "D" as const,
+          date: byCounter.get(c)!.date,
+          counter: c,
+          item: byCounter.get(c)!.item,
+          hours: byCounter.get(c)!.hours,
+          release: false,
+        })),
+      );
       res.forEach((r, i) => results.set(known[i], { ...r, counter: known[i] }));
     }
     return counters.map((c) => results.get(c)!);
@@ -464,15 +641,37 @@ export class StandardTimesheet {
   async submit(ops: EntryOperation[]): Promise<SubmitResult[]> {
     if (ops.length === 0) return [];
     const bodies = ops.map((o) => toPostBody(o, ops.length));
-    const { body, contentType } = buildBatch(bodies.map((b) => ({ method: "POST" as const, path: "TimeEntries", body: b })));
-    const res = await this.client.mutateRaw("POST", `${StandardTimesheet.SERVICE}$batch`, body, { "content-type": contentType, accept: "multipart/mixed" });
+    const { body, contentType } = buildBatch(
+      bodies.map((b) => ({ method: "POST" as const, path: "TimeEntries", body: b })),
+    );
+    const res = await this.client.mutateRaw("POST", `${StandardTimesheet.SERVICE}$batch`, body, {
+      "content-type": contentType,
+      accept: "multipart/mixed",
+    });
     const parts = parseBatchResponse(await res.text(), res.headers.get("content-type") ?? "");
     return ops.map((o, i) => {
       const p = parts[i];
-      if (!p) return { ok: false, date: o.date, counter: o.counter || undefined, error: "No response for this entry in the batch" };
-      if (p.status >= 400) return { ok: false, date: o.date, counter: o.counter || undefined, error: p.errorMessage ?? `HTTP ${p.status}` };
+      if (!p)
+        return {
+          ok: false,
+          date: o.date,
+          counter: o.counter || undefined,
+          error: "No response for this entry in the batch",
+        };
+      if (p.status >= 400)
+        return {
+          ok: false,
+          date: o.date,
+          counter: o.counter || undefined,
+          error: p.errorMessage ?? `HTTP ${p.status}`,
+        };
       const d = (p.json as { d?: { Counter?: string; Status?: string } })?.d ?? {};
-      return { ok: true, date: o.date, counter: (d.Counter ?? o.counter) || undefined, ...(d.Status ? { status: d.Status } : {}) };
+      return {
+        ok: true,
+        date: o.date,
+        counter: (d.Counter ?? o.counter) || undefined,
+        ...(d.Status ? { status: d.Status } : {}),
+      };
     });
   }
 }
@@ -501,7 +700,12 @@ function toPostBody(o: EntryOperation, lineCount: number) {
     fields.LONGTEXT_DATA = o.notes;
     fields.LONGTEXT = "X";
   }
-  const body: Record<string, unknown> = { Counter: o.counter, TimeEntryOperation: o.op, Line_Count: String(lineCount), TimeEntryDataFields: fields };
+  const body: Record<string, unknown> = {
+    Counter: o.counter,
+    TimeEntryOperation: o.op,
+    Line_Count: String(lineCount),
+    TimeEntryDataFields: fields,
+  };
   if (o.op !== "D" && o.release) body.TimeEntryRelease = "X";
   return body;
 }
@@ -632,7 +836,8 @@ function parseFavorite(r: Record<string, unknown>): Favorite {
   const item: EntryItem = {};
   for (const [field, key] of Object.entries(FIELD_TO_ITEM)) {
     const v = df[field];
-    if (v !== undefined && v !== "" && v !== null && !(field === "RKDPOS" && String(v) === "000000")) item[key] = stripZerosForField(field, String(v));
+    if (v !== undefined && v !== "" && v !== null && !(field === "RKDPOS" && String(v) === "000000"))
+      item[key] = stripZerosForField(field, String(v));
   }
   const hours = Number(df.CATSHOURS);
   const codeTexts = {
@@ -664,7 +869,12 @@ function pickJobcode(item: EntryItem): EntryItem {
 }
 
 export function jobcodeKey(item: EntryItem): string {
-  return [stripZeros(item.salesOrder), item.salesOrderItem ?? "", stripZeros(item.order), item.attendanceType ?? ""].join("|");
+  return [
+    stripZeros(item.salesOrder),
+    item.salesOrderItem ?? "",
+    stripZeros(item.order),
+    item.attendanceType ?? "",
+  ].join("|");
 }
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -674,7 +884,10 @@ function defaultRange(from?: string, to?: string) {
   const m = now.getMonth() + 1;
   const last = new Date(y, m, 0).getDate();
   const mm = String(m).padStart(2, "0");
-  return { start: from ? sapDate(from) : `${y}${mm}01`, end: to ? sapDate(to) : `${y}${mm}${String(last).padStart(2, "0")}` };
+  return {
+    start: from ? sapDate(from) : `${y}${mm}01`,
+    end: to ? sapDate(to) : `${y}${mm}${String(last).padStart(2, "0")}`,
+  };
 }
 
 export type { CodeText };

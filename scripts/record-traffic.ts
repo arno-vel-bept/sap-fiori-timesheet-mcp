@@ -4,10 +4,11 @@
  *
  *   pnpm exec tsx scripts/record-traffic.ts '#MultiprojectTimesheet-manage' out.json [waitSeconds]
  */
-import { chromium } from "playwright";
+
 import { writeFileSync } from "node:fs";
-import { resolveConfig } from "../src/config.js";
+import { chromium } from "playwright";
 import { SessionStore } from "../src/auth/session-store.js";
+import { resolveConfig } from "../src/config.js";
 
 const [intent = "#Shell-home", outFile = "traffic.json", waitS = "25"] = process.argv.slice(2);
 const cfg = resolveConfig();
@@ -33,7 +34,14 @@ page.on("response", async (res) => {
     method: req.method(),
     url,
     status: res.status(),
-    requestHeaders: pick(req.headers(), ["content-type", "accept", "x-csrf-token", "x-requested-with", "sap-contextid-accept", "maxdataserviceversion"]),
+    requestHeaders: pick(req.headers(), [
+      "content-type",
+      "accept",
+      "x-csrf-token",
+      "x-requested-with",
+      "sap-contextid-accept",
+      "maxdataserviceversion",
+    ]),
     requestBody: req.postData(),
     responseHeaders: pick(res.headers(), ["content-type", "x-csrf-token", "dataserviceversion", "sap-contextid"]),
     body: body && body.length > 200_000 ? body.slice(0, 200_000) + "…[truncated]" : body,

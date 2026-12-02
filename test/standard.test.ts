@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { startFakeXflow, fakeSession, type FakeXflow } from "./fixtures/fake-xflow.js";
 import { SapClient } from "../src/sap/client.js";
 import { StandardTimesheet } from "../src/timesheet/standard.js";
+import { type FakeXflow, fakeSession, startFakeXflow } from "./fixtures/fake-xflow.js";
 
 let sap: FakeXflow;
 let ts: StandardTimesheet;
@@ -43,7 +43,13 @@ describe("StandardTimesheet · reading", () => {
       text: "Acme Portal - User Data Study",
     });
     const nch = entries.find((e) => e.date === "2026-09-02")!;
-    expect(nch).toMatchObject({ hours: 4, status: "RELEASED", released: true, order: { code: "900140", text: "AI Incubator - NovaLabs" }, attendanceType: { code: "0081", text: "NCH-Order BAP" } });
+    expect(nch).toMatchObject({
+      hours: 4,
+      status: "RELEASED",
+      released: true,
+      order: { code: "900140", text: "AI Incubator - NovaLabs" },
+      attendanceType: { code: "0081", text: "NCH-Order BAP" },
+    });
     expect(nch.salesOrder).toBeUndefined();
     expect(nch.label).toBe("AI Incubator - NovaLabs (900140) · NCH-Order BAP (0081)");
   });
@@ -60,7 +66,11 @@ describe("StandardTimesheet · reading", () => {
   it("lists favorites with a normalized item", async () => {
     const favs = await ts.favorites();
     expect(favs).toHaveLength(3);
-    expect(favs[0]).toMatchObject({ id: "20211220104922.9994940", name: "Acme Portal 2022", item: { attendanceType: "0800", salesOrder: "3136787", salesOrderItem: "000401" } });
+    expect(favs[0]).toMatchObject({
+      id: "20211220104922.9994940",
+      name: "Acme Portal 2022",
+      item: { attendanceType: "0800", salesOrder: "3136787", salesOrderItem: "000401" },
+    });
     expect(favs[1]).toMatchObject({ name: "Holiday", hours: 8, item: { attendanceType: "0010" } });
   });
 
@@ -86,7 +96,10 @@ describe("StandardTimesheet · reading", () => {
   it("lists the worklist grouped by record", async () => {
     const wl = await ts.worklist("2026-09-01", "2026-09-30");
     expect(wl).toHaveLength(2);
-    expect(wl[0]).toMatchObject({ item: { salesOrder: "3136787", salesOrderItem: "000401" }, label: expect.stringContaining("Acme") });
+    expect(wl[0]).toMatchObject({
+      item: { salesOrder: "3136787", salesOrderItem: "000401" },
+      label: expect.stringContaining("Acme"),
+    });
     expect(wl[1]).toMatchObject({ item: { order: "900140" } });
   });
 });
@@ -94,13 +107,20 @@ describe("StandardTimesheet · reading", () => {
 describe("StandardTimesheet · writing", () => {
   it("fills several days with one item in a single $batch (one changeset per entry) and releases", async () => {
     const before = sap.state.entries.length;
-    const res = await ts.fill(["2026-09-03", "2026-09-04"], { order: "900140", attendanceType: "0081" }, 8, { shortText: "NovaLabs dev" });
+    const res = await ts.fill(["2026-09-03", "2026-09-04"], { order: "900140", attendanceType: "0081" }, 8, {
+      shortText: "NovaLabs dev",
+    });
     expect(res.every((r) => r.ok)).toBe(true);
     expect(res.map((r) => r.date)).toEqual(["2026-09-03", "2026-09-04"]);
     expect(res[0].counter).toMatch(/^\d{12}$/);
     expect(sap.state.entries).toHaveLength(before + 2);
     const created = sap.state.entries.at(-1)!;
-    expect(created).toMatchObject({ workdate: "20260904", hours: 8, status: "RELEASED", fields: { RAUFNR: "000000900140", AWART: "0081", LTXA1: "NovaLabs dev" } });
+    expect(created).toMatchObject({
+      workdate: "20260904",
+      hours: 8,
+      status: "RELEASED",
+      fields: { RAUFNR: "000000900140", AWART: "0081", LTXA1: "NovaLabs dev" },
+    });
 
     const batch = sap.requests.filter((r) => r.path.endsWith("/$batch")).at(-1)!;
     expect(batch.body.match(/POST TimeEntries HTTP\/1\.1/g)).toHaveLength(2);
@@ -131,7 +151,10 @@ describe("StandardTimesheet · writing", () => {
     const holiday = favs.find((f) => f.name === "Holiday")!;
     const res = await ts.fillFromFavorite(["2026-09-11"], holiday);
     expect(res[0].ok).toBe(true);
-    expect(sap.state.entries.find((e) => e.counter === res[0].counter)).toMatchObject({ hours: 8, fields: { AWART: "0010" } });
+    expect(sap.state.entries.find((e) => e.counter === res[0].counter)).toMatchObject({
+      hours: 8,
+      fields: { AWART: "0010" },
+    });
   });
 
   it("removes entries by counter (looking up their dates) and reports unknown counters", async () => {
@@ -150,7 +173,9 @@ describe("StandardTimesheet · writing", () => {
 
   it("updates an existing entry's hours", async () => {
     const [created] = await ts.fill(["2026-09-16"], { attendanceType: "0077" }, 8);
-    const [upd] = await ts.update([{ counter: created.counter!, date: "2026-09-16", item: { attendanceType: "0077" }, hours: 4 }]);
+    const [upd] = await ts.update([
+      { counter: created.counter!, date: "2026-09-16", item: { attendanceType: "0077" }, hours: 4 },
+    ]);
     expect(upd.ok).toBe(true);
     expect(sap.state.entries.find((e) => e.counter === created.counter)?.hours).toBe(4);
   });
@@ -182,7 +207,11 @@ describe("StandardTimesheet · user flows", () => {
       ["2026-09-03", false, false],
       ["2026-09-04", false, false],
     ]);
-    expect(days[1]).toMatchObject({ bookedHours: 8, missingHours: 0, entries: [expect.objectContaining({ counter: "000054598801" })] });
+    expect(days[1]).toMatchObject({
+      bookedHours: 8,
+      missingHours: 0,
+      entries: [expect.objectContaining({ counter: "000054598801" })],
+    });
   });
 
   it("set(): replaces whatever is on the given days with the item", async () => {
@@ -216,7 +245,13 @@ describe("StandardTimesheet · user flows", () => {
   it("staffing(): planned entries from MDS for the range", async () => {
     const plan = await ts.staffing("2026-09-01", "2026-09-30");
     expect(plan.length).toBe(9);
-    expect(plan[0]).toMatchObject({ date: "2026-09-01", hours: 8, status: "Planned", order: { code: "900140" }, attendanceType: { code: "0081" } });
+    expect(plan[0]).toMatchObject({
+      date: "2026-09-01",
+      hours: 8,
+      status: "Planned",
+      order: { code: "900140" },
+      attendanceType: { code: "0081" },
+    });
   });
 
   it("applyStaffing(): books the plan on open days that still miss the hours (skipping closed / full days)", async () => {
@@ -224,9 +259,21 @@ describe("StandardTimesheet · user flows", () => {
     const res = await ts.applyStaffing("2026-09-01", "2026-09-11");
     // 09-01 already full (8h), 09-02 was set to 8h holiday above => skipped; remaining planned days booked
     expect(res.skipped.map((s) => s.date)).toEqual(["2026-09-01", "2026-09-02"]);
-    expect(res.created.filter((r) => r.ok).map((r) => r.date)).toEqual(["2026-09-03", "2026-09-04", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11"]);
+    expect(res.created.filter((r) => r.ok).map((r) => r.date)).toEqual([
+      "2026-09-03",
+      "2026-09-04",
+      "2026-09-07",
+      "2026-09-08",
+      "2026-09-09",
+      "2026-09-10",
+      "2026-09-11",
+    ]);
     expect(sap.state.entries.length).toBe(before + 7);
-    expect(sap.state.entries.at(-1)).toMatchObject({ workdate: "20260911", hours: 8, fields: { RAUFNR: "000000900140", AWART: "0081" } });
+    expect(sap.state.entries.at(-1)).toMatchObject({
+      workdate: "20260911",
+      hours: 8,
+      fields: { RAUFNR: "000000900140", AWART: "0081" },
+    });
     // restricted to specific dates
     const again = await ts.applyStaffing("2026-09-01", "2026-09-11", { dates: ["2026-09-03"] });
     expect(again.created).toEqual([]);
@@ -366,9 +413,15 @@ describe("StandardTimesheet · sales-order item auto-fill", () => {
   });
 
   it("resolveSalesOrderItem returns the item without changing anything else", async () => {
-    expect(await t.resolveSalesOrderItem({ salesOrder: "2150634" })).toEqual({ salesOrder: "2150634", salesOrderItem: "000112" });
+    expect(await t.resolveSalesOrderItem({ salesOrder: "2150634" })).toEqual({
+      salesOrder: "2150634",
+      salesOrderItem: "000112",
+    });
     // already has one → untouched, no lookup needed
-    expect(await t.resolveSalesOrderItem({ salesOrder: "2150634", salesOrderItem: "000999" })).toEqual({ salesOrder: "2150634", salesOrderItem: "000999" });
+    expect(await t.resolveSalesOrderItem({ salesOrder: "2150634", salesOrderItem: "000999" })).toEqual({
+      salesOrder: "2150634",
+      salesOrderItem: "000999",
+    });
   });
 
   it("scopes the item lookup to the days being booked, not the current month", async () => {
@@ -379,7 +432,9 @@ describe("StandardTimesheet · sales-order item auto-fill", () => {
   });
 
   it("refuses (listing the options) when the sales order has several items", async () => {
-    await expect(t.fill(["2026-09-03"], { salesOrder: "3136787" }, 8)).rejects.toThrow(/3136787 has 2 items.*000401.*000112/s);
+    await expect(t.fill(["2026-09-03"], { salesOrder: "3136787" }, 8)).rejects.toThrow(
+      /3136787 has 2 items.*000401.*000112/s,
+    );
     expect(s.state.entries.some((e) => e.workdate === "20260903")).toBe(false);
   });
 
@@ -392,6 +447,8 @@ describe("StandardTimesheet · sales-order item auto-fill", () => {
     expect(plan.toCreate).toEqual([{ date: "2026-09-03", hours: 8 }]);
     const res = await t.set(["2026-09-03"], { salesOrder: "2150634" }, 8);
     expect(res.created[0].ok, JSON.stringify(res)).toBe(true);
-    expect(s.state.entries.find((e) => e.counter === res.created[0].counter)?.fields).toMatchObject({ RKDPOS: "000112" });
+    expect(s.state.entries.find((e) => e.counter === res.created[0].counter)?.fields).toMatchObject({
+      RKDPOS: "000112",
+    });
   });
 });

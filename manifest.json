@@ -71,41 +71,104 @@
     }
   },
   "tools": [
-    { "name": "session_status", "description": "Whether an SAP session is available (renews it silently through the persistent browser profile when possible); returns the SAP user and whether the sign-in is remembered." },
-    { "name": "sso_login", "description": "Establish an SAP session through the persistent browser profile: cached, silent (no prompt) when the identity provider still remembers the browser, otherwise a sign-in window on the user's machine. Preferred over login_start." },
-    { "name": "login_start", "description": "Compatibility login with credentials (prefer sso_login): drives the Microsoft SSO form headlessly in the persistent profile. Returns done, otp_required, or number_match." },
+    {
+      "name": "session_status",
+      "description": "Whether an SAP session is available (renews it silently through the persistent browser profile when possible); returns the SAP user and whether the sign-in is remembered."
+    },
+    {
+      "name": "sso_login",
+      "description": "Establish an SAP session through the persistent browser profile: cached, silent (no prompt) when the identity provider still remembers the browser, otherwise a sign-in window on the user's machine. Preferred over login_start."
+    },
+    {
+      "name": "login_start",
+      "description": "Compatibility login with credentials (prefer sso_login): drives the Microsoft SSO form headlessly in the persistent profile. Returns done, otp_required, or number_match."
+    },
     { "name": "login_submit_otp", "description": "Provide the one-time verification code requested by login_start." },
     { "name": "login_wait", "description": "Wait for the login to progress after a number_match step." },
-    { "name": "logout", "description": "Delete the stored SAP session; with forgetIdentity also delete the browser profile that remembers the sign-in." },
-    { "name": "std_info", "description": "Standard timesheet profile: personnel number, data-entry profile, whether entries are released directly." },
-    { "name": "std_days", "description": "Every working day of the range with filled/missing state, target/booked/missing hours and entries." },
-    { "name": "std_open_days", "description": "Working days in open periods that still have missing hours, with the entries already booked on each." },
+    {
+      "name": "logout",
+      "description": "Delete the stored SAP session; with forgetIdentity also delete the browser profile that remembers the sign-in."
+    },
+    {
+      "name": "std_info",
+      "description": "Standard timesheet profile: personnel number, data-entry profile, whether entries are released directly."
+    },
+    {
+      "name": "std_days",
+      "description": "Every working day of the range with filled/missing state, target/booked/missing hours and entries."
+    },
+    {
+      "name": "std_open_days",
+      "description": "Working days in open periods that still have missing hours, with the entries already booked on each."
+    },
     { "name": "std_calendar", "description": "Calendar days with target hours, working-day flag and period status." },
     { "name": "std_entries", "description": "List time entries (counter, date, hours, status, item) in a date range." },
-    { "name": "std_jobcodes", "description": "Which jobcodes (orders, sales orders, attendance types) a range contains, with days, hours, dates and share." },
-    { "name": "std_staffing", "description": "The MDS staffing plan for the range (what the app's 'Retrieve staffing' button loads)." },
-    { "name": "std_staffing_apply", "description": "Book the staffing plan on open days that still miss the planned hours; returns created + skipped." },
+    {
+      "name": "std_jobcodes",
+      "description": "Which jobcodes (orders, sales orders, attendance types) a range contains, with days, hours, dates and share."
+    },
+    {
+      "name": "std_staffing",
+      "description": "The MDS staffing plan for the range (what the app's 'Retrieve staffing' button loads)."
+    },
+    {
+      "name": "std_staffing_apply",
+      "description": "Book the staffing plan on open days that still miss the planned hours; returns created + skipped."
+    },
     { "name": "std_favorites", "description": "List favorite entries (name, default hours, item)." },
     { "name": "std_favorite_add", "description": "Create a favorite." },
     { "name": "std_favorite_remove", "description": "Delete a favorite by id." },
     { "name": "std_attendance_types", "description": "Attendance / absence types (AWART codes)." },
-    { "name": "std_chargeable_orders", "description": "Chargeable sales orders (RKDAUF) with client, partner and manager; resolves a numeric query by order code." },
+    {
+      "name": "std_chargeable_orders",
+      "description": "Chargeable sales orders (RKDAUF) with client, partner and manager; resolves a numeric query by order code."
+    },
     { "name": "std_non_chargeable_orders", "description": "Non-chargeable receiver orders (RAUFNR)." },
     { "name": "std_sales_order_items", "description": "Items (RKDPOS) of a chargeable sales order." },
     { "name": "std_worklist", "description": "Worklist (assigned orders) for a date range." },
-    { "name": "std_fill", "description": "Book the same item on several days (one entry per day). Give an item or a favorite." },
-    { "name": "std_set", "description": "Make the given days contain exactly one item: existing entries are deleted, then the item is booked." },
-    { "name": "std_fill_open", "description": "Book one item on every open day of the range, each with that day's missing hours (optionally capped)." },
+    {
+      "name": "std_fill",
+      "description": "Book the same item on several days (one entry per day). Give an item or a favorite."
+    },
+    {
+      "name": "std_set",
+      "description": "Make the given days contain exactly one item: existing entries are deleted, then the item is booked."
+    },
+    {
+      "name": "std_fill_open",
+      "description": "Book one item on every open day of the range, each with that day's missing hours (optionally capped)."
+    },
     { "name": "std_update", "description": "Change the hours / item of an existing entry." },
     { "name": "std_remove", "description": "Delete entries by counter (from std_entries / std_open_days)." },
-    { "name": "mp_months", "description": "Multiproject timesheet: months with status (open / PER_CLOSED) and totals." },
-    { "name": "mp_month", "description": "Multiproject timesheet grid of a month: projects (columns) and days with hours per project." },
+    {
+      "name": "mp_months",
+      "description": "Multiproject timesheet: months with status (open / PER_CLOSED) and totals."
+    },
+    {
+      "name": "mp_month",
+      "description": "Multiproject timesheet grid of a month: projects (columns) and days with hours per project."
+    },
     { "name": "mp_favorites", "description": "Favorites as listed by the multiproject app." },
-    { "name": "mp_allocate", "description": "Allocate hours per day to a project in the multiproject timesheet (creates the column; 0 clears a day)." },
-    { "name": "mp_allocate_many", "description": "Allocate several projects in one save, each with explicit days and/or a working-day range at a per-day hours value." },
-    { "name": "mp_stats", "description": "Which projects a day / range / month contains in the multiproject timesheet, with hours, days and proportion." },
-    { "name": "mp_balance", "description": "Rewrite the working days of a range so the given projects hold the requested proportions of the target hours." },
-    { "name": "mp_clear", "description": "Remove a project's hours on the given days (all days of the month if omitted)." }
+    {
+      "name": "mp_allocate",
+      "description": "Allocate hours per day to a project in the multiproject timesheet (creates the column; 0 clears a day)."
+    },
+    {
+      "name": "mp_allocate_many",
+      "description": "Allocate several projects in one save, each with explicit days and/or a working-day range at a per-day hours value."
+    },
+    {
+      "name": "mp_stats",
+      "description": "Which projects a day / range / month contains in the multiproject timesheet, with hours, days and proportion."
+    },
+    {
+      "name": "mp_balance",
+      "description": "Rewrite the working days of a range so the given projects hold the requested proportions of the target hours."
+    },
+    {
+      "name": "mp_clear",
+      "description": "Remove a project's hours on the given days (all days of the month if omitted)."
+    }
   ],
   "compatibility": {
     "claude_desktop": ">=0.10.0",

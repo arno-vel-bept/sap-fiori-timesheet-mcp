@@ -1,7 +1,7 @@
 import type { SapClient } from "../sap/client.js";
 import { monthRange, odataFilter, queryString, unwrapResults } from "../sap/odata.js";
 import { LockService } from "./lock.js";
-import { stripZeros, TimesheetError, validateItem, type EntryItem, type Favorite } from "./types.js";
+import { type EntryItem, type Favorite, stripZeros, TimesheetError, validateItem } from "./types.js";
 
 export interface MonthSummary {
   year: number;
@@ -124,7 +124,9 @@ export interface BalancePlan extends AllocationPlan {
 
 interface ColumnData {
   COLNAME: string;
-  COLINFO: { RAUFNR: string; AWART: string; RKDAUF: string; RKDPOS: string; ZZTEXT: string; ZZLAND: string; ZZBLAND: string } | "";
+  COLINFO:
+    | { RAUFNR: string; AWART: string; RKDAUF: string; RKDPOS: string; ZZTEXT: string; ZZLAND: string; ZZBLAND: string }
+    | "";
 }
 interface RawCell {
   HOURS: string;
@@ -174,7 +176,14 @@ export class MultiprojectTimesheet {
       if (df.RKDAUF) item.salesOrder = stripZeros(df.RKDAUF);
       if (df.RKDPOS && df.RKDPOS !== "000000") item.salesOrderItem = df.RKDPOS;
       const hours = Number(df.CATSHOURS);
-      return { id: String(r.ID ?? "").trim(), name: String(r.Name ?? ""), type: String(r.ObjType ?? ""), ...(hours > 0 ? { hours } : {}), item, description: String(r.Field_Text ?? "") };
+      return {
+        id: String(r.ID ?? "").trim(),
+        name: String(r.Name ?? ""),
+        type: String(r.ObjType ?? ""),
+        ...(hours > 0 ? { hours } : {}),
+        item,
+        description: String(r.Field_Text ?? ""),
+      };
     });
   }
 
@@ -195,7 +204,12 @@ export class MultiprojectTimesheet {
       const cells: Record<string, Cell> = {};
       for (const p of projects) {
         const raw = row[p.column] as RawCell | undefined;
-        cells[p.column] = { hours: Number(raw?.HOURS) || 0, counter: raw?.COUNTER ?? "", text: raw?.TEXT ?? "", longText: raw?.LONGTEXT ?? "" };
+        cells[p.column] = {
+          hours: Number(raw?.HOURS) || 0,
+          counter: raw?.COUNTER ?? "",
+          text: raw?.TEXT ?? "",
+          longText: raw?.LONGTEXT ?? "",
+        };
       }
       return {
         date: row.DATE,
@@ -207,7 +221,15 @@ export class MultiprojectTimesheet {
       };
     });
     const status = calendar[0]?.Status ?? "";
-    return { year, month, status, closed: status === "PER_CLOSED", projects, days, totalHours: days.reduce((a, d) => a + d.totalHours, 0) };
+    return {
+      year,
+      month,
+      status,
+      closed: status === "PER_CLOSED",
+      projects,
+      days,
+      totalHours: days.reduce((a, d) => a + d.totalHours, 0),
+    };
   }
 
   /**
@@ -219,7 +241,8 @@ export class MultiprojectTimesheet {
     validateItem(project);
     for (const a of allocations) {
       if (!(a.hours >= 0)) throw new TimesheetError(`Invalid hours for ${a.date}`);
-      if (!a.date.startsWith(`${year}-${String(month).padStart(2, "0")}`)) throw new TimesheetError(`${a.date} is not in ${year}-${String(month).padStart(2, "0")}`);
+      if (!a.date.startsWith(`${year}-${String(month).padStart(2, "0")}`))
+        throw new TimesheetError(`${a.date} is not in ${year}-${String(month).padStart(2, "0")}`);
     }
     return this.edit(year, month, (columns, rows) => {
       const col = ensureColumn(columns, rows, project);
@@ -268,12 +291,18 @@ export class MultiprojectTimesheet {
     const days: DayPlan[] = dates.map((date) => ({
       date,
       targetHours: sheet.days.find((d) => d.date === date)?.targetHours ?? 0,
-      hours: resolved.map((r) => round2(r.allocations.filter((a) => a.date === date).reduce((acc, a) => acc + a.hours, 0))),
+      hours: resolved.map((r) =>
+        round2(r.allocations.filter((a) => a.date === date).reduce((acc, a) => acc + a.hours, 0)),
+      ),
     }));
     return {
       year,
       month,
-      slots: resolved.map((r, i) => ({ project: r.project, label: projectLabel(r.project), hours: round2(days.reduce((a, d) => a + d.hours[i], 0)) })),
+      slots: resolved.map((r, i) => ({
+        project: r.project,
+        label: projectLabel(r.project),
+        hours: round2(days.reduce((a, d) => a + d.hours[i], 0)),
+      })),
       days,
       totalHours: round2(days.reduce((a, d) => a + d.hours.reduce((x, y) => x + y, 0), 0)),
     };
@@ -292,7 +321,12 @@ export class MultiprojectTimesheet {
       .map((p) => {
         const cells = days.map((d) => d.cells[p.column]);
         const hours = round2(cells.reduce((a, c) => a + c.hours, 0));
-        return { project: p, hours, days: cells.filter((c) => c.hours > 0).length, share: totalHours ? round2((hours / totalHours) * 100) : 0 };
+        return {
+          project: p,
+          hours,
+          days: cells.filter((c) => c.hours > 0).length,
+          share: totalHours ? round2((hours / totalHours) * 100) : 0,
+        };
       })
       .filter((p) => p.hours > 0)
       .sort((a, b) => b.hours - a.hours);
@@ -304,7 +338,16 @@ export class MultiprojectTimesheet {
       totalHours,
       targetHours,
       projects,
-      perDay: days.map((d) => ({ date: d.date, targetHours: d.targetHours, totalHours: d.totalHours, cells: Object.fromEntries(Object.entries(d.cells).filter(([, c]) => c.hours > 0).map(([k, c]) => [k, c.hours])) })),
+      perDay: days.map((d) => ({
+        date: d.date,
+        targetHours: d.targetHours,
+        totalHours: d.totalHours,
+        cells: Object.fromEntries(
+          Object.entries(d.cells)
+            .filter(([, c]) => c.hours > 0)
+            .map(([k, c]) => [k, c.hours]),
+        ),
+      })),
     };
   }
 
@@ -312,25 +355,42 @@ export class MultiprojectTimesheet {
    * Dry run of balance: computes how the range's target hours would be split between the
    * projects for the requested shares, in the given mode. Nothing is written.
    */
-  async previewBalance(year: number, month: number, range: { from: string; to: string }, slots: ShareSlot[], opts: { mode?: BalanceMode } = {}): Promise<BalancePlan> {
+  async previewBalance(
+    year: number,
+    month: number,
+    range: { from: string; to: string },
+    slots: ShareSlot[],
+    opts: { mode?: BalanceMode } = {},
+  ): Promise<BalancePlan> {
     const mode = opts.mode ?? "whole-days";
-    if (!BALANCE_MODES.includes(mode)) throw new TimesheetError(`Unknown mode "${mode}": use ${BALANCE_MODES.join(" or ")}`);
+    if (!BALANCE_MODES.includes(mode))
+      throw new TimesheetError(`Unknown mode "${mode}": use ${BALANCE_MODES.join(" or ")}`);
     if (slots.length === 0) throw new TimesheetError("No slots given");
     for (const s of slots) validateItem(s.project);
     const total = slots.reduce((a, s) => a + s.share, 0);
     if (Math.abs(total - 100) > 0.01) throw new TimesheetError(`Shares must add up to 100 (got ${total})`);
     const current = await this.month(year, month);
-    const days = current.days.filter((d) => d.date >= range.from && d.date <= range.to && d.targetHours > 0 && d.status !== "PER_CLOSED");
+    const days = current.days.filter(
+      (d) => d.date >= range.from && d.date <= range.to && d.targetHours > 0 && d.status !== "PER_CLOSED",
+    );
     if (days.length === 0) throw new TimesheetError(`No open working days between ${range.from} and ${range.to}`);
     const targetTotal = days.reduce((a, d) => a + d.targetHours, 0);
-    const quotas = splitByShares(targetTotal, slots.map((s) => s.share));
+    const quotas = splitByShares(
+      targetTotal,
+      slots.map((s) => s.share),
+    );
     const plan: DayPlan[] = days.map((d) => ({ date: d.date, targetHours: d.targetHours, hours: slots.map(() => 0) }));
     if (mode === "every-day") {
       // split each day by the shares; fix rounding drift on the last days so slot totals equal the quotas
       const given = slots.map(() => 0);
       plan.forEach((p, idx) => {
         const isLast = idx === plan.length - 1;
-        const parts = isLast ? quotas.map((q, i) => round2(q - given[i])) : splitByShares(p.targetHours, slots.map((s) => s.share));
+        const parts = isLast
+          ? quotas.map((q, i) => round2(q - given[i]))
+          : splitByShares(
+              p.targetHours,
+              slots.map((s) => s.share),
+            );
         p.hours = parts;
         parts.forEach((h, i) => (given[i] = round2(given[i] + h)));
       });
@@ -358,7 +418,12 @@ export class MultiprojectTimesheet {
       range,
       targetHours: targetTotal,
       totalHours: round2(plan.reduce((a, d) => a + d.hours.reduce((x, y) => x + y, 0), 0)),
-      slots: slots.map((s, i) => ({ project: s.project, label: projectLabel(s.project), share: s.share, hours: quotas[i] })),
+      slots: slots.map((s, i) => ({
+        project: s.project,
+        label: projectLabel(s.project),
+        share: s.share,
+        hours: quotas[i],
+      })),
       days: plan,
     };
   }
@@ -369,14 +434,22 @@ export class MultiprojectTimesheet {
    * how the hours are laid out. Other projects' hours on those days are cleared so every
    * day equals its target.
    */
-  async balance(year: number, month: number, range: { from: string; to: string }, slots: ShareSlot[], opts: { mode?: BalanceMode } = {}): Promise<MonthSheet> {
+  async balance(
+    year: number,
+    month: number,
+    range: { from: string; to: string },
+    slots: ShareSlot[],
+    opts: { mode?: BalanceMode } = {},
+  ): Promise<MonthSheet> {
     const plan = await this.previewBalance(year, month, range, slots, opts);
     const dates = new Set(plan.days.map((d) => d.date));
     return this.edit(year, month, (columns, rows) => {
       for (const r of rows) if (dates.has(r.DATE)) for (const c of columns) (r[c.COLNAME] as RawCell).HOURS = "";
       plan.slots.forEach((slot, i) => {
         const col = ensureColumn(columns, rows, slot.project);
-        for (const d of plan.days) if (d.hours[i] > 0) (rows.find((r) => r.DATE === d.date)![col.COLNAME] as RawCell).HOURS = d.hours[i].toFixed(2);
+        for (const d of plan.days)
+          if (d.hours[i] > 0)
+            (rows.find((r) => r.DATE === d.date)![col.COLNAME] as RawCell).HOURS = d.hours[i].toFixed(2);
       });
     });
   }
@@ -394,16 +467,26 @@ export class MultiprojectTimesheet {
     });
   }
 
-  private async edit(year: number, month: number, mutate: (columns: ColumnData[], rows: RawRow[]) => void): Promise<MonthSheet> {
+  private async edit(
+    year: number,
+    month: number,
+    mutate: (columns: ColumnData[], rows: RawRow[]) => void,
+  ): Promise<MonthSheet> {
     const current = await this.month(year, month);
-    if (current.closed) throw new TimesheetError(`${year}-${String(month).padStart(2, "0")} is closed for time recording`);
+    if (current.closed)
+      throw new TimesheetError(`${year}-${String(month).padStart(2, "0")} is closed for time recording`);
     const perio = String(month).padStart(2, "0");
     const [data] = await this.list("GetTimeDataSet", odataFilter({ Gjahr: String(year), Perio: perio }));
-    const columns = (JSON.parse(data.ColumnData) as { DATA: ColumnData[] }).DATA.filter((c) => c.COLINFO && c.COLNAME.startsWith("PROJECT"));
+    const columns = (JSON.parse(data.ColumnData) as { DATA: ColumnData[] }).DATA.filter(
+      (c) => c.COLINFO && c.COLNAME.startsWith("PROJECT"),
+    );
     const rows = (JSON.parse(data.RowData) as { DATA: RawRow[] }).DATA.map((r) => cleanRow(r, columns));
     mutate(columns, rows);
     for (const c of columns) if (c.COLINFO) c.COLINFO.ZZTEXT = ""; // the app blanks ZZTEXT before saving
-    const payload = { ColumnData: JSON.stringify(columns), RowData: JSON.stringify(rows.map((r) => withTotals(r, columns))) };
+    const payload = {
+      ColumnData: JSON.stringify(columns),
+      RowData: JSON.stringify(rows.map((r) => withTotals(r, columns))),
+    };
     await this.lock.withLock(async () => {
       await this.client.postJson(this.url("UpdateTimeDataSet"), payload);
     });
@@ -426,7 +509,8 @@ function expandSlot(s: Slot, sheet: MonthSheet): Allocation[] {
   if (s.range) {
     if (s.hours === undefined) throw new TimesheetError("A slot with a range needs hours per day");
     for (const d of sheet.days) {
-      if (d.date >= s.range.from && d.date <= s.range.to && d.targetHours > 0) out.push({ date: d.date, hours: s.hours, text: s.text });
+      if (d.date >= s.range.from && d.date <= s.range.to && d.targetHours > 0)
+        out.push({ date: d.date, hours: s.hours, text: s.text });
     }
   }
   if (out.length === 0) throw new TimesheetError("Slot has neither days nor a range with working days");
@@ -463,11 +547,23 @@ export function projectLabel(p: EntryItem): string {
 function toProject(c: ColumnData): Project {
   const i = c.COLINFO as Exclude<ColumnData["COLINFO"], "">;
   const bits = [
-    i.RKDAUF ? `${i.ZZTEXT || stripZeros(i.RKDAUF)} (${stripZeros(i.RKDAUF)}${i.RKDPOS && i.RKDPOS !== "000000" ? `/${i.RKDPOS}` : ""})` : "",
+    i.RKDAUF
+      ? `${i.ZZTEXT || stripZeros(i.RKDAUF)} (${stripZeros(i.RKDAUF)}${i.RKDPOS && i.RKDPOS !== "000000" ? `/${i.RKDPOS}` : ""})`
+      : "",
     i.RAUFNR ? `${i.ZZTEXT || stripZeros(i.RAUFNR)} (${stripZeros(i.RAUFNR)})` : "",
     i.AWART ? (!i.RAUFNR && !i.RKDAUF && i.ZZTEXT ? `${i.ZZTEXT} (${i.AWART})` : i.AWART) : "",
   ].filter(Boolean);
-  return { column: c.COLNAME, order: i.RAUFNR ?? "", attendanceType: i.AWART ?? "", salesOrder: i.RKDAUF ?? "", salesOrderItem: i.RKDPOS ?? "", text: i.ZZTEXT ?? "", country: i.ZZLAND ?? "", state: i.ZZBLAND ?? "", label: bits.join(" · ") };
+  return {
+    column: c.COLNAME,
+    order: i.RAUFNR ?? "",
+    attendanceType: i.AWART ?? "",
+    salesOrder: i.RKDAUF ?? "",
+    salesOrderItem: i.RKDPOS ?? "",
+    text: i.ZZTEXT ?? "",
+    country: i.ZZLAND ?? "",
+    state: i.ZZBLAND ?? "",
+    label: bits.join(" · "),
+  };
 }
 
 function toColInfo(p: EntryItem): Exclude<ColumnData["COLINFO"], ""> {
@@ -486,8 +582,14 @@ function sameProject(c: ColumnData, p: EntryItem): boolean {
   if (!c.COLINFO) return false;
   const i = c.COLINFO;
   const eq = (a: string | undefined, b: string | undefined) => stripZeros(a ?? "") === stripZeros(b ?? "");
-  const eqItem = (a: string | undefined, b: string | undefined) => (a ?? "000000").padStart(6, "0") === (b ?? "000000").padStart(6, "0");
-  return eq(i.RAUFNR, p.order) && (i.AWART ?? "") === (p.attendanceType ?? "") && eq(i.RKDAUF, p.salesOrder) && eqItem(i.RKDPOS, p.salesOrderItem);
+  const eqItem = (a: string | undefined, b: string | undefined) =>
+    (a ?? "000000").padStart(6, "0") === (b ?? "000000").padStart(6, "0");
+  return (
+    eq(i.RAUFNR, p.order) &&
+    (i.AWART ?? "") === (p.attendanceType ?? "") &&
+    eq(i.RKDAUF, p.salesOrder) &&
+    eqItem(i.RKDPOS, p.salesOrderItem)
+  );
 }
 
 /** Keeps only the keys the backend reads: DATE, PROJECTn cells, TOTAL_HOURS. */
@@ -495,7 +597,12 @@ function cleanRow(r: RawRow, columns: ColumnData[]): RawRow {
   const out: RawRow = { DATE: r.DATE };
   for (const c of columns) {
     const cell = r[c.COLNAME] as RawCell | undefined;
-    out[c.COLNAME] = { HOURS: cell?.HOURS ?? "", COUNTER: cell?.COUNTER ?? "", TEXT: cell?.TEXT ?? "", LONGTEXT: cell?.LONGTEXT ?? "" };
+    out[c.COLNAME] = {
+      HOURS: cell?.HOURS ?? "",
+      COUNTER: cell?.COUNTER ?? "",
+      TEXT: cell?.TEXT ?? "",
+      LONGTEXT: cell?.LONGTEXT ?? "",
+    };
   }
   return out;
 }

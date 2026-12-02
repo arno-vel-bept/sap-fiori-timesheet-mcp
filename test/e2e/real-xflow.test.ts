@@ -8,14 +8,15 @@
  * for 1 hour on a working day that still has missing hours, never release
  * standard entries to the manager, and delete everything they create.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { resolveConfig } from "../../src/config.js";
-import { SessionStore } from "../../src/auth/session-store.js";
-import { SapClient } from "../../src/sap/client.js";
-import { StandardTimesheet } from "../../src/timesheet/standard.js";
-import { MultiprojectTimesheet } from "../../src/timesheet/multiproject.js";
-import { runCli } from "../../src/cli/main.js";
+
 import { PassThrough } from "node:stream";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { SessionStore } from "../../src/auth/session-store.js";
+import { runCli } from "../../src/cli/main.js";
+import { resolveConfig } from "../../src/config.js";
+import { SapClient } from "../../src/sap/client.js";
+import { MultiprojectTimesheet } from "../../src/timesheet/multiproject.js";
+import { StandardTimesheet } from "../../src/timesheet/standard.js";
 
 const enabled = process.env.XFLOW_E2E === "1";
 const writes = enabled && process.env.XFLOW_E2E_WRITE === "1";
@@ -38,7 +39,12 @@ beforeAll(async () => {
   const y = now.getFullYear();
   const m = now.getMonth() + 1;
   const mm = String(m).padStart(2, "0");
-  month = { year: y, month: m, from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}` };
+  month = {
+    year: y,
+    month: m,
+    from: `${y}-${mm}-01`,
+    to: `${y}-${mm}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`,
+  };
 });
 
 async function cli(args: string[]) {
@@ -107,9 +113,14 @@ describe.skipIf(!enabled)("real xflow · read-only", () => {
     // resolveSalesOrderItem mirrors the field: exactly one item → filled in; several → throws listing them; none → throws.
     const items = await std.salesOrderItems(sample.code);
     if (items.length === 1) {
-      expect(await std.resolveSalesOrderItem({ salesOrder: sample.code })).toMatchObject({ salesOrder: sample.code, salesOrderItem: items[0].code });
+      expect(await std.resolveSalesOrderItem({ salesOrder: sample.code })).toMatchObject({
+        salesOrder: sample.code,
+        salesOrderItem: items[0].code,
+      });
     } else if (items.length > 1) {
-      await expect(std.resolveSalesOrderItem({ salesOrder: sample.code })).rejects.toThrow(/pass salesOrderItem explicitly/);
+      await expect(std.resolveSalesOrderItem({ salesOrder: sample.code })).rejects.toThrow(
+        /pass salesOrderItem explicitly/,
+      );
     }
   });
 
@@ -124,7 +135,13 @@ describe.skipIf(!enabled)("real xflow · read-only", () => {
   });
 
   it("CLI std / mp read commands run against the real system", async () => {
-    for (const args of [["std", "open-days", "--json"], ["std", "favorites", "--json"], ["std", "attendance-types", "--json"], ["mp", "months", "--json"], ["mp", "month", `${month.year}-${String(month.month).padStart(2, "0")}`, "--json"]]) {
+    for (const args of [
+      ["std", "open-days", "--json"],
+      ["std", "favorites", "--json"],
+      ["std", "attendance-types", "--json"],
+      ["mp", "months", "--json"],
+      ["mp", "month", `${month.year}-${String(month.month).padStart(2, "0")}`, "--json"],
+    ]) {
       const r = await cli(args);
       expect(r.code, `${args.join(" ")}: ${r.err}`).toBe(0);
       expect(() => JSON.parse(r.out)).not.toThrow();
@@ -138,7 +155,8 @@ describe.skipIf(!writes)("real xflow · writes (create → update → delete, cu
 
   beforeAll(async () => {
     const open = await std.openDays(month.from, month.to);
-    const candidate = open.find((d) => d.missingHours >= 2 && d.date <= new Date().toISOString().slice(0, 10)) ?? open[0];
+    const candidate =
+      open.find((d) => d.missingHours >= 2 && d.date <= new Date().toISOString().slice(0, 10)) ?? open[0];
     if (!candidate) throw new Error("No open day with missing hours in the current month to test on");
     day = candidate.date;
   });
@@ -153,7 +171,10 @@ describe.skipIf(!writes)("real xflow · writes (create → update → delete, cu
   });
 
   it("standard: fill (unreleased) → visible in entries → update hours → remove", async () => {
-    const [res] = await std.fill([day], { attendanceType: ADMIN }, 1, { release: false, shortText: "xflow-timesheet e2e" });
+    const [res] = await std.fill([day], { attendanceType: ADMIN }, 1, {
+      release: false,
+      shortText: "xflow-timesheet e2e",
+    });
     expect(res, JSON.stringify(res)).toMatchObject({ ok: true, date: day });
     expect(res.counter).toMatch(/^\d{12}$/);
     created.push(res.counter!);
@@ -165,7 +186,16 @@ describe.skipIf(!writes)("real xflow · writes (create → update → delete, cu
     expect(["MSAVE", "DONE", "RELEASED", "Planned"]).toContain(mine!.status);
     expect(mine!.statusText).not.toBe("");
 
-    const [upd] = await std.update([{ counter: res.counter!, date: day, item: { attendanceType: ADMIN }, hours: 2, shortText: "xflow-timesheet e2e", release: false }]);
+    const [upd] = await std.update([
+      {
+        counter: res.counter!,
+        date: day,
+        item: { attendanceType: ADMIN },
+        hours: 2,
+        shortText: "xflow-timesheet e2e",
+        release: false,
+      },
+    ]);
     expect(upd, JSON.stringify(upd)).toMatchObject({ ok: true });
     const afterUpdate = await std.entries(day, day);
     mine = afterUpdate.find((e) => e.counter === (upd.counter ?? res.counter));
@@ -187,14 +217,22 @@ describe.skipIf(!writes)("real xflow · writes (create → update → delete, cu
     expect(stats).toHaveLength(1);
     expect(stats[0]).toMatchObject({ days: 1, hours: 1, dates: [day] });
     // fill-open books the remaining hours of the day (capped at 1h)
-    const open = await std.fillOpen(day, day, { attendanceType: ADMIN }, { maxHours: 1, shortText: "xflow-timesheet e2e fill-open" });
+    const open = await std.fillOpen(
+      day,
+      day,
+      { attendanceType: ADMIN },
+      { maxHours: 1, shortText: "xflow-timesheet e2e fill-open" },
+    );
     expect(open, JSON.stringify(open)).toHaveLength(1);
     expect(open[0]).toMatchObject({ ok: true, hours: 1 });
     created.push(open[0].counter!);
     const summary = (await std.days(day, day))[0];
     expect(summary.bookedHours).toBe(2);
     const rm = await std.remove([set.created[0].counter!, open[0].counter!], { from: day, to: day });
-    expect(rm.every((r) => r.ok), JSON.stringify(rm)).toBe(true);
+    expect(
+      rm.every((r) => r.ok),
+      JSON.stringify(rm),
+    ).toBe(true);
   });
 
   it("standard: staffing plan is readable and applying it on an already-filled day is a no-op", async () => {
@@ -205,7 +243,9 @@ describe.skipIf(!writes)("real xflow · writes (create → update → delete, cu
     if (!target) return; // no staffing this month: nothing to verify
     const summary = (await std.days(target.date, target.date))[0];
     if (!summary || summary.closed) return;
-    const [fill] = await std.fill([target.date], { attendanceType: ADMIN }, summary.missingHours || 1, { shortText: "xflow-timesheet e2e staffing" });
+    const [fill] = await std.fill([target.date], { attendanceType: ADMIN }, summary.missingHours || 1, {
+      shortText: "xflow-timesheet e2e staffing",
+    });
     expect(fill.ok, JSON.stringify(fill)).toBe(true);
     created.push(fill.counter!);
     const applied = await std.applyStaffing(target.date, target.date);
@@ -237,7 +277,10 @@ describe.skipIf(!writes)("real xflow · writes (create → update → delete, cu
     const st = await mp.stats(month.year, month.month, { from: day, to: day });
     expect(st.projects.map((p) => p.share).sort()).toEqual([50, 50]);
 
-    await mp.balance(month.year, month.month, { from: day, to: day }, [{ project: admin, share: 75 }, { project: holidayHalf, share: 25 }]);
+    await mp.balance(month.year, month.month, { from: day, to: day }, [
+      { project: admin, share: 75 },
+      { project: holidayHalf, share: 25 },
+    ]);
     const after = await mp.stats(month.year, month.month, { from: day, to: day });
     expect(after.totalHours).toBe(after.targetHours);
     expect(after.projects.find((p) => p.project.attendanceType === ADMIN)?.share).toBe(75);
@@ -246,12 +289,16 @@ describe.skipIf(!writes)("real xflow · writes (create → update → delete, cu
 
     await mp.clear(month.year, month.month, admin, [day]);
     await mp.clear(month.year, month.month, holidayHalf, [day]);
-    expect((await std.entries(day, day)).filter((e) => [ADMIN, "0015"].includes(e.attendanceType?.code ?? ""))).toHaveLength(0);
+    expect(
+      (await std.entries(day, day)).filter((e) => [ADMIN, "0015"].includes(e.attendanceType?.code ?? "")),
+    ).toHaveLength(0);
   });
 
   it("multiproject: allocate 1h on a project → visible in grid → clear", async () => {
     const project = { attendanceType: ADMIN };
-    const sheet = await mp.allocate(month.year, month.month, project, [{ date: day, hours: 1, text: "xflow-timesheet e2e" }]);
+    const sheet = await mp.allocate(month.year, month.month, project, [
+      { date: day, hours: 1, text: "xflow-timesheet e2e" },
+    ]);
     const col = sheet.projects.find((p) => p.attendanceType === ADMIN && !p.order && !p.salesOrder);
     expect(col).toBeDefined();
     const cell = sheet.days.find((d) => d.date === day)!.cells[col!.column];

@@ -1,13 +1,13 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { startFakeXflow, fakeSession, type FakeXflow } from "./fixtures/fake-xflow.js";
-import { startFakeIdp, type FakeIdp } from "./fixtures/fake-idp.js";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SessionStore } from "../src/auth/session-store.js";
 import { createMcpServer } from "../src/mcp/server.js";
+import { type FakeIdp, startFakeIdp } from "./fixtures/fake-idp.js";
+import { type FakeXflow, fakeSession, startFakeXflow } from "./fixtures/fake-xflow.js";
 
 let sap: FakeXflow;
 let idp: FakeIdp;
@@ -21,7 +21,14 @@ beforeAll(async () => {
   const dir = mkdtempSync(join(tmpdir(), "xflow-mcp-"));
   sessionFile = join(dir, "session.json");
   await new SessionStore(sessionFile).save(fakeSession(sap.baseUrl));
-  const server = createMcpServer({ env: { XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`, XFLOW_SESSION_FILE: sessionFile, XFLOW_PROFILE_DIR: join(dir, "profile") }, log: (line) => logLines.push(line) });
+  const server = createMcpServer({
+    env: {
+      XFLOW_LAUNCHPAD_URL: `${sap.baseUrl}/fiori/shells/abap/FioriLaunchpad.html#Shell-home`,
+      XFLOW_SESSION_FILE: sessionFile,
+      XFLOW_PROFILE_DIR: join(dir, "profile"),
+    },
+    log: (line) => logLines.push(line),
+  });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   client = new Client({ name: "test", version: "0.0.0" });
@@ -86,13 +93,22 @@ describe("MCP server", () => {
 
   it("std_fill books hours and std_remove deletes them", async () => {
     const before = sap.state.entries.length;
-    const r = await call("std_fill", { dates: ["2026-09-03", "2026-09-04"], item: { order: "900140", attendanceType: "0081" }, hours: 8, shortText: "dev" });
+    const r = await call("std_fill", {
+      dates: ["2026-09-03", "2026-09-04"],
+      item: { order: "900140", attendanceType: "0081" },
+      hours: 8,
+      shortText: "dev",
+    });
     expect(r.res.isError).toBeFalsy();
     const results = r.json() as { ok: boolean; counter: string }[];
     expect(results.every((x) => x.ok)).toBe(true);
     expect(sap.state.entries).toHaveLength(before + 2);
 
-    const rm = await call("std_remove", { counters: results.map((x) => x.counter), from: "2026-09-01", to: "2026-09-30" });
+    const rm = await call("std_remove", {
+      counters: results.map((x) => x.counter),
+      from: "2026-09-01",
+      to: "2026-09-30",
+    });
     expect(rm.res.isError).toBeFalsy();
     expect(sap.state.entries).toHaveLength(before);
   });
@@ -131,10 +147,20 @@ describe("MCP server", () => {
     expect(m.res.isError).toBeFalsy();
     expect(m.json().days).toHaveLength(30);
     const before = sap.state.entries.length;
-    const a = await call("mp_allocate", { year: 2026, month: 9, project: { order: "900004", attendanceType: "0081" }, days: [{ date: "2026-09-16", hours: 4 }] });
+    const a = await call("mp_allocate", {
+      year: 2026,
+      month: 9,
+      project: { order: "900004", attendanceType: "0081" },
+      days: [{ date: "2026-09-16", hours: 4 }],
+    });
     expect(a.res.isError).toBeFalsy();
     expect(sap.state.entries).toHaveLength(before + 1);
-    const c = await call("mp_clear", { year: 2026, month: 9, project: { order: "900004", attendanceType: "0081" }, dates: ["2026-09-16"] });
+    const c = await call("mp_clear", {
+      year: 2026,
+      month: 9,
+      project: { order: "900004", attendanceType: "0081" },
+      dates: ["2026-09-16"],
+    });
     expect(c.res.isError).toBeFalsy();
     expect(sap.state.entries).toHaveLength(before);
   });
@@ -142,7 +168,13 @@ describe("MCP server", () => {
   it("login_start pauses for the one-time code and login_submit_otp completes and stores the session", async () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-mcp-login-"));
     const loginSessionFile = join(dir, "session.json");
-    const server = createMcpServer({ env: { XFLOW_LAUNCHPAD_URL: idp.launchpadUrl, XFLOW_SESSION_FILE: loginSessionFile, XFLOW_PROFILE_DIR: join(dir, "profile") } });
+    const server = createMcpServer({
+      env: {
+        XFLOW_LAUNCHPAD_URL: idp.launchpadUrl,
+        XFLOW_SESSION_FILE: loginSessionFile,
+        XFLOW_PROFILE_DIR: join(dir, "profile"),
+      },
+    });
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await server.connect(st);
     const c2 = new Client({ name: "t2", version: "0" });
@@ -151,14 +183,19 @@ describe("MCP server", () => {
       const status = (await c2.callTool({ name: "session_status", arguments: {} })) as ToolResult;
       expect(JSON.parse(status.content[0].text!)).toMatchObject({ loggedIn: false });
 
-      const start = (await c2.callTool({ name: "login_start", arguments: { email: "arno@example.com", password: "s3cret" } })) as ToolResult;
+      const start = (await c2.callTool({
+        name: "login_start",
+        arguments: { email: "arno@example.com", password: "s3cret" },
+      })) as ToolResult;
       expect(start.isError).toBeFalsy();
       expect(JSON.parse(start.content[0].text!)).toMatchObject({ state: "otp_required" });
 
       const done = (await c2.callTool({ name: "login_submit_otp", arguments: { code: "123456" } })) as ToolResult;
       expect(done.isError).toBeFalsy();
       expect(JSON.parse(done.content[0].text!)).toMatchObject({ state: "done", cookies: expect.any(Number) });
-      expect((await new SessionStore(loginSessionFile).load())?.cookies.some((k) => k.name === "xflow_session")).toBe(true);
+      expect((await new SessionStore(loginSessionFile).load())?.cookies.some((k) => k.name === "xflow_session")).toBe(
+        true,
+      );
     } finally {
       await c2.close();
     }
@@ -168,7 +205,13 @@ describe("MCP server", () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-mcp-login-env-"));
     const loginSessionFile = join(dir, "session.json");
     const server = createMcpServer({
-      env: { XFLOW_LAUNCHPAD_URL: idp.launchpadUrl, XFLOW_SESSION_FILE: loginSessionFile, XFLOW_PROFILE_DIR: join(dir, "profile"), XFLOW_EMAIL: "arno@example.com", XFLOW_PASSWORD: "s3cret" },
+      env: {
+        XFLOW_LAUNCHPAD_URL: idp.launchpadUrl,
+        XFLOW_SESSION_FILE: loginSessionFile,
+        XFLOW_PROFILE_DIR: join(dir, "profile"),
+        XFLOW_EMAIL: "arno@example.com",
+        XFLOW_PASSWORD: "s3cret",
+      },
     });
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await server.connect(st);
@@ -183,7 +226,9 @@ describe("MCP server", () => {
       const done = (await c2.callTool({ name: "login_submit_otp", arguments: { code: "123456" } })) as ToolResult;
       expect(done.isError, done.content[0].text).toBeFalsy();
       expect(JSON.parse(done.content[0].text!)).toMatchObject({ state: "done" });
-      expect((await new SessionStore(loginSessionFile).load())?.cookies.some((k) => k.name === "xflow_session")).toBe(true);
+      expect((await new SessionStore(loginSessionFile).load())?.cookies.some((k) => k.name === "xflow_session")).toBe(
+        true,
+      );
     } finally {
       await c2.close();
     }
@@ -194,7 +239,13 @@ describe("MCP server", () => {
     const loginSessionFile = join(dir, "session.json");
     // Env has the WRONG password; the explicit argument (correct) must win, not the env value.
     const server = createMcpServer({
-      env: { XFLOW_LAUNCHPAD_URL: idp.launchpadUrl, XFLOW_SESSION_FILE: loginSessionFile, XFLOW_PROFILE_DIR: join(dir, "profile"), XFLOW_EMAIL: "arno@example.com", XFLOW_PASSWORD: "wrong-env-password" },
+      env: {
+        XFLOW_LAUNCHPAD_URL: idp.launchpadUrl,
+        XFLOW_SESSION_FILE: loginSessionFile,
+        XFLOW_PROFILE_DIR: join(dir, "profile"),
+        XFLOW_EMAIL: "arno@example.com",
+        XFLOW_PASSWORD: "wrong-env-password",
+      },
     });
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await server.connect(st);
@@ -212,7 +263,13 @@ describe("MCP server", () => {
   it("login_start reports a clear error when neither arguments nor env vars supply credentials", async () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-mcp-login-noenv-"));
     const loginSessionFile = join(dir, "session.json");
-    const server = createMcpServer({ env: { XFLOW_LAUNCHPAD_URL: idp.launchpadUrl, XFLOW_SESSION_FILE: loginSessionFile, XFLOW_PROFILE_DIR: join(dir, "profile") } });
+    const server = createMcpServer({
+      env: {
+        XFLOW_LAUNCHPAD_URL: idp.launchpadUrl,
+        XFLOW_SESSION_FILE: loginSessionFile,
+        XFLOW_PROFILE_DIR: join(dir, "profile"),
+      },
+    });
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await server.connect(st);
     const c2 = new Client({ name: "t5", version: "0" });
@@ -231,21 +288,46 @@ describe("MCP server", () => {
 describe("MCP user-flow tools", () => {
   it("exposes the flow tools", async () => {
     const names = (await client.listTools()).tools.map((t) => t.name);
-    for (const n of ["std_days", "std_set", "std_jobcodes", "std_staffing", "std_staffing_apply", "std_fill_open", "mp_allocate_many", "mp_stats", "mp_balance"]) expect(names, n).toContain(n);
+    for (const n of [
+      "std_days",
+      "std_set",
+      "std_jobcodes",
+      "std_staffing",
+      "std_staffing_apply",
+      "std_fill_open",
+      "mp_allocate_many",
+      "mp_stats",
+      "mp_balance",
+    ])
+      expect(names, n).toContain(n);
   });
 
   it("std_jobcodes / std_days / std_staffing return structured data", async () => {
     expect((await call("std_jobcodes", { from: "2026-09-01", to: "2026-09-30" })).json().length).toBeGreaterThan(0);
     expect((await call("std_days", { from: "2026-09-01", to: "2026-09-02" })).json()).toHaveLength(2);
-    expect((await call("std_staffing", { from: "2026-09-01", to: "2026-09-30" })).json()[0]).toMatchObject({ status: "Planned" });
+    expect((await call("std_staffing", { from: "2026-09-01", to: "2026-09-30" })).json()[0]).toMatchObject({
+      status: "Planned",
+    });
   });
 
   it("mp_allocate_many, mp_stats and mp_balance work", async () => {
-    const a = await call("mp_allocate_many", { year: 2026, month: 9, slots: [{ project: { attendanceType: "0077" }, range: { from: "2026-09-28", to: "2026-09-29" }, hours: 3 }] });
+    const a = await call("mp_allocate_many", {
+      year: 2026,
+      month: 9,
+      slots: [{ project: { attendanceType: "0077" }, range: { from: "2026-09-28", to: "2026-09-29" }, hours: 3 }],
+    });
     expect(a.res.isError, a.text).toBeFalsy();
     const s = await call("mp_stats", { year: 2026, month: 9, from: "2026-09-28", to: "2026-09-29" });
     expect(s.json().totalHours).toBeGreaterThanOrEqual(6);
-    const b = await call("mp_balance", { year: 2026, month: 9, range: { from: "2026-09-28", to: "2026-09-29" }, slots: [{ project: { attendanceType: "0077" }, share: 50 }, { project: { attendanceType: "0010" }, share: 50 }] });
+    const b = await call("mp_balance", {
+      year: 2026,
+      month: 9,
+      range: { from: "2026-09-28", to: "2026-09-29" },
+      slots: [
+        { project: { attendanceType: "0077" }, share: 50 },
+        { project: { attendanceType: "0010" }, share: 50 },
+      ],
+    });
     expect(b.res.isError, b.text).toBeFalsy();
     expect(b.json().totalHours).toBe(16);
   });
@@ -254,7 +336,17 @@ describe("MCP user-flow tools", () => {
 describe("MCP dry runs and balance modes", () => {
   it("mp_balance supports dryRun and mode", async () => {
     const before = sap.state.entries.length;
-    const r = await call("mp_balance", { year: 2026, month: 9, range: { from: "2026-09-21", to: "2026-09-22" }, slots: [{ project: { attendanceType: "0077" }, share: 50 }, { project: { attendanceType: "0010" }, share: 50 }], mode: "every-day", dryRun: true });
+    const r = await call("mp_balance", {
+      year: 2026,
+      month: 9,
+      range: { from: "2026-09-21", to: "2026-09-22" },
+      slots: [
+        { project: { attendanceType: "0077" }, share: 50 },
+        { project: { attendanceType: "0010" }, share: 50 },
+      ],
+      mode: "every-day",
+      dryRun: true,
+    });
     expect(r.res.isError, r.text).toBeFalsy();
     expect(r.json()).toMatchObject({ dryRun: true, mode: "every-day" });
     expect(r.json().days[0].hours).toEqual([4, 4]);
@@ -263,10 +355,32 @@ describe("MCP dry runs and balance modes", () => {
 
   it("std_set / std_fill_open / std_staffing_apply / mp_allocate_many support dryRun", async () => {
     const before = sap.state.entries.length;
-    expect((await call("std_set", { dates: ["2026-09-23"], item: { attendanceType: "0010" }, dryRun: true })).json()).toHaveProperty("toCreate");
-    expect((await call("std_fill_open", { from: "2026-09-23", to: "2026-09-23", item: { attendanceType: "0077" }, dryRun: true })).json()).toHaveProperty("dryRun", true);
-    expect((await call("std_staffing_apply", { from: "2026-09-01", to: "2026-09-30", dryRun: true })).json()).toHaveProperty("toBook");
-    expect((await call("mp_allocate_many", { year: 2026, month: 9, slots: [{ project: { attendanceType: "0077" }, range: { from: "2026-09-23", to: "2026-09-23" }, hours: 1 }], dryRun: true })).json()).toHaveProperty("days");
+    expect(
+      (await call("std_set", { dates: ["2026-09-23"], item: { attendanceType: "0010" }, dryRun: true })).json(),
+    ).toHaveProperty("toCreate");
+    expect(
+      (
+        await call("std_fill_open", {
+          from: "2026-09-23",
+          to: "2026-09-23",
+          item: { attendanceType: "0077" },
+          dryRun: true,
+        })
+      ).json(),
+    ).toHaveProperty("dryRun", true);
+    expect(
+      (await call("std_staffing_apply", { from: "2026-09-01", to: "2026-09-30", dryRun: true })).json(),
+    ).toHaveProperty("toBook");
+    expect(
+      (
+        await call("mp_allocate_many", {
+          year: 2026,
+          month: 9,
+          slots: [{ project: { attendanceType: "0077" }, range: { from: "2026-09-23", to: "2026-09-23" }, hours: 1 }],
+          dryRun: true,
+        })
+      ).json(),
+    ).toHaveProperty("days");
     expect(sap.state.entries).toHaveLength(before);
   });
 });

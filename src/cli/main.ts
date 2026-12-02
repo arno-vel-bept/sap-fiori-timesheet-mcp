@@ -1,16 +1,16 @@
-import { Command, CommanderError } from "commander";
+import { createRequire } from "node:module";
 import type { Readable, Writable } from "node:stream";
-import { resolveConfig, type Env } from "../config.js";
-import { SessionStore } from "../auth/session-store.js";
+import { Command, CommanderError } from "commander";
 import { TerminalCredentialProvider } from "../auth/prompts.js";
-import { LoginError, ssoLogin } from "../auth/sso-login.js";
 import { SessionManager } from "../auth/session-manager.js";
+import { SessionStore } from "../auth/session-store.js";
+import { LoginError, ssoLogin } from "../auth/sso-login.js";
+import { type Env, resolveConfig } from "../config.js";
 import { SapClient, SapError, SessionExpiredError } from "../sap/client.js";
 import { TimesheetError } from "../timesheet/types.js";
-import { registerTimesheetCommands } from "./timesheet-commands.js";
 import { registerInstallCommands } from "./install-commands.js";
+import { registerTimesheetCommands } from "./timesheet-commands.js";
 
-import { createRequire } from "node:module";
 const PKG_VERSION: string = (createRequire(import.meta.url)("../../package.json") as { version: string }).version;
 
 /** Exit codes: 0 ok · 1 usage / no session · 2 login rejected · 3 session expired · 4 SAP error */
@@ -38,7 +38,10 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     .version(PKG_VERSION, "-v, --version", "print the version")
     .option("--launchpad-url <url>", "Fiori launchpad URL (env XFLOW_LAUNCHPAD_URL)")
     .option("--session-file <path>", "where the login session is stored (env XFLOW_SESSION_FILE)")
-    .option("--profile-dir <path>", "persistent browser profile that remembers the identity-provider sign-in (env XFLOW_PROFILE_DIR)")
+    .option(
+      "--profile-dir <path>",
+      "persistent browser profile that remembers the identity-provider sign-in (env XFLOW_PROFILE_DIR)",
+    )
     .exitOverride()
     .configureOutput({ writeOut: (s) => stdout.write(s), writeErr: (s) => stderr.write(s) });
 
@@ -58,7 +61,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
       onStatus: (m) => err(`… ${m}`),
     });
   };
-  const withSigint = async <T,>(label: string, fn: (signal: AbortSignal) => Promise<T>): Promise<T> => {
+  const withSigint = async <T>(label: string, fn: (signal: AbortSignal) => Promise<T>): Promise<T> => {
     const ac = new AbortController();
     const onSigint = () => {
       err(`\nCancelling ${label}…`);
@@ -86,8 +89,15 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
           const manager = sessions();
           return manager.ensureSession({ interactive: o.interactive, signal });
         });
-        const how = { cached: "the stored session is still valid", silent: "renewed silently from the remembered identity", credentials: "signed in with credentials", interactive: "signed in in the browser window" }[res.method];
-        out(`Signed in (${res.method}: ${how}). ${res.session.cookies.length} cookie(s) saved to ${c.sessionFile}; identity kept in ${c.profileDir}`);
+        const how = {
+          cached: "the stored session is still valid",
+          silent: "renewed silently from the remembered identity",
+          credentials: "signed in with credentials",
+          interactive: "signed in in the browser window",
+        }[res.method];
+        out(
+          `Signed in (${res.method}: ${how}). ${res.session.cookies.length} cookie(s) saved to ${c.sessionFile}; identity kept in ${c.profileDir}`,
+        );
       } catch (e) {
         if (e instanceof LoginError) {
           err(`Sign-in failed (${e.code}): ${e.message}`);
@@ -100,50 +110,72 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
 
   program
     .command("login")
-    .description("Sign in through the Microsoft SSO with credentials (email, password, 2FA) and store the session cookies locally; the identity-provider sign-in is remembered in the browser profile so `sso` can renew sessions silently later")
+    .description(
+      "Sign in through the Microsoft SSO with credentials (email, password, 2FA) and store the session cookies locally; the identity-provider sign-in is remembered in the browser profile so `sso` can renew sessions silently later",
+    )
     .option("-e, --email <email>", "account email (env XFLOW_EMAIL); prompted if missing")
-    .option("-p, --password <password>", "account password (env XFLOW_PASSWORD); prompted (hidden) if missing. Prefer the env var or the prompt.")
+    .option(
+      "-p, --password <password>",
+      "account password (env XFLOW_PASSWORD); prompted (hidden) if missing. Prefer the env var or the prompt.",
+    )
     .option("-o, --otp <code>", "one-time code to use if 2FA asks for one; prompted if missing")
     .option("--headed", "show the browser window while logging in", false)
     .option("--timeout <seconds>", "give up after this many seconds", "240")
     .option("--debug-dir <dir>", "on failure, save a screenshot + HTML of the IdP page here")
-    .action(async (o: { email?: string; password?: string; otp?: string; headed: boolean; timeout: string; debugDir?: string }) => {
-      const c = cfg();
-      const creds = new TerminalCredentialProvider({
-        email: o.email ?? c.email,
-        password: o.password ?? c.password,
-        otp: o.otp,
-        input: stdin,
-        output: stderr,
-      });
-      try {
-        const session = await withSigint("login", (signal) =>
-          ssoLogin(creds, {
-            launchpadUrl: c.launchpadUrl,
-            headless: !o.headed,
-            profileDir: c.profileDir,
-            channel: c.browserChannel,
-            timeoutMs: Number(o.timeout) * 1000,
-            debugDir: o.debugDir,
-            signal,
-          }),
-        );
-        await new SessionStore(c.sessionFile).save(session);
-        out(`Logged in. ${session.cookies.length} cookie(s) saved to ${c.sessionFile}; identity kept in ${c.profileDir}`);
-      } catch (e) {
-        if (e instanceof LoginError) {
-          err(`Login failed (${e.code}): ${e.message}`);
-          exitCode = 2;
-          return;
+    .action(
+      async (o: {
+        email?: string;
+        password?: string;
+        otp?: string;
+        headed: boolean;
+        timeout: string;
+        debugDir?: string;
+      }) => {
+        const c = cfg();
+        const creds = new TerminalCredentialProvider({
+          email: o.email ?? c.email,
+          password: o.password ?? c.password,
+          otp: o.otp,
+          input: stdin,
+          output: stderr,
+        });
+        try {
+          const session = await withSigint("login", (signal) =>
+            ssoLogin(creds, {
+              launchpadUrl: c.launchpadUrl,
+              headless: !o.headed,
+              profileDir: c.profileDir,
+              channel: c.browserChannel,
+              timeoutMs: Number(o.timeout) * 1000,
+              debugDir: o.debugDir,
+              signal,
+            }),
+          );
+          await new SessionStore(c.sessionFile).save(session);
+          out(
+            `Logged in. ${session.cookies.length} cookie(s) saved to ${c.sessionFile}; identity kept in ${c.profileDir}`,
+          );
+        } catch (e) {
+          if (e instanceof LoginError) {
+            err(`Login failed (${e.code}): ${e.message}`);
+            exitCode = 2;
+            return;
+          }
+          throw e;
         }
-        throw e;
-      }
-    });
+      },
+    );
 
   program
     .command("logout")
-    .description("Delete the stored SAP session (the identity-provider sign-in stays remembered unless --forget-identity is given)")
-    .option("--forget-identity", "also delete the browser profile, so the identity provider asks for a full sign-in next time", false)
+    .description(
+      "Delete the stored SAP session (the identity-provider sign-in stays remembered unless --forget-identity is given)",
+    )
+    .option(
+      "--forget-identity",
+      "also delete the browser profile, so the identity provider asks for a full sign-in next time",
+      false,
+    )
     .action(async (o: { forgetIdentity: boolean }) => {
       const c = cfg();
       if (o.forgetIdentity) {
@@ -162,7 +194,9 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     .action(async () => {
       const c = cfg();
       const data = await new SessionStore(c.sessionFile).load();
-      const identity = sessions().hasProfile() ? `Identity remembered in browser profile ${c.profileDir}` : `No browser profile at ${c.profileDir} (identity not remembered; "xflow-timesheet sso" will open a window)`;
+      const identity = sessions().hasProfile()
+        ? `Identity remembered in browser profile ${c.profileDir}`
+        : `No browser profile at ${c.profileDir} (identity not remembered; "xflow-timesheet sso" will open a window)`;
       if (!data) {
         out(`No session stored at ${c.sessionFile}. Run "xflow-timesheet sso".`);
         out(identity);
@@ -202,9 +236,13 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     .description("Show the SAP user behind the stored session (checks that the session still works)")
     .action(async () => {
       const sap = await client();
-      const me = await sap.getJson<{ id?: string; fullName?: string; client?: string; language?: string; email?: string }>(
-        "/sap/bc/ui2/start_up",
-      );
+      const me = await sap.getJson<{
+        id?: string;
+        fullName?: string;
+        client?: string;
+        language?: string;
+        email?: string;
+      }>("/sap/bc/ui2/start_up");
       out(`User      ${me.id ?? "?"}`);
       if (me.fullName) out(`Name      ${me.fullName}`);
       if (me.email) out(`Email     ${me.email}`);
@@ -213,7 +251,9 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
       out(`Host      ${sap.baseUrl}`);
     });
 
-  const http = program.command("http").description("Raw authenticated HTTP access to the SAP host (exploration / debugging)");
+  const http = program
+    .command("http")
+    .description("Raw authenticated HTTP access to the SAP host (exploration / debugging)");
   http
     .command("get <path>")
     .description("GET a path (e.g. /sap/opu/odata/sap/SERVICE/$metadata) and print the response")
@@ -247,7 +287,9 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     }
     if (e instanceof SapError) {
       err(`SAP error: ${e.message}`);
-      err(`Diagnostics: ${JSON.stringify({ status: e.status, method: e.method, url: e.url, body: typeof e.body === "string" ? e.body.slice(0, 500) : e.body })}`);
+      err(
+        `Diagnostics: ${JSON.stringify({ status: e.status, method: e.method, url: e.url, body: typeof e.body === "string" ? e.body.slice(0, 500) : e.body })}`,
+      );
       return EXIT.SAP_ERROR;
     }
     if (e instanceof CommanderError) {
