@@ -61,7 +61,7 @@ The bundle is platform-independent (plain JavaScript plus the pure-JavaScript Pl
 
 ## CI and releases
 
-`.github/workflows/ci.yml` runs type-checking and the unit tests on Ubuntu, macOS and Windows (the sign-in tests drive a real headless Chromium), builds the bundle, and on a push to `main` that changes `package.json`'s version creates a GitHub release with the `.mcpb` attached and publishes the package to npm with provenance. Shipping a version is therefore a version bump in the three files, a commit and a push.
+`.github/workflows/ci.yml` runs lint and type-checking, the unit tests (the sign-in tests drive a real headless Chromium) and the end-to-end suites on Linux and Windows, and builds the bundle; macOS runs after merge and on pull requests that touch platform-sensitive files. `.github/workflows/release.yml` uses release-please: merging its release PR tags the version, creates the GitHub release with the `.mcpb` attached and publishes the package to npm with provenance. See [Testing](/sap-fiori-timesheet-mcp/reference/testing/) and [Releases](/sap-fiori-timesheet-mcp/reference/releases/).
 
 ## Tests
 
