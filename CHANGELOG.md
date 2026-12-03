@@ -5,6 +5,18 @@ All notable changes to this project are recorded here. From 0.5.4 on, entries ar
 [Conventional Commits](https://www.conventionalcommits.org/) merged into `main`; see
 [CONTRIBUTING.md](CONTRIBUTING.md) for how releases work.
 
+## [0.6.0](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/compare/v0.5.3...v0.6.0) (2026-12-02)
+
+
+### Features
+
+* **install:** support opencode in install-mcp and doctor ([#13](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/issues/13)) ([5936e01](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/commit/5936e0120c68a1ff0cd53f3a25f41d4a1a0e82bb))
+
+
+### Bug Fixes
+
+* **sap:** recover from an incomplete TLS chain and report the real network error ([#15](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/issues/15)) ([e9a380f](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/commit/e9a380feec46ccc3ea3f9bcbc57997b236e9be3c))
+
 ## [0.5.3](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/releases/tag/v0.5.3)
 
 Releases up to and including 0.5.3 predate this changelog. Their notes are on the
