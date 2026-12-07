@@ -18,6 +18,8 @@ export const EXIT = { OK: 0, USAGE: 1, LOGIN_FAILED: 2, SESSION_EXPIRED: 3, SAP_
 
 export interface CliIo {
   env?: Env;
+  /** Working folder (default process.cwd()); doctor looks for a project opencode.json from here. */
+  cwd?: string;
   stdin?: Readable;
   stdout?: Writable;
   stderr?: Writable;
@@ -271,7 +273,14 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     });
 
   registerTimesheetCommands(program, { client, out, err, fail: () => (exitCode = EXIT.SAP_ERROR) });
-  registerInstallCommands(program, { env, out, err, cfg, fail: () => (exitCode = EXIT.USAGE) });
+  registerInstallCommands(program, {
+    env,
+    cwd: io.cwd ?? process.cwd(),
+    out,
+    err,
+    cfg,
+    fail: () => (exitCode = EXIT.USAGE),
+  });
 
   try {
     await program.parseAsync(argv, { from: "user" });

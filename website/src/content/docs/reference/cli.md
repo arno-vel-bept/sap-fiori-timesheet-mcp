@@ -32,7 +32,7 @@ Conventions shared by the commands below:
 | `logout` | `--forget-identity` | Delete the stored SAP session; with the flag also the browser profile. |
 | `session status` | | Whether a session is stored, which cookies it holds and when they expire, and whether the identity is remembered. Exit 1 when no session. |
 | `whoami` | | Ask SAP who you are (user, name, client, language, host). Checks that the session works. |
-| `doctor` | | Check Node, the session, the identity, the browser, the MCP launcher and each client's registration. Exit 1 when something is wrong. |
+| `doctor` | | Check Node, the session, the identity, the browser, the MCP launcher and each client's registration, plus an `opencode.json` in the current git repository, which overrides OpenCode's global config there. Exit 1 when something is wrong. |
 | `install-mcp` | `-c, --client <client>` (required: `claude-code`, `claude-desktop`, `cursor`, `vscode`, `opencode`), `--config-path <file>`, `--print`, `--session-file-env`, `--npx` | Register the MCP server in the client's configuration file (a `.bak` is kept). See [Other MCP clients](/sap-fiori-timesheet-mcp/install/other-mcp-clients/). |
 | `http get <path>` | `-H, --header <Name:Value...>` | Authenticated `GET` on the SAP host, for exploration. |
 

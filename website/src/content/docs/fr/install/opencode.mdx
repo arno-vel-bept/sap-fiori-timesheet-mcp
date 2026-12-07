@@ -36,7 +36,9 @@ OpenCode a son propre format : un objet `mcp` dont les entrées portent `"type"
 }
 ```
 
-Avec la [CLI installée](/sap-fiori-timesheet-mcp/fr/install/cli/), `xflow-timesheet install-mcp --client opencode --npx` l'écrit pour vous.
+Si le fichier contient déjà une table `"mcp": { "servers": { … } }`, ce qu'écrit `opencode mcp add`, placez plutôt l'entrée `xflow-timesheet` dans `servers`. OpenCode ignore une entrée placée directement sous `mcp` quand le même nom figure aussi dans `servers`.
+
+Avec la [CLI installée](/sap-fiori-timesheet-mcp/fr/install/cli/), `xflow-timesheet install-mcp --client opencode --npx` l'écrit pour vous, dans celle des deux dispositions que le fichier utilise déjà.
 
 </details>
 
@@ -46,7 +48,7 @@ Avec la [CLI installée](/sap-fiori-timesheet-mcp/fr/install/cli/), `xflow-times
 opencode mcp list
 ```
 
-`xflow-timesheet` doit apparaître dans la liste. Redémarrez OpenCode s'il était déjà lancé.
+`xflow-timesheet` doit apparaître dans la liste. OpenCode démarre ses serveurs au premier appel : le tout premier `opencode mcp list` dans un dossier peut afficher « No MCP servers configured » ou montrer le serveur en `pending`. Relancez-le après quelques secondes. Redémarrez OpenCode s'il était déjà lancé.
 
 ## 3. Se connecter
 

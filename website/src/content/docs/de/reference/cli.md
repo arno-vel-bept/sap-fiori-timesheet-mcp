@@ -32,7 +32,7 @@ Für alle folgenden Befehle gelten diese Konventionen:
 | `logout` | `--forget-identity` | Löscht die gespeicherte SAP-Sitzung, mit der Option zusätzlich das Browserprofil. |
 | `session status` | | Ob eine Sitzung gespeichert ist, welche Cookies sie enthält und wann sie ablaufen, und ob die Identität gespeichert ist. Exit-Code 1, wenn keine Sitzung vorhanden ist. |
 | `whoami` | | Fragt SAP, wer Sie sind (Benutzer, Name, Mandant, Sprache, Host). Prüft so, ob die Sitzung funktioniert. |
-| `doctor` | | Prüft Node, die Sitzung, die Identität, den Browser, den MCP-Launcher und die Registrierung in jedem Client. Exit-Code 1, wenn etwas nicht stimmt. |
+| `doctor` | | Prüft Node, die Sitzung, die Identität, den Browser, den MCP-Launcher und die Registrierung in jedem Client, dazu eine `opencode.json` im aktuellen Git-Repository, die dort die globale OpenCode-Konfiguration ersetzt. Exit-Code 1, wenn etwas nicht stimmt. |
 | `install-mcp` | `-c, --client <client>` (Pflicht: `claude-code`, `claude-desktop`, `cursor`, `vscode`, `opencode`), `--config-path <file>`, `--print`, `--session-file-env`, `--npx` | Registriert den MCP-Server in der Konfigurationsdatei des Clients (eine `.bak`-Kopie bleibt erhalten). Siehe [Andere MCP-Clients](/sap-fiori-timesheet-mcp/de/install/other-mcp-clients/). |
 | `http get <path>` | `-H, --header <Name:Value...>` | Authentifizierter `GET` auf den SAP-Host, zum Erkunden. |
 
