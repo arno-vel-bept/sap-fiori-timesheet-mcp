@@ -5,6 +5,13 @@ All notable changes to this project are recorded here. From 0.5.4 on, entries ar
 [Conventional Commits](https://www.conventionalcommits.org/) merged into `main`; see
 [CONTRIBUTING.md](CONTRIBUTING.md) for how releases work.
 
+## [0.6.1](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/compare/v0.6.0...v0.6.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **install:** understand OpenCode 2's mcp.servers config layout ([#20](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/issues/20)) ([ae5f259](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/commit/ae5f2597a3c6de240c1eb46106263ccda724e1dd))
+
 ## [0.6.0](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/compare/v0.5.3...v0.6.0) (2026-12-02)
 
 
