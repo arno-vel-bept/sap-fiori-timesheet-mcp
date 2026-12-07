@@ -61,6 +61,11 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
         : mcpServerEntry({ binPath: mcpBinPath(), env });
       if (o.print) {
         ctx.out(JSON.stringify(mergeMcpConfig({}, SERVER_NAME, entry, client), null, 2));
+        if (client === "opencode") {
+          ctx.err(
+            `Note: if your opencode.json already has an mcp.servers map (what "opencode mcp add" writes), put the "${SERVER_NAME}" entry inside mcp.servers instead: opencode ignores a flat mcp.<name> entry whose name is also in that map.`,
+          );
+        }
         return;
       }
       const file =

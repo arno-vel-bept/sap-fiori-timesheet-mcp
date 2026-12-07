@@ -1,6 +1,6 @@
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../src/cli/main.js";
@@ -129,6 +129,61 @@ describe("MCP install helpers", () => {
     expect(registeredServers(null, "claude-code")).toEqual({});
   });
 
+  // OpenCode 2's own `opencode mcp add` writes `mcp.servers.<name>`; it still reads the flat
+  // `mcp.<name>` of OpenCode 1, and when both hold the same name the `mcp.servers` one wins.
+  it("reads opencode 2's mcp.servers map, merged with flat entries, the nested one winning", () => {
+    expect(registeredServers({ mcp: { servers: { c: { v: 2 } } } }, "opencode")).toEqual({ c: { v: 2 } });
+    expect(registeredServers({ mcp: { servers: { c: { v: 2 } }, c: { v: 1 }, d: {} } }, "opencode")).toEqual({
+      c: { v: 2 },
+      d: {},
+    });
+  });
+
+  it("keeps a flat opencode server that is itself named `servers` as a server, not a map", () => {
+    const own = { type: "local", command: ["foo"], enabled: true };
+    const remote = { type: "remote", url: "https://example.test/mcp" };
+    expect(registeredServers({ mcp: { servers: own } }, "opencode")).toEqual({ servers: own });
+    expect(registeredServers({ mcp: { servers: remote } }, "opencode")).toEqual({ servers: remote });
+    const entry = { command: "x", args: [] };
+    expect(mergeMcpConfig({ $schema: "s", mcp: { servers: own } }, "xflow-timesheet", entry, "opencode")).toEqual({
+      $schema: "s",
+      mcp: { servers: own, "xflow-timesheet": { type: "local", command: ["x"], enabled: true } },
+    });
+  });
+
+  it("writes into opencode 2's mcp.servers map when the file already uses it", () => {
+    const entry = { command: "npx", args: ["-y", "sap-fiori-timesheet-mcp@latest"], env: { A: "1" } };
+    const existing = {
+      $schema: "https://opencode.ai/config.json",
+      mcp: {
+        servers: {
+          "xflow-timesheet": { type: "local", command: ["npx", "-y", "sap-fiori-timesheet-mcp@0.5.3"] },
+          foo: { type: "remote", url: "u" },
+        },
+        // a stale flat duplicate that OpenCode 2 would ignore anyway
+        "xflow-timesheet": { type: "local", command: ["old"], enabled: true },
+        bar: { type: "local", command: ["bar"], enabled: true },
+      },
+    };
+    const merged = mergeMcpConfig(existing, "xflow-timesheet", entry, "opencode");
+    expect(merged).toEqual({
+      $schema: "https://opencode.ai/config.json",
+      mcp: {
+        servers: {
+          "xflow-timesheet": {
+            type: "local",
+            command: ["npx", "-y", "sap-fiori-timesheet-mcp@latest"],
+            enabled: true,
+            environment: { A: "1" },
+          },
+          foo: { type: "remote", url: "u" },
+        },
+        bar: { type: "local", command: ["bar"], enabled: true },
+      },
+    });
+    expect(mergeMcpConfig(merged, "xflow-timesheet", entry, "opencode")).toEqual(merged);
+  });
+
   it("writes the config file, creating it or preserving existing content", () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-install-"));
     const file = join(dir, "nested", "mcp.json");
@@ -206,6 +261,14 @@ describe("xflow-timesheet install-mcp", () => {
     });
   });
 
+  it("--client opencode --print warns on stderr about a file that already uses mcp.servers", async () => {
+    const r = await cli(["install-mcp", "--client", "opencode", "--npx", "--print"]);
+    expect(r.code, r.err).toBe(0);
+    expect(r.err).toMatch(/mcp\.servers/);
+    // stdout stays pure JSON so it can be piped
+    expect(() => JSON.parse(r.out)).not.toThrow();
+  });
+
   it("--client opencode writes the entry and points at opencode mcp list", async () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-install-"));
     const file = join(dir, "opencode.json");
@@ -240,6 +303,28 @@ describe("xflow-timesheet doctor", () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
     const file = join(dir, ".config", "opencode", "opencode.json");
     writeMcpConfig(file, "xflow-timesheet", { command: "x", args: [] }, "opencode");
+    const r = await cli(["doctor"], {
+      XFLOW_SESSION_FILE: join(dir, "none.json"),
+      HOME: dir,
+      XDG_CONFIG_HOME: join(dir, ".config"),
+    });
+    expect(r.out).toMatch(/MCP opencode\s+registered in/);
+  });
+
+  it("sees a registration written by opencode 2's own `opencode mcp add` (mcp.servers)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
+    const file = join(dir, ".config", "opencode", "opencode.json");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(
+      file,
+      JSON.stringify({
+        mcp: {
+          servers: {
+            "xflow-timesheet": { type: "local", command: ["npx", "-y", "sap-fiori-timesheet-mcp@latest"] },
+          },
+        },
+      }),
+    );
     const r = await cli(["doctor"], {
       XFLOW_SESSION_FILE: join(dir, "none.json"),
       HOME: dir,
