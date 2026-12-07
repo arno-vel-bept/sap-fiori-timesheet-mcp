@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 export const CLIENTS = ["claude-code", "claude-desktop", "cursor", "vscode", "opencode"] as const;
 export type McpClient = (typeof CLIENTS)[number];
@@ -38,6 +38,22 @@ export function clientConfigPath(
       // opencode uses the XDG config dir on every platform, macOS and Windows included.
       return join(xdgConfig, "opencode", "opencode.json");
   }
+}
+
+/**
+ * The project-level opencode config that applies in `cwd`, if any: opencode reads an
+ * `opencode.json` from the working folder up to the root of its git repository (and not at all
+ * outside a git repository). The nearest one is returned. A project entry overrides the global
+ * one, so `doctor` reports it on its own row.
+ */
+export function opencodeProjectConfigPath(cwd: string): string | undefined {
+  const dirs: string[] = [];
+  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+    dirs.push(dir);
+    if (existsSync(join(dir, ".git"))) break; // a directory, or a file in a git worktree
+    if (dirname(dir) === dir) return undefined; // reached the filesystem root: not in a git repo
+  }
+  return dirs.map((dir) => join(dir, "opencode.json")).find((file) => existsSync(file));
 }
 
 /**

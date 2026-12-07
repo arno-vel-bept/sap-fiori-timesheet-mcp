@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,12 +14,15 @@ import {
   mcpServerEntry,
   mergeMcpConfig,
   npxServerEntry,
+  opencodeProjectConfigPath,
   registeredServers,
   writeMcpConfig,
 } from "../install/mcp-config.js";
 
 export interface InstallContext {
   env: Env;
+  /** Working folder; doctor looks for a project opencode.json from here up to the git root. */
+  cwd: string;
   out(s: string): void;
   err(s: string): void;
   cfg(): Config;
@@ -121,22 +125,26 @@ export function registerInstallCommands(program: Command, ctx: InstallContext): 
 
       const bin = mcpBinPath();
       rows.push(["MCP launcher", `${bin}${existsSync(bin) ? "" : " (missing — run pnpm build?)"}`, existsSync(bin)]);
+      const registration = async (file: string, client: McpClient): Promise<[string, boolean]> => {
+        try {
+          const j: unknown = JSON.parse(await readFile(file, "utf8"));
+          return [
+            registeredServers(j, client)[SERVER_NAME] ? `registered in ${file}` : `not registered (${file})`,
+            true,
+          ];
+        } catch {
+          return [`${file} is not valid JSON`, false];
+        }
+      };
       for (const client of CLIENTS) {
         const file = clientConfigPath(client, { home: ctx.env.HOME, xdgConfigHome: ctx.env.XDG_CONFIG_HOME });
-        let state = "not configured";
-        let ok = true;
-        if (existsSync(file)) {
-          try {
-            const j: unknown = JSON.parse(await (await import("node:fs/promises")).readFile(file, "utf8"));
-            const servers = registeredServers(j, client);
-            state = servers[SERVER_NAME] ? `registered in ${file}` : `not registered (${file})`;
-          } catch {
-            state = `${file} is not valid JSON`;
-            ok = false;
-          }
-        }
+        const [state, ok] = existsSync(file) ? await registration(file, client) : ["not configured", true];
         rows.push([`MCP ${client}`, state, ok]);
       }
+      // opencode also reads an opencode.json in the git repo it runs in (what `opencode mcp add`
+      // writes without --global); an entry there overrides the global one in that repo.
+      const projectFile = opencodeProjectConfigPath(ctx.cwd);
+      if (projectFile) rows.push(["MCP opencode repo", ...(await registration(projectFile, "opencode"))]);
 
       for (const [k, v, ok] of rows) ctx.out(`${ok ? "✓" : "✗"} ${k.padEnd(18)} ${v}`);
       if (rows.some(([, , ok]) => !ok)) ctx.fail();

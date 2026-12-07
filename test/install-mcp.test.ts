@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
@@ -210,14 +210,14 @@ describe("MCP install helpers", () => {
   });
 });
 
-async function cli(args: string[], env: Record<string, string> = {}) {
+async function cli(args: string[], env: Record<string, string> = {}, cwd?: string) {
   const stdout = new PassThrough();
   const stderr = new PassThrough();
   let out = "";
   let err = "";
   stdout.on("data", (c) => (out += c.toString()));
   stderr.on("data", (c) => (err += c.toString()));
-  const code = await runCli(args, { env, stdin: new PassThrough(), stdout, stderr });
+  const code = await runCli(args, { env, cwd, stdin: new PassThrough(), stdout, stderr });
   return { code, out, err };
 }
 
@@ -289,9 +289,30 @@ describe("xflow-timesheet install-mcp", () => {
 });
 
 describe("xflow-timesheet doctor", () => {
+  /**
+   * doctor runs in-process, and resolveConfig builds the default profile path from os.homedir(),
+   * which a HOME in this env does not move. Every doctor run therefore gets its own profile dir,
+   * config dir and working folder, so none of them reads the developer's real ones.
+   */
+  function doctor(dir: string, extra: Record<string, string> = {}, cwd: string = dir) {
+    return cli(
+      ["doctor"],
+      {
+        XFLOW_SESSION_FILE: join(dir, "none.json"),
+        XFLOW_PROFILE_DIR: join(dir, "profile"),
+        HOME: dir,
+        XDG_CONFIG_HOME: join(dir, ".config"),
+        ...extra,
+      },
+      cwd,
+    );
+  }
+
+  const realConfigDir = join(homedir(), ".config", "xflow-timesheet");
+
   it("reports node, session, browser and MCP config status", async () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
-    const r = await cli(["doctor"], { XFLOW_SESSION_FILE: join(dir, "none.json"), HOME: dir });
+    const r = await doctor(dir);
     expect([0, 1]).toContain(r.code);
     expect(r.out).toMatch(/Node/);
     expect(r.out).toMatch(/Session.*(no session|missing)/i);
@@ -299,15 +320,18 @@ describe("xflow-timesheet doctor", () => {
     expect(r.out).toMatch(/MCP/);
   });
 
+  it("never looks at the developer's real session or browser profile", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
+    const r = await doctor(dir);
+    expect(r.out).toContain(join(dir, "profile"));
+    expect(r.out).not.toContain(realConfigDir);
+  });
+
   it("sees an opencode registration in ~/.config/opencode/opencode.json", async () => {
     const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
     const file = join(dir, ".config", "opencode", "opencode.json");
     writeMcpConfig(file, "xflow-timesheet", { command: "x", args: [] }, "opencode");
-    const r = await cli(["doctor"], {
-      XFLOW_SESSION_FILE: join(dir, "none.json"),
-      HOME: dir,
-      XDG_CONFIG_HOME: join(dir, ".config"),
-    });
+    const r = await doctor(dir);
     expect(r.out).toMatch(/MCP opencode\s+registered in/);
   });
 
@@ -325,11 +349,39 @@ describe("xflow-timesheet doctor", () => {
         },
       }),
     );
-    const r = await cli(["doctor"], {
-      XFLOW_SESSION_FILE: join(dir, "none.json"),
-      HOME: dir,
-      XDG_CONFIG_HOME: join(dir, ".config"),
-    });
+    const r = await doctor(dir);
     expect(r.out).toMatch(/MCP opencode\s+registered in/);
+  });
+
+  it("sees a per-project opencode registration (`opencode mcp add` without --global) in the git repo", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
+    const repo = join(dir, "repo");
+    mkdirSync(join(repo, ".git"), { recursive: true });
+    mkdirSync(join(repo, "sub", "deeper"), { recursive: true });
+    const file = join(repo, "opencode.json");
+    writeFileSync(
+      file,
+      JSON.stringify({ mcp: { servers: { "xflow-timesheet": { type: "local", command: ["npx", "-y", "x"] } } } }),
+    );
+    const r = await doctor(dir, {}, join(repo, "sub", "deeper"));
+    expect(r.out).toMatch(/MCP opencode\s+not configured/);
+    expect(r.out).toContain(`MCP opencode repo  registered in ${file}`);
+  });
+
+  it("reports a repo opencode.json that does not register the server", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
+    mkdirSync(join(dir, ".git"));
+    writeFileSync(join(dir, "opencode.json"), JSON.stringify({ model: "m" }));
+    const r = await doctor(dir);
+    expect(r.out).toMatch(/MCP opencode repo\s+not registered/);
+  });
+
+  it("shows no repo row outside a git repo, or when the repo has no opencode.json", async () => {
+    const outside = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
+    writeFileSync(join(outside, "opencode.json"), JSON.stringify({ mcp: { "xflow-timesheet": {} } }));
+    expect((await doctor(outside)).out).not.toMatch(/MCP opencode repo/);
+    const repo = mkdtempSync(join(tmpdir(), "xflow-doctor-"));
+    mkdirSync(join(repo, ".git"));
+    expect((await doctor(repo)).out).not.toMatch(/MCP opencode repo/);
   });
 });
