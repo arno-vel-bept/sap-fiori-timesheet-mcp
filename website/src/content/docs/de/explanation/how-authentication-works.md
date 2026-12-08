@@ -3,7 +3,7 @@ title: So funktioniert die Anmeldung
 description: Warum das Tool Ihr Passwort nie braucht, was „Verlängerung im Hintergrund“ bedeutet und wozu die beiden Dateien auf Ihrer Festplatte dienen.
 ---
 
-Das SAP-Portal hat keine eigenen Passwörter. Es liegt hinter dem Identitätsanbieter des Unternehmens (bei BearingPoint: Microsoft Entra ID mit Zwei-Faktor-Authentifizierung) und nutzt SAML: Der Browser wird von SAP zum Identitätsanbieter weitergeleitet, Sie melden sich dort an, und der Identitätsanbieter schickt eine signierte Assertion zurück an SAP, das daraufhin eigene Sitzungscookies ausstellt. Jeder OData-Aufruf des Tools wird über diese SAP-Cookies authentifiziert.
+Das SAP-Portal hat keine eigenen Passwörter. Es liegt hinter dem Identitätsanbieter des Unternehmens (bei xflow: Microsoft Entra ID mit Zwei-Faktor-Authentifizierung) und nutzt SAML: Der Browser wird von SAP zum Identitätsanbieter weitergeleitet, Sie melden sich dort an, und der Identitätsanbieter schickt eine signierte Assertion zurück an SAP, das daraufhin eigene Sitzungscookies ausstellt. Jeder OData-Aufruf des Tools wird über diese SAP-Cookies authentifiziert.
 
 Die spannende Frage ist nicht, wie man die Cookies einmal bekommt, sondern wie man sie immer wieder bekommt, ohne Sie alle paar Stunden zur Anmeldung aufzufordern.
 

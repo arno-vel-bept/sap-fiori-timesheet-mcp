@@ -39,10 +39,16 @@ import ClientHeader from "../../../components/ClientHeader.astro";
 
 The file lives in `~/Library/Application Support/Code/User/mcp.json` on macOS, `%APPDATA%\Code\User\mcp.json` on Windows and `~/.config/Code/User/mcp.json` on Linux.
 
-From a terminal, with the `code` command on your PATH:
+From a terminal, with the `code` command on your PATH (macOS, Linux, and PowerShell 7.3 or newer):
 
 ```bash
 code --add-mcp '{"name":"xflow-timesheet","command":"npx","args":["-y","sap-fiori-timesheet-mcp@latest"]}'
+```
+
+In the Windows Command Prompt, use double quotes and escape the inner ones:
+
+```bat
+code --add-mcp "{\"name\":\"xflow-timesheet\",\"command\":\"npx\",\"args\":[\"-y\",\"sap-fiori-timesheet-mcp@latest\"]}"
 ```
 
 With the [CLI installed](/sap-fiori-timesheet-mcp/install/cli/), `xflow-timesheet install-mcp --client vscode --npx` writes the file for you.
@@ -74,4 +80,4 @@ The first time, the tool downloads a small browser (about 150 MB) that it uses t
 
 - [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day. The prompts work the same in VS Code.
 - [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
-- Using another SAP system than BearingPoint's? Add `"env": { "XFLOW_LAUNCHPAD_URL": "…" }` to the entry. See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).
+- Using an SAP system other than xflow? Add `"env": { "XFLOW_LAUNCHPAD_URL": "…" }` to the entry. See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).

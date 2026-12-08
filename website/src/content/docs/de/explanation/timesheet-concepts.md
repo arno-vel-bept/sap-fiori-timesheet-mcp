@@ -26,7 +26,7 @@ Tage gehören zu **Perioden**. Eine offene Periode (`YACTION`) nimmt Buchungen a
 
 ## Freigabe und Genehmigung
 
-Ein gespeicherter Eintrag kann *freigegeben* (zur Genehmigung eingereicht) und später *genehmigt* werden. Die Apps geben beim Speichern frei, und das Tool tut dasselbe (`--no-release` / `release: false` lässt das Kennzeichen weg). Bei Profilen, die direkt genehmigen – etwa dem von BearingPoint –, ist ein Eintrag in dem Moment genehmigt, in dem er gespeichert wird, und das Freigabekennzeichen macht keinen sichtbaren Unterschied. Die Status, die Ihnen begegnen, sind unter [Jobcodes und Codes](/sap-fiori-timesheet-mcp/de/reference/jobcodes/#status-die-ihnen-begegnen) aufgeführt.
+Ein gespeicherter Eintrag kann *freigegeben* (zur Genehmigung eingereicht) und später *genehmigt* werden. Die Apps geben beim Speichern frei, und das Tool tut dasselbe (`--no-release` / `release: false` lässt das Kennzeichen weg). Bei Profilen, die direkt genehmigen – etwa dem xflow-Profil –, ist ein Eintrag in dem Moment genehmigt, in dem er gespeichert wird, und das Freigabekennzeichen macht keinen sichtbaren Unterschied. Die Status, die Ihnen begegnen, sind unter [Jobcodes und Codes](/sap-fiori-timesheet-mcp/de/reference/jobcodes/#status-die-ihnen-begegnen) aufgeführt.
 
 ## Fill, set, fill-open, balance
 

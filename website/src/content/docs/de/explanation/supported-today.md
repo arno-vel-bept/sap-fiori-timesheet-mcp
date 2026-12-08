@@ -1,15 +1,15 @@
 ---
 title: Was heute unterstützt wird
-description: Die Umgebung, für die das Tool gebaut wurde, was allgemein gilt, was BearingPoint-spezifisch ist und was sich für einen anderen Identitätsanbieter ändern müsste.
+description: Die Umgebung, für die das Tool gebaut wurde, was allgemein gilt, was xflow-spezifisch ist und was sich für einen anderen Identitätsanbieter ändern müsste.
 ---
 
-Das Tool wurde für das „xflow“-Portal von BearingPoint gebaut und dort geprüft. Diese Seite trennt das, was für die Timesheet-Apps von SAP Fiori allgemein gilt, von dem, was nur für diese Installation gilt, damit alle, die das Tool auf ein anderes System bringen, wissen, was sie erwartet.
+Das Tool wurde für das xflow-Portal gebaut und dort geprüft. Diese Seite trennt das, was für die Timesheet-Apps von SAP Fiori allgemein gilt, von dem, was nur für diese Installation gilt, damit alle, die das Tool auf ein anderes System bringen, wissen, was sie erwartet.
 
 ## Die Umgebung, für die es gebaut wurde
 
-| Aspekt | Bei BearingPoint |
+| Aspekt | Auf xflow |
 | --- | --- |
-| SAP-System | `https://xflow.bearingpoint.com`, Mandant `006`, Fiori-Launchpad `…/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
+| SAP-System | Der xflow-Host, Mandant `006`, Fiori-Launchpad `…/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
 | Apps | Standard Timesheet (`ZHCM_TIMESHEET_MAN_SRV`) und Multiproject Timesheet (`ZHCM_TIMESHEET_MAN_V2_SRV_01` + `ZB_LOCK_SRV`) |
 | Datenerfassungsprofil | `MA-FACHL` (Frankreich, Buchungskreis 0810): Einträge werden beim Speichern sofort genehmigt, daher bewirkt die Option `--no-release` nichts Sichtbares |
 | Identitätsanbieter | Microsoft Entra ID mit Zwei-Faktor-Authentifizierung (Code aus der Authenticator-App, SMS-Code oder Nummernabgleich); „Angemeldet bleiben?“ (*Stay signed in?*) wird angeboten |
@@ -18,7 +18,7 @@ Das Tool wurde für das „xflow“-Portal von BearingPoint gebaut und dort gepr
 
 ## Was allgemein gilt
 
-- **Die SAP-Seite.** Alles wird über die Launchpad-URL (`XFLOW_LAUNCHPAD_URL`), den SAP-Mandanten und die Sprache gesteuert. Jedes System, auf dem dieselben beiden kundeneigenen Apps mit denselben OData-Services und Entitätsmengen laufen, funktioniert. Die Feldcodes (`AWART`, `RAUFNR`, `RKDAUF`, `RKDPOS`) sind Standard-CATS; die *Werte* der Codes werden aus dem System abgefragt, nie fest im Code hinterlegt. Die Beispiele auf diesen Seiten verwenden die Werte von BearingPoint, und die eingebauten Anweisungen des MCP-Servers nennen sie dem Assistenten als Hinweise, was auf anderen Systemen nicht schadet.
+- **Die SAP-Seite.** Alles wird über die Launchpad-URL (`XFLOW_LAUNCHPAD_URL`), den SAP-Mandanten und die Sprache gesteuert. Jedes System, auf dem dieselben beiden kundeneigenen Apps mit denselben OData-Services und Entitätsmengen laufen, funktioniert. Die Feldcodes (`AWART`, `RAUFNR`, `RKDAUF`, `RKDPOS`) sind Standard-CATS; die *Werte* der Codes werden aus dem System abgefragt, nie fest im Code hinterlegt. Die Beispiele auf diesen Seiten verwenden die Werte von xflow, und die eingebauten Anweisungen des MCP-Servers nennen sie dem Assistenten als Hinweise, was auf anderen Systemen nicht schadet.
 - **Die interaktive Anmeldung.** `sso` / `sso_login` öffnet ein Fenster auf der Launchpad-URL und wartet, bis die Seite auf dem SAP-Host ankommt, ohne dass ein Anmeldeformular zu sehen ist. Die Anmeldung selbst übernehmen Sie. Das funktioniert mit **jedem** Identitätsanbieter, jedem zweiten Faktor und in jeder Sprache.
 - **Verlängerung im Hintergrund.** Auch der Headless-Durchlauf kennt den Identitätsanbieter nicht: Er ruft das Launchpad auf und wartet auf SAP. Er gibt früh auf, sobald er ein ihm bekanntes Anmeldeformular sieht (Elemente von Entra ID oder ADFS); bei einem unbekannten Anbieter, der ein Formular anzeigt, wartet er einfach die vollen zwanzig Sekunden, bevor er auf den interaktiven Schritt zurückfällt. In diesem einen Fall langsamer, aber korrekt.
 - **Die Sitzungsverwaltung** (Prüfung, Export, Erkennung des Ablaufs am Ergebnis statt am Ablaufdatum der Cookies, das Hin und Her um das CSRF-Token, Wiederholung von Lesezugriffen) ist SAP-generisch.

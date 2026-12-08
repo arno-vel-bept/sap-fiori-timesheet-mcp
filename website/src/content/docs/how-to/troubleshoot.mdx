@@ -45,9 +45,50 @@ SAP refused part of a write. The per-day results are printed anyway, so you can 
 
 ## The MCP client does not list the tools
 
-- Restart the client after registering the server; some read their configuration only at start-up.
+- Restart the client after registering the server; some read their configuration only at start-up. On Windows, quit it from the system tray, not just the window.
 - `xflow-timesheet doctor` shows, per client, whether the entry exists in the expected file.
-- With an `npx` entry, the machine needs Node.js 20 or newer on the PATH the client uses.
+- With an `npx` entry, the machine needs Node.js 20 or newer on the PATH the client uses. See the next section if the client's log says `npx` or `node` cannot be found.
+
+## The client cannot find `npx` or `node`
+
+Install Node.js first if `node --version` fails in a new terminal ([how, per system](/sap-fiori-timesheet-mcp/install/cli/)). If it works in the terminal but the client still cannot start the server:
+
+- **macOS and Linux, Node from a version manager** (`nvm`, `fnm`, `asdf`, `volta`). Apps started from the Dock or the desktop menu do not load your shell profile, so they do not see that Node. Put the full path in the entry: run `which npx` in a terminal and use the result as `"command"`, for example `"/Users/you/.nvm/versions/node/v22.20.0/bin/npx"`. Installing Node from nodejs.org or Homebrew avoids the problem.
+- **Windows.** Some clients cannot start `npx` directly, because it is a `.cmd` script there. Run it through the Command Prompt instead:
+
+  ```json
+  "command": "cmd",
+  "args": ["/c", "npx", "-y", "sap-fiori-timesheet-mcp@latest"]
+  ```
+
+  Also restart the client after installing Node: it only picks up the new PATH when it starts.
+
+## "fetch failed" or a certificate error
+
+The error's `Diagnostics` name the real cause behind Node's generic *fetch failed*: `ENOTFOUND` (wrong host, or you are off the company network or VPN), `ECONNREFUSED`, or a certificate error.
+
+`UNABLE_TO_VERIFY_LEAF_SIGNATURE` means the SAP host sends its certificate without the intermediate certificate. Browsers fill the gap themselves, so the portal still opens there. The tool does the same, with verification left on, on **Node.js 22.19 or newer** (or 24.5 or newer): update Node and it works. On an older Node, save the intermediate certificate as a PEM file and point `NODE_EXTRA_CA_CERTS` at it in the server's `env` block (or in your shell for the CLI).
+
+Corporate proxies that inspect TLS cause certificate errors too. Ask IT for the proxy's root certificate and set `NODE_EXTRA_CA_CERTS` to it the same way.
+
+## The sign-in browser does not start (Linux)
+
+The bundled Chromium needs a few system libraries that minimal installations leave out. The error then mentions a missing `.so` file or *Host system is missing dependencies*. Install them once (this uses `sudo`):
+
+```bash
+npx playwright install-deps chromium
+```
+
+Signing in also needs a desktop to show the window on. Over plain SSH or in a container, run `xflow-timesheet sso` once on a machine with a desktop, or in WSL with WSLg, which shows Linux windows on the Windows desktop. Silent renewals afterwards run headless and need no display.
+
+## Find the logs and report a problem
+
+Every error is meant to be reportable as it is: it names the request SAP refused, what SAP answered, and which cookies were involved (names only, never values).
+
+- **Assistants.** A failed tool returns the message followed by a `Diagnostics: {…}` object. The server also writes one line per tool call to its log (stderr). Claude Desktop keeps that log in `~/Library/Logs/Claude/` on macOS and `%APPDATA%\Claude\logs\` on Windows, in `mcp-server-SAP Fiori Timesheet (xflow).log` for the extension, or `mcp-server-xflow-timesheet.log` for a server added by JSON. Other clients show it in their MCP output or log view.
+- **Terminal.** The CLI prints the message and a `Diagnostics:` line to stderr.
+
+A useful [bug report](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/issues) contains the `Diagnostics` object, the `auth:` and `tool …` log lines around the failure, the version (`xflow-timesheet --version`, or ask the assistant for the session status), your operating system, and how you signed in. Passwords, one-time codes and cookie values are never logged; do not add them.
 
 ## Start over
 

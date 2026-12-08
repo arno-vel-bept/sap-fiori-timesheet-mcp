@@ -21,7 +21,7 @@ Repères pratiques :
 - Le **travail non facturable** s'impute sur un ordre, généralement avec le type de présence `0081`.
 - Le **travail facturable** s'impute sur une commande client plus un poste, généralement avec le type de présence `0800`. Quand la commande client n'a qu'un seul poste, celui-ci est renseigné automatiquement ; s'il y en a plusieurs, vous devez en désigner un.
 
-Les codes ci-dessus sont ceux du système BearingPoint. Les autres systèmes ont les leurs ; listez-les avec les commandes d'aide à la saisie ci-dessous.
+Les codes ci-dessus sont ceux du système xflow. Les autres systèmes ont les leurs ; listez-les avec les commandes d'aide à la saisie ci-dessous.
 
 ## Écrire un élément d'imputation
 

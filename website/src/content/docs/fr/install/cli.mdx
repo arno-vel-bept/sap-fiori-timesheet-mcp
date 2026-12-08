@@ -8,7 +8,22 @@ import ClientHeader from "../../../../components/ClientHeader.astro";
 
 <ClientHeader client="terminal" time="Environ 5 minutes" needs="Node.js 20 ou version ultérieure" />
 
-La commande `xflow-timesheet` fait tout ce que font les assistants, depuis un shell ou un script. Vérifiez votre version de Node avec `node --version`. Le navigateur utilisé pour la connexion est téléchargé automatiquement lors de votre première connexion.
+La commande `xflow-timesheet` fait tout ce que font les assistants, depuis un shell ou un script. Elle fonctionne de la même façon dans zsh et bash sous macOS et Linux, et dans PowerShell ou l'invite de commandes sous Windows. Le navigateur utilisé pour la connexion est téléchargé automatiquement lors de votre première connexion.
+
+<details>
+<summary>Vous n'avez pas encore Node.js ?</summary>
+
+Vérifiez avec `node --version`. Utilisez Node.js 22.19 ou ultérieur, ou 24.5 ou ultérieur dans la branche 24 ; toute version LTS actuelle convient. Les versions à partir de la 20 font encore tourner l'outil, mais les hôtes SAP qui envoient une [chaîne de certificats incomplète](/sap-fiori-timesheet-mcp/fr/how-to/troubleshoot/#fetch-failed-ou-erreur-de-certificat) échouent alors avec *fetch failed*, sauf si vous définissez `NODE_EXTRA_CA_CERTS`.
+
+| Système | Installation |
+| --- | --- |
+| macOS | Le programme d'installation de [nodejs.org](https://nodejs.org/), ou `brew install node` |
+| Windows | Le programme d'installation de [nodejs.org](https://nodejs.org/), ou `winget install OpenJS.NodeJS.LTS` |
+| Linux | Le paquet `nodejs` de votre distribution s'il est assez récent, sinon [nodejs.org](https://nodejs.org/en/download) ou un gestionnaire de versions comme `nvm` |
+
+Ouvrez ensuite un nouveau terminal pour que `node` et `npx` soient dans le PATH.
+
+</details>
 
 <Tabs>
   <TabItem label="npx (sans installation)">
@@ -23,15 +38,17 @@ La commande `xflow-timesheet` fait tout ce que font les assistants, depuis un sh
     ```bash
     git clone https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp.git
     cd sap-fiori-timesheet-mcp
-    npm install && npm run build     # ou : pnpm install && pnpm build
+    npm install                      # ou : pnpm install
+    npm run build                    # ou : pnpm build
     npm link                         # ajoute xflow-timesheet et xflow-timesheet-mcp à votre PATH
     ```
-    Deux commandes, une mise à jour facile avec `git pull && npm run build`, et un code facile à modifier.
+    Nécessite `git`. Facile à mettre à jour (`git pull`, puis `npm run build`) et facile à modifier.
   </TabItem>
   <TabItem label="Tarball">
     Transmettez un seul fichier à quelqu'un :
     ```bash
-    npm run build && npm pack        # sur votre machine → sap-fiori-timesheet-mcp-<version>.tgz
+    npm run build                    # sur votre machine…
+    npm pack                         # …produit sap-fiori-timesheet-mcp-<version>.tgz
     npm install -g sap-fiori-timesheet-mcp-<version>.tgz   # sur la machine cible
     ```
   </TabItem>
@@ -62,6 +79,8 @@ Voir [Autres clients MCP](/sap-fiori-timesheet-mcp/fr/install/other-mcp-clients/
 | --- | --- |
 | `~/.config/xflow-timesheet/session.json` | Les cookies de session SAP (mode de fichier 0600). |
 | `~/.config/xflow-timesheet/profile/` | Un profil de navigateur dédié qui mémorise votre connexion auprès du fournisseur d'identité (mode 0700). |
-| Le cache de navigateurs de Playwright (par exemple `~/Library/Caches/ms-playwright` sous macOS) | La version de Chromium utilisée pour la connexion, partagée par toutes les installations de la machine. |
+| Le cache de navigateurs de Playwright : `~/Library/Caches/ms-playwright` (macOS), `~/.cache/ms-playwright` (Linux), `%LOCALAPPDATA%\ms-playwright` (Windows) | La version de Chromium utilisée pour la connexion, partagée par toutes les installations de la machine. |
+
+Sous Windows, `~` désigne votre dossier utilisateur : `%USERPROFILE%\.config\xflow-timesheet\`.
 
 Ces deux emplacements peuvent être déplacés à l'aide de variables d'environnement ; voir [Paramètres et variables](/sap-fiori-timesheet-mcp/fr/reference/configuration/). La raison d'être de ces deux fichiers et leurs implications en matière de sécurité sont expliquées dans [Fonctionnement de la connexion](/sap-fiori-timesheet-mcp/fr/explanation/how-authentication-works/).

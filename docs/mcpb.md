@@ -23,7 +23,7 @@ downloaded once (~150 MB) on your machine the first time you log in.
 
    | Field                   | Required | Notes                                                                                                                                    |
    | ----------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-   | **Fiori launchpad URL** | yes      | Defaults to BearingPoint's xflow portal. The SAP host is derived from it. Point it at your own Fiori launchpad for any other SAP system. |
+   | **Fiori launchpad URL** | yes      | Defaults to the xflow portal. The SAP host is derived from it. Point it at your own Fiori launchpad for any other SAP system.           |
    | **SSO email**           | no       | Set it so the `login_start` tool can run without asking each time. Never written to disk.                                                |
    | **SSO password**        | no       | Stored in the OS keychain by Claude Desktop, handed to the server only as an environment variable. Leave blank to type it at login time. |
    | **SAP client**          | no       | e.g. `006`, if your system needs one pinned.                                                                                             |

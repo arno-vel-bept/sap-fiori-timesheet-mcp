@@ -3,7 +3,7 @@ title: SAP OData services
 description: The recorded protocol of the two timesheet apps, entity sets, filters, the $batch write format and the lock service.
 ---
 
-Field notes recorded from the BearingPoint system on 2026-09-09 with `scripts/record-traffic.ts` and by reading the two UI5 apps' controllers. Host `https://xflow.bearingpoint.com`, SAP client `006`. Dates in OData filters are `yyyymmdd`; payload dates for entry creation are `YYYY-MM-DDT00:00:00`. This page is for people who want to understand or extend the tool; nothing here is needed to use it.
+Field notes recorded on the xflow system on 2026-09-09 with `scripts/record-traffic.ts` and by reading the two UI5 apps' controllers. SAP client `006`. Dates in OData filters are `yyyymmdd`; payload dates for entry creation are `YYYY-MM-DDT00:00:00`. This page is for people who want to understand or extend the tool; nothing here is needed to use it.
 
 ## Launchpad intents
 

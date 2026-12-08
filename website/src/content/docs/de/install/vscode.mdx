@@ -39,10 +39,16 @@ import ClientHeader from "../../../../components/ClientHeader.astro";
 
 Die Datei liegt unter macOS in `~/Library/Application Support/Code/User/mcp.json`, unter Windows in `%APPDATA%\Code\User\mcp.json` und unter Linux in `~/.config/Code/User/mcp.json`.
 
-Aus einem Terminal, wenn der Befehl `code` in Ihrem PATH liegt:
+Aus einem Terminal, wenn der Befehl `code` in Ihrem PATH liegt (macOS, Linux sowie PowerShell 7.3 oder neuer):
 
 ```bash
 code --add-mcp '{"name":"xflow-timesheet","command":"npx","args":["-y","sap-fiori-timesheet-mcp@latest"]}'
+```
+
+In der Windows-Eingabeaufforderung setzen Sie das Ganze in doppelte Anführungszeichen und maskieren die inneren:
+
+```bat
+code --add-mcp "{\"name\":\"xflow-timesheet\",\"command\":\"npx\",\"args\":[\"-y\",\"sap-fiori-timesheet-mcp@latest\"]}"
 ```
 
 Wenn [die CLI installiert](/sap-fiori-timesheet-mcp/de/install/cli/) ist, schreibt `xflow-timesheet install-mcp --client vscode --npx` die Datei für Sie.
@@ -74,4 +80,4 @@ Beim ersten Mal lädt das Tool einen kleinen Browser herunter (etwa 150 MB), mit
 
 - [Ihr erstes Timesheet](/sap-fiori-timesheet-mcp/de/start/first-timesheet-claude-desktop/#3-nachsehen-welche-tage-fehlen): Sie sind bereits angemeldet, steigen Sie also bei Schritt 3 in die Anleitung ein und buchen Sie Ihren ersten Tag. Die Prompts funktionieren in VS Code genauso.
 - [Sehen, was fehlt](/sap-fiori-timesheet-mcp/de/how-to/see-missing-days/) und die anderen alltäglichen Aufgaben.
-- Sie nutzen ein anderes SAP-System als das von BearingPoint? Ergänzen Sie den Eintrag um `"env": { "XFLOW_LAUNCHPAD_URL": "…" }`. Siehe [Anderes SAP-System](/sap-fiori-timesheet-mcp/de/install/other-sap-systems/).
+- Sie nutzen ein anderes SAP-System als xflow? Ergänzen Sie den Eintrag um `"env": { "XFLOW_LAUNCHPAD_URL": "…" }`. Siehe [Anderes SAP-System](/sap-fiori-timesheet-mcp/de/install/other-sap-systems/).

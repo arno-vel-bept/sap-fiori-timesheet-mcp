@@ -21,7 +21,7 @@ Faustregeln:
 - **Nicht abrechenbare Arbeit** ist ein Auftrag, meist mit der Anwesenheitsart `0081`.
 - **Abrechenbare Arbeit** ist ein Kundenauftrag plus Position, meist mit der Anwesenheitsart `0800`. Hat der Kundenauftrag genau eine Position, wird sie automatisch ergänzt; bei mehreren müssen Sie eine angeben.
 
-Die oben genannten Codes sind die des BearingPoint-Mandanten. Andere Systeme haben eigene; listen Sie sie mit den unten aufgeführten Wertehilfe-Befehlen auf.
+Die oben genannten Codes sind die des xflow-Systems. Andere Systeme haben eigene; listen Sie sie mit den unten aufgeführten Wertehilfe-Befehlen auf.
 
 ## Ein Kontierungsobjekt angeben
 

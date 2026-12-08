@@ -13,7 +13,9 @@ description: Ce que l'outil écrit sur le disque, où, avec quelles permissions,
 | `sso-debug/` (uniquement avec `login --debug-dir`) | Capture d'écran et HTML de la page du fournisseur d'identité quand une connexion par identifiants échoue ou reste bloquée. | | l'argument `--debug-dir` |
 | Le fichier de configuration du client MCP, plus une copie `.bak` (uniquement avec `install-mcp`) | L'entrée du serveur. | | `--config-path` |
 
-Rien d'autre n'est écrit. En particulier, aucun mot de passe, aucun fichier journal, et aucun cookie n'apparaît jamais dans la sortie ; les erreurs ne mentionnent que des hôtes et des codes de statut.
+Rien d'autre n'est écrit. L'outil ne tient pas de fichier journal à lui : il écrit son journal sur stderr, que certains clients MCP enregistrent pour vous (voir [Trouver les journaux](/sap-fiori-timesheet-mcp/fr/how-to/troubleshoot/#trouver-les-journaux-et-signaler-un-problème)). Aucun mot de passe, code à usage unique ni valeur de cookie n'apparaît jamais dans la sortie ou le journal ; les erreurs ne mentionnent que des hôtes, des codes de statut et des noms de cookies.
+
+Sous Windows, `~` désigne votre dossier utilisateur : la session et le profil se trouvent sous `%USERPROFILE%\.config\xflow-timesheet\`.
 
 ## Codes de sortie (CLI)
 

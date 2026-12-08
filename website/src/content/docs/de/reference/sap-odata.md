@@ -3,7 +3,7 @@ title: SAP-OData-Services
 description: Das aufgezeichnete Protokoll der beiden Timesheet-Apps – Entitätsmengen, Filter, das $batch-Schreibformat und der Sperrservice.
 ---
 
-Notizen, aufgezeichnet am 9. September 2026 auf dem System von BearingPoint mit `scripts/record-traffic.ts` und durch Lesen der Controller der beiden UI5-Apps. Host `https://xflow.bearingpoint.com`, SAP-Mandant `006`. Datumsangaben in OData-Filtern haben das Format `yyyymmdd`, Datumsangaben im Payload beim Anlegen von Einträgen das Format `YYYY-MM-DDT00:00:00`. Diese Seite richtet sich an alle, die das Tool verstehen oder erweitern wollen; um es zu benutzen, brauchen Sie nichts davon.
+Notizen, aufgezeichnet am 9. September 2026 auf dem xflow-System mit `scripts/record-traffic.ts` und durch Lesen der Controller der beiden UI5-Apps. SAP-Mandant `006`. Datumsangaben in OData-Filtern haben das Format `yyyymmdd`, Datumsangaben im Payload beim Anlegen von Einträgen das Format `YYYY-MM-DDT00:00:00`. Diese Seite richtet sich an alle, die das Tool verstehen oder erweitern wollen; um es zu benutzen, brauchen Sie nichts davon.
 
 ## Launchpad-Intents
 

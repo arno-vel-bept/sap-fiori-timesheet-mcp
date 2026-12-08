@@ -98,10 +98,11 @@ xflow-timesheet sso --no-interactive     # exit code 3 when a window would be ne
 Some identity providers throttle or block automation-flavoured Chromium, which shows up as a silent renewal that always ends in a sign-in window. Switch the browser channel:
 
 ```bash
-export XFLOW_BROWSER_CHANNEL=chrome
+export XFLOW_BROWSER_CHANNEL=chrome          # macOS / Linux
+$env:XFLOW_BROWSER_CHANNEL = "chrome"        # Windows PowerShell
 ```
 
-or put the same variable in the MCP server's `env` block. Google Chrome must be installed.
+or put the same variable in the MCP server's `env` block. Google Chrome must be installed. To keep the setting for every new terminal, see [Set a variable for the CLI](/sap-fiori-timesheet-mcp/reference/configuration/#set-a-variable-for-the-cli).
 
 ## Run several instances at once
 
@@ -129,7 +130,7 @@ Prefer `sso`. With credential mode your password passes through the tool (and, i
     ```bash
     xflow-timesheet login                       # prompts for email, hidden password, and the code
     xflow-timesheet login -e you@example.com    # password and code prompted
-    XFLOW_EMAIL=you@example.com XFLOW_PASSWORD=… xflow-timesheet login
+    XFLOW_EMAIL=you@example.com XFLOW_PASSWORD=… xflow-timesheet login   # zsh / bash; in PowerShell set $env:XFLOW_EMAIL first
     xflow-timesheet login --headed              # watch the browser
     xflow-timesheet login --debug-dir ./sso-debug   # save a screenshot + HTML of the page on failure
     ```

@@ -98,10 +98,11 @@ xflow-timesheet sso --no-interactive     # Exit-Code 3, wenn ein Fenster nötig 
 Manche Identitätsanbieter bremsen oder blockieren Chromium-Varianten, die nach Automatisierung aussehen. Das zeigt sich daran, dass die Verlängerung im Hintergrund jedes Mal in einem Anmeldefenster endet. Wechseln Sie in diesem Fall den Browser-Kanal:
 
 ```bash
-export XFLOW_BROWSER_CHANNEL=chrome
+export XFLOW_BROWSER_CHANNEL=chrome          # macOS / Linux
+$env:XFLOW_BROWSER_CHANNEL = "chrome"        # Windows PowerShell
 ```
 
-oder tragen Sie dieselbe Variable in den `env`-Block des MCP-Servers ein. Google Chrome muss installiert sein.
+oder tragen Sie dieselbe Variable in den `env`-Block des MCP-Servers ein. Google Chrome muss installiert sein. Wie Sie die Einstellung für jedes neue Terminal beibehalten, steht unter [Eine Variable für die CLI setzen](/sap-fiori-timesheet-mcp/de/reference/configuration/#eine-variable-für-die-cli-setzen).
 
 ## Mehrere Instanzen gleichzeitig ausführen
 
@@ -129,7 +130,7 @@ Verwenden Sie lieber `sso`. Im Modus mit Zugangsdaten läuft Ihr Passwort durch 
     ```bash
     xflow-timesheet login                       # fragt nach E-Mail, verdecktem Passwort und dem Code
     xflow-timesheet login -e you@example.com    # fragt nach Passwort und Code
-    XFLOW_EMAIL=you@example.com XFLOW_PASSWORD=… xflow-timesheet login
+    XFLOW_EMAIL=you@example.com XFLOW_PASSWORD=… xflow-timesheet login   # zsh / bash; in PowerShell zuerst $env:XFLOW_EMAIL setzen
     xflow-timesheet login --headed              # den Browser beobachten
     xflow-timesheet login --debug-dir ./sso-debug   # bei einem Fehler Screenshot + HTML der Seite speichern
     ```
