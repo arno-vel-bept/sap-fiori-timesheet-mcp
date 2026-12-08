@@ -36,7 +36,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
 
   let exitCode = 0;
   const program = new Command("xflow-timesheet")
-    .description("CLI for the BearingPoint xflow (SAP Fiori) timesheet apps")
+    .description("CLI for the SAP Fiori timesheet apps (built for the xflow portal)")
     .version(PKG_VERSION, "-v, --version", "print the version")
     .option("--launchpad-url <url>", "Fiori launchpad URL (env XFLOW_LAUNCHPAD_URL)")
     .option("--session-file <path>", "where the login session is stored (env XFLOW_SESSION_FILE)")

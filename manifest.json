@@ -4,7 +4,7 @@
   "name": "sap-fiori-timesheet-mcp",
   "display_name": "SAP Fiori Timesheet (xflow)",
   "version": "0.6.1",
-  "description": "Fill in and query SAP Fiori Standard & Multiproject timesheets (built for BearingPoint xflow) from Claude.",
+  "description": "Fill in and query SAP Fiori Standard & Multiproject timesheets (built for the xflow portal) from Claude.",
   "long_description": "A local MCP server that drives the SAP Fiori *Standard timesheet* and *Multiproject timesheet* apps. It signs in through Microsoft Entra ID SSO with a headless browser (the browser is downloaded once, ~150 MB, on the first login), caches the resulting SAP session cookies locally, and then talks to the SAP OData services directly for every read and write.\n\nUse it to see which working days are still missing hours, look up chargeable sales orders / non-chargeable receiver orders / attendance types, book or delete time entries across a range of days, apply an MDS staffing plan, and allocate or re-balance hours across projects in the multiproject grid. Every writing tool supports a dry run. Nothing is sent anywhere except your own SAP system; credentials are never stored, only the session cookies.",
   "author": {
     "name": "Arno Veletanlic",
@@ -23,7 +23,6 @@
     "sap",
     "fiori",
     "timesheet",
-    "bearingpoint",
     "xflow",
     "cats",
     "odata"
@@ -49,7 +48,7 @@
     "launchpad_url": {
       "type": "string",
       "title": "Fiori launchpad URL",
-      "description": "Full URL of your SAP Fiori launchpad. The SAP host is derived from it. Defaults to BearingPoint's xflow portal.",
+      "description": "Full URL of your SAP Fiori launchpad. The SAP host is derived from it. Defaults to the xflow portal's launchpad.",
       "default": "https://xflow.bearingpoint.com/fiori/shells/abap/FioriLaunchpad.html#Shell-home",
       "required": true
     },

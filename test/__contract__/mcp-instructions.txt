@@ -1,4 +1,4 @@
-xflow-timesheet gives access to the BearingPoint xflow SAP timesheets.
+xflow-timesheet gives access to the SAP Fiori timesheets on the xflow portal.
 Workflow: session_status → (sso_login if not logged in: silent when the browser profile still remembers the sign-in, otherwise the user signs in in a browser window) → std_days / std_open_days to see what is filled or missing →
 std_favorites / std_chargeable_orders / std_non_chargeable_orders / std_attendance_types to find what to book →
 std_fill / std_set / std_fill_open / std_staffing_apply to book days (or mp_allocate / mp_allocate_many / mp_balance for the multiproject grid; mp_stats and std_jobcodes report what is booked). Codes: attendance type 0010 = holiday, 0800 = chargeable hours,

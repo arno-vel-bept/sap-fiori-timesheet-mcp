@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_LAUNCHPAD_URL } from "../src/config.js";
 import { createMcpServer } from "../src/mcp/server.js";
 import { VERSION } from "../src/version.js";
 import { UNREACHABLE_LAUNCHPAD_URL } from "./fixtures/isolated-env.js";
 
 const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const manifest = read("../manifest.json") as Record<string, any>;
-const pkg = read("../package.json") as { name: string; version: string };
+const pkg = read("../package.json") as { name: string; version: string; description: string; keywords: string[] };
 
 /** Every `${user_config.KEY}` / `${__dirname}` / `${HOME}` … token in a string. */
 function templateKeys(v: unknown, acc = new Set<string>()): Set<string> {
@@ -51,6 +52,21 @@ describe("MCPB manifest.json", () => {
       if (key.startsWith("user_config.")) expect(defined, `undefined user_config.${bare}`).toContain(bare);
       else expect(allowed, `unknown template \${${key}}`).toContain(key);
     }
+  });
+
+  it("never names the company that hosts the default portal in user-facing text", () => {
+    // The owner's name is the second-level label of the default host. It stays in the default URL
+    // (the tool needs it) but not in any text a user reads in Claude Desktop or on npm.
+    const owner = new URL(DEFAULT_LAUNCHPAD_URL).hostname.split(".").at(-2) as string;
+    const userFacing = [
+      manifest.description,
+      manifest.long_description,
+      ...manifest.keywords,
+      ...Object.values<any>(manifest.user_config).flatMap((c) => [c.title, c.description]),
+      pkg.description,
+      ...pkg.keywords,
+    ];
+    for (const text of userFacing) expect(String(text).toLowerCase()).not.toContain(owner);
   });
 
   it("gives every user_config field a type and a title; marks the password sensitive", () => {
