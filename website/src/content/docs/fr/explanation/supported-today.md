@@ -1,15 +1,15 @@
 ---
 title: Ce qui est pris en charge aujourd'hui
-description: L'environnement pour lequel l'outil a été conçu, ce qui est générique, ce qui est propre à BearingPoint et ce qu'il faudrait modifier pour un autre fournisseur d'identité.
+description: L'environnement pour lequel l'outil a été conçu, ce qui est générique, ce qui est propre à xflow et ce qu'il faudrait modifier pour un autre fournisseur d'identité.
 ---
 
-L'outil a été conçu pour le portail « xflow » de BearingPoint et vérifié sur celui-ci. Cette page distingue ce qui est commun aux applications SAP Fiori de saisie des temps de ce qui est propre à ce déploiement, afin que quiconque souhaite l'adapter à un autre système sache à quoi s'attendre.
+L'outil a été conçu pour le portail « xflow » et vérifié sur celui-ci. Cette page distingue ce qui est commun aux applications SAP Fiori de saisie des temps de ce qui est propre à ce déploiement, afin que quiconque souhaite l'adapter à un autre système sache à quoi s'attendre.
 
 ## L'environnement pour lequel il a été conçu
 
-| Aspect | Chez BearingPoint |
+| Aspect | Sur xflow |
 | --- | --- |
-| Système SAP | `https://xflow.bearingpoint.com`, mandant `006`, launchpad Fiori `…/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
+| Système SAP | L'hôte xflow, mandant `006`, launchpad Fiori `…/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
 | Applications | Standard Timesheet (`ZHCM_TIMESHEET_MAN_SRV`) et Multiproject Timesheet (`ZHCM_TIMESHEET_MAN_V2_SRV_01` + `ZB_LOCK_SRV`) |
 | Profil de saisie | `MA-FACHL` (France, société 0810) : les entrées sont approuvées dès l'enregistrement, l'option `--no-release` ne change donc rien de visible |
 | Fournisseur d'identité | Microsoft Entra ID avec double authentification (code de l'application d'authentification, code par SMS ou correspondance de nombres) ; « Rester connecté ? » (*Stay signed in?*) proposé |
@@ -18,7 +18,7 @@ L'outil a été conçu pour le portail « xflow » de BearingPoint et vérifi�
 
 ## Ce qui est générique
 
-- **Le côté SAP.** Tout est piloté par l'URL du launchpad (`XFLOW_LAUNCHPAD_URL`), le mandant SAP et la langue. Tout système qui fait tourner les deux mêmes applications spécifiques, avec les mêmes services OData et les mêmes entity sets, fonctionne. Les codes de champ (`AWART`, `RAUFNR`, `RKDAUF`, `RKDPOS`) sont ceux de CATS standard ; les *valeurs* de ces codes sont lues dans le système, jamais codées en dur. Les exemples de cette documentation utilisent les valeurs de BearingPoint, et les instructions intégrées au serveur MCP les mentionnent comme indications pour l'assistant, ce qui est sans conséquence ailleurs.
+- **Le côté SAP.** Tout est piloté par l'URL du launchpad (`XFLOW_LAUNCHPAD_URL`), le mandant SAP et la langue. Tout système qui fait tourner les deux mêmes applications spécifiques, avec les mêmes services OData et les mêmes entity sets, fonctionne. Les codes de champ (`AWART`, `RAUFNR`, `RKDAUF`, `RKDPOS`) sont ceux de CATS standard ; les *valeurs* de ces codes sont lues dans le système, jamais codées en dur. Les exemples de cette documentation utilisent les valeurs de xflow, et les instructions intégrées au serveur MCP les mentionnent comme indications pour l'assistant, ce qui est sans conséquence ailleurs.
 - **La connexion interactive.** `sso` / `sso_login` ouvre une fenêtre sur l'URL du launchpad et attend que la page arrive sur l'hôte SAP sans qu'aucun formulaire de connexion ne soit affiché. C'est vous qui vous connectez. Cela fonctionne avec **n'importe quel** fournisseur d'identité, n'importe quel second facteur et n'importe quelle langue.
 - **Le renouvellement silencieux.** L'aller-retour en mode headless ne connaît pas davantage le fournisseur d'identité : il se rend sur le launchpad et attend SAP. Il abandonne plus tôt lorsqu'il voit un formulaire de connexion qu'il reconnaît (éléments Entra ID ou ADFS) ; avec un fournisseur inconnu qui affiche un formulaire, il attend simplement les vingt secondes complètes avant de passer à l'étape interactive. C'est plus lent dans ce seul cas, mais correct.
 - **La gestion de session** (vérification, export, détection de l'expiration d'après le résultat des appels plutôt que d'après l'expiration des cookies, échange du jeton CSRF, nouvelle tentative des lectures) est générique à SAP.

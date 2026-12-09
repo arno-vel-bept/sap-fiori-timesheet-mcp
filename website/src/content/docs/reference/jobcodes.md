@@ -21,7 +21,7 @@ Rules of thumb:
 - **Non-chargeable work** is an order, usually with attendance type `0081`.
 - **Chargeable work** is a sales order plus an item, usually with attendance type `0800`. When the sales order has exactly one item, the item is filled in automatically; with several, you must name one.
 
-The codes above are the BearingPoint tenant's. Other systems have their own; list them with the value-help commands below.
+The codes above are the xflow system's. Other systems have their own; list them with the value-help commands below.
 
 ## Writing an item
 

@@ -26,7 +26,7 @@ Les jours appartiennent à des **périodes**. Une période ouverte (`YACTION`) a
 
 ## Libération et approbation
 
-Une entrée enregistrée peut être *libérée* (envoyée pour approbation), puis *approuvée*. Les applications libèrent à l'enregistrement, et l'outil fait de même (`--no-release` / `release: false` omet l'indicateur). Sur les profils configurés pour approuver directement, comme celui de BearingPoint, une entrée est approuvée dès qu'elle est enregistrée, et l'indicateur de libération ne change rien de visible. Les statuts que vous verrez sont listés dans [Jobcodes et codes](/sap-fiori-timesheet-mcp/fr/reference/jobcodes/#statuts-que-vous-verrez).
+Une entrée enregistrée peut être *libérée* (envoyée pour approbation), puis *approuvée*. Les applications libèrent à l'enregistrement, et l'outil fait de même (`--no-release` / `release: false` omet l'indicateur). Sur les profils configurés pour approuver directement, comme celui du portail xflow, une entrée est approuvée dès qu'elle est enregistrée, et l'indicateur de libération ne change rien de visible. Les statuts que vous verrez sont listés dans [Jobcodes et codes](/sap-fiori-timesheet-mcp/fr/reference/jobcodes/#statuts-que-vous-verrez).
 
 ## Fill, set, fill-open, balance
 

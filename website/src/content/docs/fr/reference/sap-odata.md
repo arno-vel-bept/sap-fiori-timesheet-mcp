@@ -3,7 +3,7 @@ title: Services OData SAP
 description: Le protocole relevé des applications Standard Timesheet et Multiproject Timesheet, entity sets, filtres, format d'écriture $batch et service de verrouillage.
 ---
 
-Notes de terrain relevées sur le système de BearingPoint le 9 septembre 2026 avec `scripts/record-traffic.ts` et en lisant les contrôleurs des deux applications UI5. Hôte `https://xflow.bearingpoint.com`, mandant SAP `006`. Dans les filtres OData, les dates sont au format `yyyymmdd` ; dans le contenu des requêtes de création d'entrées, elles sont au format `YYYY-MM-DDT00:00:00`. Cette page s'adresse à ceux qui veulent comprendre ou étendre l'outil ; rien de ce qu'elle contient n'est nécessaire pour l'utiliser.
+Notes de terrain relevées sur le système xflow le 9 septembre 2026 avec `scripts/record-traffic.ts` et en lisant les contrôleurs des deux applications UI5. Mandant SAP `006`. Dans les filtres OData, les dates sont au format `yyyymmdd` ; dans le contenu des requêtes de création d'entrées, elles sont au format `YYYY-MM-DDT00:00:00`. Cette page s'adresse à ceux qui veulent comprendre ou étendre l'outil ; rien de ce qu'elle contient n'est nécessaire pour l'utiliser.
 
 ## Intents du launchpad
 

@@ -12,15 +12,15 @@ import ClientHeader from "../../../components/ClientHeader.astro";
 
 <Steps>
 
-1. Open (or create) `~/.cursor/mcp.json` and add the `xflow-timesheet` entry:
+1. Open (or create) `~/.cursor/mcp.json` (on Windows, `%USERPROFILE%\.cursor\mcp.json`) and add the `xflow-timesheet` entry:
 
    ```json title="~/.cursor/mcp.json"
    {
      "mcpServers": {
        "xflow-timesheet": {
-      "command": "npx",
-      "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
-    }
+         "command": "npx",
+         "args": ["-y", "sap-fiori-timesheet-mcp@latest"]
+       }
      }
    }
    ```
@@ -60,4 +60,4 @@ The first time, the tool downloads a small browser (about 150 MB) that it uses t
 
 - [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day. The prompts work the same in Cursor.
 - [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
-- Using another SAP system than BearingPoint's? Add `"env": { "XFLOW_LAUNCHPAD_URL": "…" }` to the entry. See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).
+- Using an SAP system other than xflow? Add `"env": { "XFLOW_LAUNCHPAD_URL": "…" }` to the entry. See [Another SAP system](/sap-fiori-timesheet-mcp/install/other-sap-systems/).

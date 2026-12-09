@@ -13,7 +13,9 @@ description: Was das Tool auf die Festplatte schreibt, wohin, mit welchen Berech
 | `sso-debug/` (nur mit `login --debug-dir`) | Screenshot und HTML der Seite des Identitätsanbieters, wenn eine Anmeldung mit Zugangsdaten fehlschlägt oder hängen bleibt. | | das Argument von `--debug-dir` |
 | Die Konfigurationsdatei des MCP-Clients plus eine `.bak`-Kopie (nur mit `install-mcp`) | Der Servereintrag. | | `--config-path` |
 
-Sonst wird nichts geschrieben. Insbesondere erscheinen in der Ausgabe nie ein Passwort und nie ein Cookie, und es gibt keine Logdatei; Fehlermeldungen nennen nur Hosts und Statuscodes.
+Sonst wird nichts geschrieben. Das Tool führt keine eigene Logdatei: Es protokolliert auf stderr, und manche MCP-Clients speichern diese Ausgabe für Sie (siehe [Logs finden](/sap-fiori-timesheet-mcp/de/how-to/troubleshoot/#logs-finden-und-ein-problem-melden)). Passwörter, Einmalcodes und Cookie-Werte erscheinen nie in der Ausgabe oder im Log; Fehlermeldungen nennen nur Hosts, Statuscodes und Cookie-Namen.
+
+Unter Windows steht `~` für Ihren Benutzerordner: Sitzung und Profil liegen unter `%USERPROFILE%\.config\xflow-timesheet\`.
 
 ## Exit-Codes (CLI)
 

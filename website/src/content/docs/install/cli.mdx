@@ -8,7 +8,22 @@ import ClientHeader from "../../../components/ClientHeader.astro";
 
 <ClientHeader client="terminal" time="About 5 minutes" needs="Node.js 20 or newer" />
 
-The `xflow-timesheet` command does everything the assistants can do, from a shell or a script. Check your Node version with `node --version`. The browser used for signing in is downloaded automatically the first time you sign in.
+The `xflow-timesheet` command does everything the assistants can do, from a shell or a script. It works the same in zsh and bash on macOS and Linux, and in PowerShell or the Command Prompt on Windows. The browser used for signing in is downloaded automatically the first time you sign in.
+
+<details>
+<summary>Don't have Node.js yet?</summary>
+
+Check with `node --version`. Use Node.js 22.19 or newer, or 24.5 or newer on the 24 line; any current LTS release qualifies. Versions down to 20 still run the tool, but SAP hosts that send an [incomplete certificate chain](/sap-fiori-timesheet-mcp/how-to/troubleshoot/#fetch-failed-or-a-certificate-error) then fail with *fetch failed* unless you set `NODE_EXTRA_CA_CERTS`.
+
+| System | Install |
+| --- | --- |
+| macOS | The installer from [nodejs.org](https://nodejs.org/), or `brew install node` |
+| Windows | The installer from [nodejs.org](https://nodejs.org/), or `winget install OpenJS.NodeJS.LTS` |
+| Linux | Your distribution's `nodejs` package if it is recent enough, otherwise [nodejs.org](https://nodejs.org/en/download) or a version manager such as `nvm` |
+
+Open a new terminal afterwards so that `node` and `npx` are on the PATH.
+
+</details>
 
 <Tabs>
   <TabItem label="npx (no install)">
@@ -23,15 +38,17 @@ The `xflow-timesheet` command does everything the assistants can do, from a shel
     ```bash
     git clone https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp.git
     cd sap-fiori-timesheet-mcp
-    npm install && npm run build     # or: pnpm install && pnpm build
+    npm install                      # or: pnpm install
+    npm run build                    # or: pnpm build
     npm link                         # puts xflow-timesheet and xflow-timesheet-mcp on your PATH
     ```
-    Two commands, easy to update with `git pull && npm run build`, and easy to patch.
+    Needs `git`. Easy to update (`git pull`, then `npm run build`) and easy to patch.
   </TabItem>
   <TabItem label="Tarball">
     Hand someone a single file:
     ```bash
-    npm run build && npm pack        # on your machine → sap-fiori-timesheet-mcp-<version>.tgz
+    npm run build                    # on your machine…
+    npm pack                         # …produces sap-fiori-timesheet-mcp-<version>.tgz
     npm install -g sap-fiori-timesheet-mcp-<version>.tgz   # on the target machine
     ```
   </TabItem>
@@ -62,6 +79,8 @@ See [Other MCP clients](/sap-fiori-timesheet-mcp/install/other-mcp-clients/) for
 | --- | --- |
 | `~/.config/xflow-timesheet/session.json` | The SAP session cookies (file mode 0600). |
 | `~/.config/xflow-timesheet/profile/` | A dedicated browser profile that remembers your identity-provider sign-in (mode 0700). |
-| Playwright's browser cache (for example `~/Library/Caches/ms-playwright` on macOS) | The Chromium build used for signing in, shared by every install on the machine. |
+| Playwright's browser cache: `~/Library/Caches/ms-playwright` (macOS), `~/.cache/ms-playwright` (Linux), `%LOCALAPPDATA%\ms-playwright` (Windows) | The Chromium build used for signing in, shared by every install on the machine. |
+
+On Windows, `~` is your user folder: `%USERPROFILE%\.config\xflow-timesheet\`.
 
 Both locations can be moved with environment variables; see the [configuration reference](/sap-fiori-timesheet-mcp/reference/configuration/). Why these two files exist and what they mean for security is explained in [How authentication works](/sap-fiori-timesheet-mcp/explanation/how-authentication-works/).

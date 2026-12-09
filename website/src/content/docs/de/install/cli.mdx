@@ -8,7 +8,22 @@ import ClientHeader from "../../../../components/ClientHeader.astro";
 
 <ClientHeader client="terminal" time="Etwa 5 Minuten" needs="Node.js 20 oder neuer" />
 
-Mit dem Befehl `xflow-timesheet` erledigen Sie alles, was die Assistenten können, auch in einer Shell oder einem Skript. Prüfen Sie Ihre Node-Version mit `node --version`. Der Browser für die Anmeldung wird bei Ihrer ersten Anmeldung automatisch heruntergeladen.
+Mit dem Befehl `xflow-timesheet` erledigen Sie alles, was die Assistenten können, auch in einer Shell oder einem Skript. Er funktioniert in zsh und bash unter macOS und Linux genauso wie in PowerShell oder der Eingabeaufforderung unter Windows. Der Browser für die Anmeldung wird bei Ihrer ersten Anmeldung automatisch heruntergeladen.
+
+<details>
+<summary>Noch kein Node.js installiert?</summary>
+
+Prüfen Sie es mit `node --version`. Verwenden Sie Node.js 22.19 oder neuer bzw. 24.5 oder neuer in der 24er-Reihe; jedes aktuelle LTS-Release erfüllt das. Ältere Versionen ab 20 führen das Tool zwar aus, aber bei SAP-Hosts, die eine [unvollständige Zertifikatskette](/sap-fiori-timesheet-mcp/de/how-to/troubleshoot/#fetch-failed-oder-ein-zertifikatsfehler) senden, scheitert es dann mit *fetch failed*, solange Sie nicht `NODE_EXTRA_CA_CERTS` setzen.
+
+| System | Installation |
+| --- | --- |
+| macOS | Das Installationsprogramm von [nodejs.org](https://nodejs.org/) oder `brew install node` |
+| Windows | Das Installationsprogramm von [nodejs.org](https://nodejs.org/) oder `winget install OpenJS.NodeJS.LTS` |
+| Linux | Das Paket `nodejs` Ihrer Distribution, sofern es aktuell genug ist, sonst [nodejs.org](https://nodejs.org/en/download) oder ein Versionsmanager wie `nvm` |
+
+Öffnen Sie danach ein neues Terminal, damit `node` und `npx` im PATH liegen.
+
+</details>
 
 <Tabs>
   <TabItem label="npx (ohne Installation)">
@@ -23,15 +38,17 @@ Mit dem Befehl `xflow-timesheet` erledigen Sie alles, was die Assistenten könne
     ```bash
     git clone https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp.git
     cd sap-fiori-timesheet-mcp
-    npm install && npm run build     # oder: pnpm install && pnpm build
+    npm install                      # oder: pnpm install
+    npm run build                    # oder: pnpm build
     npm link                         # bringt xflow-timesheet und xflow-timesheet-mcp in Ihren PATH
     ```
-    Zwei Befehle, leicht zu aktualisieren mit `git pull && npm run build` und leicht anzupassen.
+    Setzt `git` voraus. Leicht zu aktualisieren (`git pull`, dann `npm run build`) und leicht anzupassen.
   </TabItem>
   <TabItem label="Tarball">
     Geben Sie jemandem eine einzige Datei:
     ```bash
-    npm run build && npm pack        # auf Ihrem Rechner → sap-fiori-timesheet-mcp-<version>.tgz
+    npm run build                    # auf Ihrem Rechner …
+    npm pack                         # … erzeugt sap-fiori-timesheet-mcp-<version>.tgz
     npm install -g sap-fiori-timesheet-mcp-<version>.tgz   # auf dem Zielrechner
     ```
   </TabItem>
@@ -62,6 +79,8 @@ Was dabei wohin geschrieben wird, steht unter [Andere MCP-Clients](/sap-fiori-ti
 | --- | --- |
 | `~/.config/xflow-timesheet/session.json` | Die Cookies der SAP-Sitzung (Dateimodus 0600). |
 | `~/.config/xflow-timesheet/profile/` | Ein eigenes Browserprofil, das sich an Ihre Anmeldung beim Identitätsanbieter erinnert (Modus 0700). |
-| Browser-Cache von Playwright (z. B. `~/Library/Caches/ms-playwright` unter macOS) | Der Chromium-Build für die Anmeldung, gemeinsam genutzt von allen Installationen auf dem Rechner. |
+| Browser-Cache von Playwright: `~/Library/Caches/ms-playwright` (macOS), `~/.cache/ms-playwright` (Linux), `%LOCALAPPDATA%\ms-playwright` (Windows) | Der Chromium-Build für die Anmeldung, gemeinsam genutzt von allen Installationen auf dem Rechner. |
+
+Unter Windows steht `~` für Ihren Benutzerordner: `%USERPROFILE%\.config\xflow-timesheet\`.
 
 Beide Speicherorte lassen sich über Umgebungsvariablen verschieben; siehe die [Konfigurationsreferenz](/sap-fiori-timesheet-mcp/de/reference/configuration/). Warum es diese beiden Dateien gibt und was sie für die Sicherheit bedeuten, erklärt [So funktioniert die Anmeldung](/sap-fiori-timesheet-mcp/de/explanation/how-authentication-works/).

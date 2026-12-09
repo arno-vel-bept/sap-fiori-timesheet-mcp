@@ -21,7 +21,7 @@ claude mcp add --scope user xflow-timesheet -- npx -y sap-fiori-timesheet-mcp@la
 <details>
 <summary>Prefer to edit the configuration file?</summary>
 
-Add this to `~/.claude.json`:
+Add this to `~/.claude.json` (on Windows, `%USERPROFILE%\.claude.json`):
 
 ```json
 {
@@ -63,7 +63,7 @@ The first time, the tool downloads a small browser (about 150 MB) that it uses t
 
 - [Your first timesheet](/sap-fiori-timesheet-mcp/start/first-timesheet-claude-desktop/#3-look-which-days-are-missing): you are signed in, so pick up the walkthrough at step 3 and book your first day. It uses Claude Desktop, but the prompts are the same in Claude Code.
 - [See what's missing](/sap-fiori-timesheet-mcp/how-to/see-missing-days/) and the other everyday tasks.
-- Using another SAP system than BearingPoint's? Register the server with your launchpad URL instead:
+- Using an SAP system other than xflow? Register the server with your launchpad URL instead:
 
   ```bash
   claude mcp add --scope user xflow-timesheet -e "XFLOW_LAUNCHPAD_URL=https://your-fiori-host.example/sap/bc/ui2/flp#Shell-home" -- npx -y sap-fiori-timesheet-mcp@latest

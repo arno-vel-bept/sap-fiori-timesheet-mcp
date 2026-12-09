@@ -26,7 +26,7 @@ What lives where:
 - **Never translate** commands, flags, file names, paths, environment variables, MCP tool names (`std_set`),
   JSON keys and values, SAP codes (`0010`, `YACTION`), and anything the CLI or the tools actually print: the reader
   sees that output in English, so quoted output stays verbatim. Product names stay as they are (Claude Desktop,
-  Claude Code, Cursor, VS Code, OpenCode, GitHub Copilot, SAP Fiori, Microsoft Entra ID, BearingPoint, xflow).
+  Claude Code, Cursor, VS Code, OpenCode, GitHub Copilot, SAP Fiori, Microsoft Entra ID, xflow). Never name the company behind the xflow portal; write "the xflow portal" (« le portail xflow », „das xflow-Portal“).
 - **Do translate** comments inside code blocks (`# preview: …`), table headers and prose cells, alt texts and
   `aria-label`s, `<summary>` texts, `Aside` titles, `Card` titles, `TabItem` labels and component props that are
   prose (`time`, `needs` on `<ClientHeader>`).

@@ -3,7 +3,7 @@ title: Fonctionnement de l'authentification
 description: Pourquoi l'outil n'a jamais besoin de votre mot de passe, ce que signifie « renouvellement silencieux » et à quoi servent les deux fichiers présents sur votre disque.
 ---
 
-Le portail SAP n'a pas de mots de passe propres. Il se trouve derrière le fournisseur d'identité de l'entreprise (chez BearingPoint : Microsoft Entra ID avec double authentification) et utilise SAML : le navigateur est renvoyé de SAP vers le fournisseur d'identité, vous vous y connectez, puis le fournisseur d'identité renvoie à SAP une assertion signée, et SAP émet alors ses propres cookies de session. Chaque appel OData effectué par l'outil est authentifié par ces cookies SAP.
+Le portail SAP n'a pas de mots de passe propres. Il se trouve derrière le fournisseur d'identité de l'entreprise (sur xflow : Microsoft Entra ID avec double authentification) et utilise SAML : le navigateur est renvoyé de SAP vers le fournisseur d'identité, vous vous y connectez, puis le fournisseur d'identité renvoie à SAP une assertion signée, et SAP émet alors ses propres cookies de session. Chaque appel OData effectué par l'outil est authentifié par ces cookies SAP.
 
 La vraie question n'est pas d'obtenir les cookies une fois ; c'est de continuer à les obtenir sans vous redemander de vous connecter au bout de quelques heures.
 

@@ -1,9 +1,9 @@
 ---
 title: Utiliser l'outil avec un autre système SAP
-description: Faites pointer l'outil vers votre propre launchpad SAP Fiori au lieu du portail de BearingPoint, et découvrez les conditions à remplir pour que cela fonctionne.
+description: Faites pointer l'outil vers votre propre launchpad SAP Fiori au lieu du portail xflow, et découvrez les conditions à remplir pour que cela fonctionne.
 ---
 
-Par défaut, l'outil cible le portail « xflow » de BearingPoint, mais tout ce qui est propre à ce système est paramétrable. Pour l'utiliser avec un autre déploiement SAP Fiori :
+Par défaut, l'outil cible le portail « xflow » pour lequel il a été conçu, mais tout ce qui est propre à ce système est paramétrable. Pour l'utiliser avec un autre déploiement SAP Fiori :
 
 ## 1. Définir l'URL du launchpad
 
@@ -13,7 +13,7 @@ L'hôte SAP est déduit de l'URL du launchpad. Indiquez l'URL complète de votre
 | --- | --- |
 | Claude Desktop (`.mcpb`) | Le champ **Fiori launchpad URL** des paramètres de l'extension. |
 | Tout autre client MCP | Un bloc `env` dans l'entrée du serveur : `"env": { "XFLOW_LAUNCHPAD_URL": "https://fiori.example.com/sap/bc/ui2/flp#Shell-home" }` |
-| CLI | `export XFLOW_LAUNCHPAD_URL=…` dans le profil de votre shell, ou l'option `--launchpad-url` sur n'importe quelle commande. (Le fichier `.env.example` du dépôt liste les variables ; l'outil ne lit pas lui-même de fichier `.env`.) |
+| CLI | Une variable d'environnement (`export XFLOW_LAUNCHPAD_URL="…"` dans zsh ou bash, `$env:XFLOW_LAUNCHPAD_URL = "…"` dans PowerShell ; voir [comment la rendre permanente](/sap-fiori-timesheet-mcp/fr/reference/configuration/#définir-une-variable-pour-la-cli)), ou l'option `--launchpad-url` sur n'importe quelle commande. L'outil ne lit pas de fichier `.env`. |
 
 ## 2. Fixer si besoin le mandant SAP et la langue
 

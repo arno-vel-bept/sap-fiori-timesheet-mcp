@@ -1,7 +1,7 @@
 {
   "name": "sap-fiori-timesheet-mcp",
   "version": "0.6.1",
-  "description": "CLI + MCP server for the BearingPoint xflow (SAP Fiori) timesheet apps",
+  "description": "CLI and MCP server for the SAP Fiori Standard and Multiproject timesheet apps (built for the xflow portal)",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:mcpb": "node scripts/build-mcpb.mjs",
@@ -22,7 +22,6 @@
     "timesheet",
     "mcp",
     "cli",
-    "bearingpoint",
     "xflow"
   ],
   "author": "Jane Doe",

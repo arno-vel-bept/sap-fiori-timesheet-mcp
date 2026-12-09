@@ -45,9 +45,50 @@ SAP hat einen Teil eines Schreibvorgangs abgelehnt. Die Ergebnisse pro Tag werde
 
 ## Der MCP-Client listet die Tools nicht auf
 
-- Starten Sie den Client neu, nachdem Sie den Server registriert haben; manche Clients lesen ihre Konfiguration nur beim Start.
+- Starten Sie den Client neu, nachdem Sie den Server registriert haben; manche Clients lesen ihre Konfiguration nur beim Start. Unter Windows beenden Sie ihn über den Infobereich der Taskleiste, nicht nur durch Schließen des Fensters.
 - `xflow-timesheet doctor` zeigt für jeden Client, ob der Eintrag in der erwarteten Datei vorhanden ist.
-- Bei einem `npx`-Eintrag braucht der Rechner Node.js 20 oder neuer im PATH, den der Client verwendet.
+- Bei einem `npx`-Eintrag braucht der Rechner Node.js 20 oder neuer im PATH, den der Client verwendet. Meldet das Log des Clients, dass `npx` oder `node` nicht gefunden wird, lesen Sie den nächsten Abschnitt.
+
+## Der Client findet `npx` oder `node` nicht
+
+Installieren Sie zuerst Node.js, falls `node --version` in einem neuen Terminal fehlschlägt ([so geht es auf Ihrem System](/sap-fiori-timesheet-mcp/de/install/cli/)). Funktioniert der Befehl im Terminal, kann der Client den Server aber trotzdem nicht starten:
+
+- **macOS und Linux, Node aus einem Versionsmanager** (`nvm`, `fnm`, `asdf`, `volta`). Apps, die Sie aus dem Dock oder dem Desktop-Menü starten, laden Ihr Shell-Profil nicht und sehen dieses Node deshalb nicht. Tragen Sie den vollständigen Pfad in den Eintrag ein: Führen Sie in einem Terminal `which npx` aus und verwenden Sie das Ergebnis als `"command"`, z. B. `"/Users/you/.nvm/versions/node/v22.20.0/bin/npx"`. Installieren Sie Node von nodejs.org oder über Homebrew, tritt das Problem gar nicht erst auf.
+- **Windows.** Manche Clients können `npx` nicht direkt starten, weil es dort ein `.cmd`-Skript ist. Starten Sie es stattdessen über die Eingabeaufforderung:
+
+  ```json
+  "command": "cmd",
+  "args": ["/c", "npx", "-y", "sap-fiori-timesheet-mcp@latest"]
+  ```
+
+  Starten Sie den Client außerdem neu, nachdem Sie Node installiert haben: Den neuen PATH übernimmt er erst beim Start.
+
+## „fetch failed“ oder ein Zertifikatsfehler
+
+Die `Diagnostics` der Fehlermeldung nennen die eigentliche Ursache hinter dem allgemeinen *fetch failed* von Node: `ENOTFOUND` (falscher Host, oder Sie sind nicht im Firmennetz bzw. nicht im VPN), `ECONNREFUSED` oder einen Zertifikatsfehler.
+
+`UNABLE_TO_VERIFY_LEAF_SIGNATURE` bedeutet, dass der SAP-Host sein Zertifikat ohne das Zwischenzertifikat sendet. Browser schließen diese Lücke selbst, deshalb öffnet sich das Portal dort trotzdem. Das Tool tut ab **Node.js 22.19** (bzw. ab 24.5) dasselbe, ohne die Prüfung abzuschalten: Aktualisieren Sie Node, dann funktioniert es. Mit einem älteren Node speichern Sie das Zwischenzertifikat als PEM-Datei und lassen `NODE_EXTRA_CA_CERTS` im `env`-Block des Servers darauf zeigen (oder für die CLI in Ihrer Shell).
+
+Auch Unternehmensproxys, die TLS-Verbindungen aufbrechen und prüfen, verursachen Zertifikatsfehler. Lassen Sie sich von der IT das Stammzertifikat des Proxys geben und setzen Sie `NODE_EXTRA_CA_CERTS` auf dieselbe Weise darauf.
+
+## Der Anmeldebrowser startet nicht (Linux)
+
+Das mitgelieferte Chromium braucht einige Systembibliotheken, die bei minimalen Installationen fehlen. Die Fehlermeldung nennt dann eine fehlende `.so`-Datei oder *Host system is missing dependencies*. Installieren Sie die Bibliotheken einmalig (dafür wird `sudo` verwendet):
+
+```bash
+npx playwright install-deps chromium
+```
+
+Für die Anmeldung braucht es außerdem einen Desktop, auf dem das Fenster erscheinen kann. Über eine reine SSH-Verbindung oder in einem Container führen Sie `xflow-timesheet sso` einmal auf einem Rechner mit Desktop aus oder in WSL mit WSLg, das Linux-Fenster auf dem Windows-Desktop anzeigt. Die späteren Verlängerungen im Hintergrund laufen headless und brauchen keine Anzeige.
+
+## Logs finden und ein Problem melden
+
+Jede Fehlermeldung soll sich so, wie sie ist, weitergeben lassen: Sie nennt die Anfrage, die SAP abgelehnt hat, die Antwort von SAP und die beteiligten Cookies (nur die Namen, nie die Werte).
+
+- **Assistenten.** Ein fehlgeschlagenes Tool liefert die Meldung, gefolgt von einem Objekt `Diagnostics: {…}`. Der Server schreibt außerdem pro Tool-Aufruf eine Zeile in sein Log (stderr). Claude Desktop legt dieses Log unter macOS in `~/Library/Logs/Claude/` und unter Windows in `%APPDATA%\Claude\logs\` ab, und zwar in `mcp-server-SAP Fiori Timesheet (xflow).log` für die Erweiterung bzw. in `mcp-server-xflow-timesheet.log` für einen per JSON hinzugefügten Server. Andere Clients zeigen es in ihrer MCP-Ausgabe oder Log-Ansicht.
+- **Terminal.** Die CLI gibt die Meldung und eine Zeile `Diagnostics:` auf stderr aus.
+
+Ein hilfreicher [Fehlerbericht](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/issues) enthält das `Diagnostics`-Objekt, die Logzeilen `auth:` und `tool …` rund um den Fehler, die Version (`xflow-timesheet --version`, oder fragen Sie den Assistenten nach dem Sitzungsstatus), Ihr Betriebssystem und die Art, wie Sie sich angemeldet haben. Passwörter, Einmalcodes und Cookie-Werte werden nie protokolliert; fügen Sie sie auch nicht hinzu.
 
 ## Neu anfangen
 

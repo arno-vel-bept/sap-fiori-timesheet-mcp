@@ -1,15 +1,15 @@
 ---
 title: What is supported today
-description: The environment the tool was built against, what is generic, what is BearingPoint-specific, and what would need to change for another identity provider.
+description: The environment the tool was built against, what is generic, what is specific to xflow, and what would need to change for another identity provider.
 ---
 
-The tool was built for BearingPoint's "xflow" portal and verified there. This page separates what is generic to the SAP Fiori timesheet apps from what is specific to that deployment, so that anyone bringing it to another system knows what to expect.
+The tool was built for the "xflow" portal and verified there. This page separates what is generic to the SAP Fiori timesheet apps from what is specific to that deployment, so that anyone bringing it to another system knows what to expect.
 
 ## The environment it was built against
 
-| Aspect | At BearingPoint |
+| Aspect | On xflow |
 | --- | --- |
-| SAP system | `https://xflow.bearingpoint.com`, client `006`, Fiori launchpad `…/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
+| SAP system | The xflow host, client `006`, Fiori launchpad `…/fiori/shells/abap/FioriLaunchpad.html#Shell-home` |
 | Apps | Standard timesheet (`ZHCM_TIMESHEET_MAN_SRV`) and Multiproject timesheet (`ZHCM_TIMESHEET_MAN_V2_SRV_01` + `ZB_LOCK_SRV`) |
 | Data-entry profile | `MA-FACHL` (France, company code 0810): entries are approved immediately on save, so the `--no-release` flag changes nothing visible |
 | Identity provider | Microsoft Entra ID with two-factor authentication (authenticator code, SMS code, or number matching); "Stay signed in?" offered |
@@ -18,7 +18,7 @@ The tool was built for BearingPoint's "xflow" portal and verified there. This pa
 
 ## What is generic
 
-- **The SAP side.** Everything is driven by the launchpad URL (`XFLOW_LAUNCHPAD_URL`), the SAP client and the language. Any system that runs the same two custom apps, with the same OData services and entity sets, works. The field codes (`AWART`, `RAUFNR`, `RKDAUF`, `RKDPOS`) are standard CATS; the codes' *values* are looked up from the system, never hard-coded. The examples in these pages use BearingPoint's values, and the MCP server's built-in instructions mention them as hints to the assistant, which is harmless elsewhere.
+- **The SAP side.** Everything is driven by the launchpad URL (`XFLOW_LAUNCHPAD_URL`), the SAP client and the language. Any system that runs the same two custom apps, with the same OData services and entity sets, works. The field codes (`AWART`, `RAUFNR`, `RKDAUF`, `RKDPOS`) are standard CATS; the codes' *values* are looked up from the system, never hard-coded. The examples in these pages use xflow's values, and the MCP server's built-in instructions mention them as hints to the assistant, which is harmless elsewhere.
 - **The interactive sign-in.** `sso` / `sso_login` opens a window on the launchpad URL and waits for the page to arrive on the SAP host with no login form showing. You do the signing in. This works with **any** identity provider, any second factor, any language.
 - **Silent renewal.** The headless round trip does not know the identity provider either: it navigates to the launchpad and waits for SAP. It gives up early when it sees a login form it recognises (Entra ID or ADFS elements); with an unknown provider that shows a form, it simply waits the full twenty seconds before falling back to the interactive step. Slower in that one case, but correct.
 - **Session handling** (probe, export, expiry detection by outcome rather than by cookie expiry, CSRF token dance, retry of reads) is SAP-generic.

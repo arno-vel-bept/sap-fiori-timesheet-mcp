@@ -1,7 +1,7 @@
 $ xflow-timesheet --help
 Usage: xflow-timesheet [options] [command]
 
-CLI for the BearingPoint xflow (SAP Fiori) timesheet apps
+CLI for the SAP Fiori timesheet apps (built for the xflow portal)
 
 Options:
   -v, --version          print the version
