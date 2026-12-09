@@ -1,6 +1,6 @@
 {
   "name": "sap-fiori-timesheet-mcp",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "CLI and MCP server for the SAP Fiori Standard and Multiproject timesheet apps (built for the xflow portal)",
   "scripts": {
     "build": "node scripts/build.mjs",

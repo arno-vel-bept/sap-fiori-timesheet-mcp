@@ -5,6 +5,13 @@ All notable changes to this project are recorded here. From 0.5.4 on, entries ar
 [Conventional Commits](https://www.conventionalcommits.org/) merged into `main`; see
 [CONTRIBUTING.md](CONTRIBUTING.md) for how releases work.
 
+## [0.6.2](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/compare/v0.6.1...v0.6.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* call the default system "the xflow portal" and cover every OS in the docs ([#22](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/issues/22)) ([38ff271](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/commit/38ff271c3d3b06a846992b76ad4974294d5f0f65))
+
 ## [0.6.1](https://github.com/arno-vel-bept/sap-fiori-timesheet-mcp/compare/v0.6.0...v0.6.1) (2026-12-07)
 
 
